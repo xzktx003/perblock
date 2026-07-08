@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+from typing import Any
+
+import torch
+import torch.nn.functional as F
+from datasets import load_dataset
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+
+TASK_SPECS = {
+    "arc_easy": {"dataset": "allenai/ai2_arc", "subset": "ARC-Easy", "split": "validation", "kind": "arc"},
+    "arc_challenge": {"dataset": "allenai/ai2_arc", "subset": "ARC-Challenge", "split": "validation", "kind": "arc"},
+    "pubmedqa": {"dataset": "bigbio/pubmed_qa", "subset": "pubmed_qa_labeled_fold0_source", "split": "test", "kind": "pubmedqa"},
+    "medqa": {"dataset": "GBaker/MedQA-USMLE-4-options-hf", "subset": "default", "split": "test", "kind": "medqa"},
+    "ceval_computer_network": {"dataset": "ceval/ceval-exam", "subset": "computer_network", "split": "val", "kind": "ceval"},
+    "ceval_college_physics": {"dataset": "ceval/ceval-exam", "subset": "college_physics", "split": "val", "kind": "ceval"},
+    "cmmlu_astronomy": {"dataset": "haonan-li/cmmlu", "subset": "astronomy", "split": "test", "kind": "cmmlu"},
+    "cmmlu_machine_learning": {"dataset": "haonan-li/cmmlu", "subset": "machine_learning", "split": "test", "kind": "cmmlu"},
+}
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Evaluate FP and quantized models on offline cached multiple-choice tasks.")
+    parser.add_argument("--fp-model", required=True, help="Floating-point base model path.")
+    parser.add_argument("--quant-model", action="append", default=[], help="Quant model spec in the form name=path.")
+    parser.add_argument("--tasks", required=True, help="Comma-separated task names.")
+    parser.add_argument("--out-file", required=True, help="Output json path.")
+    parser.add_argument("--limit", type=float, default=None, help="Optional max examples per task.")
+    parser.add_argument("--dtype", default="bfloat16", choices=["float16", "bfloat16", "float32"], help="Model loading dtype.")
+    parser.add_argument("--device", default="cuda:0", help="Execution device.")
+    parser.add_argument("--trust-remote-code", action="store_true", help="Enable trust_remote_code.")
+    return parser.parse_args()
+
+
+def parse_name_map(specs: list[str]) -> dict[str, str]:
+    parsed: dict[str, str] = {}
+    for spec in specs:
+        if "=" not in spec:
+            raise ValueError(f"Invalid spec: {spec}")
+        name, value = spec.split("=", 1)
+        parsed[name.strip()] = value.strip()
+    return parsed
+
+
+def load_model(model_path: str, device: torch.device, dtype: torch.dtype, trust_remote_code: bool):
+    tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=trust_remote_code)
+    try:
+        model = AutoModelForCausalLM.from_pretrained(
+            model_path,
+            torch_dtype=dtype,
+            trust_remote_code=trust_remote_code,
+        )
+    except Exception:
+        from transformers import AutoRoundConfig
+
+        model = AutoModelForCausalLM.from_pretrained(
+            model_path,
+            quantization_config=AutoRoundConfig(),
+            torch_dtype=dtype,
+            trust_remote_code=trust_remote_code,
+        )
+    model.to(device)
+    model.eval()
+    return model, tokenizer
+
+
+def build_example(task_name: str, row: dict[str, Any]) -> dict[str, Any]:
+    kind = TASK_SPECS[task_name]["kind"]
+    if kind == "arc":
+        labels = row["choices"]["label"]
+        texts = row["choices"]["text"]
+        options = list(zip(labels, texts))
+        prompt = row["question"] + "\n" + "\n".join(f"{label}. {text}" for label, text in options) + "\nAnswer:"
+        return {"prompt": prompt, "labels": [label for label, _ in options], "answer": row["answerKey"]}
+    if kind == "pubmedqa":
+        options = [("A", "yes"), ("B", "no"), ("C", "maybe")]
+        context = "\n".join(row["CONTEXTS"])
+        prompt = f"Question: {row['QUESTION']}\nContext:\n{context}\n" + "\n".join(f"{label}. {text}" for label, text in options) + "\nAnswer:"
+        answer_map = {"yes": "A", "no": "B", "maybe": "C"}
+        return {"prompt": prompt, "labels": [label for label, _ in options], "answer": answer_map[row["final_decision"].strip().lower()]}
+    if kind == "medqa":
+        options = [("A", row["ending0"]), ("B", row["ending1"]), ("C", row["ending2"]), ("D", row["ending3"])]
+        question = row["sent1"] if not row["sent2"] else f"{row['sent1']}\n{row['sent2']}"
+        prompt = question + "\n" + "\n".join(f"{label}. {text}" for label, text in options) + "\nAnswer:"
+        return {"prompt": prompt, "labels": [label for label, _ in options], "answer": ["A", "B", "C", "D"][int(row["label"])]}
+    if kind == "ceval":
+        options = [("A", row["A"]), ("B", row["B"]), ("C", row["C"]), ("D", row["D"])]
+        prompt = row["question"] + "\n" + "\n".join(f"{label}. {text}" for label, text in options) + "\nAnswer:"
+        return {"prompt": prompt, "labels": [label for label, _ in options], "answer": row["answer"]}
+    if kind == "cmmlu":
+        options = [("A", row["A"]), ("B", row["B"]), ("C", row["C"]), ("D", row["D"])]
+        prompt = row["Question"] + "\n" + "\n".join(f"{label}. {text}" for label, text in options) + "\nAnswer:"
+        return {"prompt": prompt, "labels": [label for label, _ in options], "answer": row["Answer"]}
+    raise ValueError(f"Unsupported task kind: {kind}")
+
+
+def load_task_examples(task_name: str, limit: float | None) -> list[dict[str, Any]]:
+    spec = TASK_SPECS[task_name]
+    dataset = load_dataset(spec["dataset"], spec["subset"], split=spec["split"])
+    if limit is not None:
+        dataset = dataset.select(range(min(int(limit), len(dataset))))
+    return [build_example(task_name, row) for row in dataset]
+
+
+@torch.inference_mode()
+def score_candidates(model, tokenizer, prompt: str, labels: list[str], device: torch.device) -> dict[str, float]:
+    candidates = [f" {label}" for label in labels]
+    prompt_ids = tokenizer(prompt, add_special_tokens=False).input_ids
+    encodings = tokenizer([prompt + candidate for candidate in candidates], add_special_tokens=False, return_tensors="pt", padding=True)
+    input_ids = encodings["input_ids"].to(device)
+    attention_mask = encodings["attention_mask"].to(device)
+    logits = model(input_ids=input_ids, attention_mask=attention_mask, use_cache=False).logits
+    log_probs = F.log_softmax(logits[:, :-1, :], dim=-1)
+    target_ids = input_ids[:, 1:]
+    token_log_probs = log_probs.gather(dim=-1, index=target_ids.unsqueeze(-1)).squeeze(-1)
+    scores: dict[str, float] = {}
+    for row_index, label in enumerate(labels):
+        seq_len = int(attention_mask[row_index].sum().item())
+        choice_token_start = max(len(prompt_ids) - 1, 0)
+        choice_token_end = seq_len - 1
+        if choice_token_end <= choice_token_start:
+            scores[label] = float("-inf")
+            continue
+        choice_slice = token_log_probs[row_index, choice_token_start:choice_token_end]
+        scores[label] = float(choice_slice.mean().item())
+    return scores
+
+
+def evaluate_one_model(model_path: str, task_examples: dict[str, list[dict[str, Any]]], device: torch.device, dtype: torch.dtype, trust_remote_code: bool) -> dict[str, Any]:
+    model, tokenizer = load_model(model_path, device, dtype, trust_remote_code)
+    model_start = time.time()
+    try:
+        task_metrics: dict[str, Any] = {}
+        for task_name, examples in task_examples.items():
+            task_start = time.time()
+            predictions: list[dict[str, Any]] = []
+            num_correct = 0
+            for example_index, example in enumerate(examples):
+                scores = score_candidates(model, tokenizer, example["prompt"], example["labels"], device)
+                prediction = max(scores.items(), key=lambda item: item[1])[0]
+                correct = prediction == example["answer"]
+                num_correct += int(correct)
+                predictions.append({"index": example_index, "prediction": prediction, "answer": example["answer"], "correct": correct, "scores": scores})
+            accuracy = num_correct / max(len(examples), 1)
+            task_metrics[task_name] = {
+                "primary_metric": "accuracy",
+                "primary_score": float(accuracy),
+                "num_examples": len(examples),
+                "num_correct": int(num_correct),
+                "elapsed_seconds": float(time.time() - task_start),
+                "raw": {"accuracy": float(accuracy), "num_examples": len(examples)},
+                "predictions": predictions,
+            }
+    finally:
+        del model
+        del tokenizer
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    return {
+        "task_metrics": task_metrics,
+        "elapsed_seconds": float(time.time() - model_start),
+        "raw": {task_name: payload["raw"] for task_name, payload in task_metrics.items()},
+    }
+
+
+def main() -> None:
+    args = parse_args()
+    out_file = Path(args.out_file)
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+
+    tasks = [item.strip() for item in args.tasks.split(",") if item.strip()]
+    dtype = getattr(torch, args.dtype)
+    device = torch.device(args.device)
+    quant_models = parse_name_map(args.quant_model)
+    task_examples = {task_name: load_task_examples(task_name, args.limit) for task_name in tasks}
+
+    model_specs = {"fp": args.fp_model}
+    model_specs.update(quant_models)
+    results: dict[str, Any] = {
+        "fp_model": args.fp_model,
+        "quant_models": quant_models,
+        "tasks": tasks,
+        "limit": args.limit,
+        "results": {},
+    }
+
+    for model_name, model_path in model_specs.items():
+        print(f"evaluating {model_name} -> {model_path}", flush=True)
+        results["results"][model_name] = evaluate_one_model(model_path, task_examples, device, dtype, args.trust_remote_code)
+
+    fp_scores = {task_name: results["results"]["fp"]["task_metrics"][task_name]["primary_score"] for task_name in tasks}
+    for model_name, payload in results["results"].items():
+        model_scores = payload["task_metrics"]
+        deltas = []
+        relative_deltas = []
+        task_runtimes = []
+        for task_name in tasks:
+            score = float(model_scores[task_name]["primary_score"])
+            fp_score = float(fp_scores[task_name])
+            gap = score - fp_score
+            relative_gap = gap / max(abs(fp_score), 1e-12)
+            model_scores[task_name]["gap_vs_fp"] = gap
+            model_scores[task_name]["relative_gap_vs_fp"] = relative_gap
+            deltas.append(gap)
+            relative_deltas.append(relative_gap)
+            task_runtimes.append(float(model_scores[task_name]["elapsed_seconds"]))
+        payload["mean_primary_score"] = float(sum(model_scores[task]["primary_score"] for task in tasks) / len(tasks))
+        payload["mean_gap_vs_fp"] = float(sum(deltas) / len(deltas))
+        payload["mean_relative_gap_vs_fp"] = float(sum(relative_deltas) / len(relative_deltas))
+        payload["mean_task_elapsed_seconds"] = float(sum(task_runtimes) / len(task_runtimes))
+        payload["max_task_elapsed_seconds"] = float(max(task_runtimes))
+
+    out_file.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

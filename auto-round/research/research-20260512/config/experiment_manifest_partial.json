@@ -1,0 +1,157 @@
+{
+  "experiment_name": "channel_guided_selfgen_qwen3_8b_partial",
+  "base_model": "/data01/home/chenzx/model/Qwen3-8B",
+  "local_suite_dir": "research/research-20260424/data/benchmark_suite_expanded",
+  "external_tasks": [
+    "pubmedqa",
+    "medqa",
+    "humaneval"
+  ],
+  "representative_tasks": [
+    "arc_challenge",
+    "boolq",
+    "gpqa_diamond_0_shot",
+    "gsm8k",
+    "hellaswag",
+    "mmlu",
+    "piqa",
+    "pubmedqa",
+    "medqa",
+    "humaneval"
+  ],
+  "pending_models": [
+    "existing_mix4"
+  ],
+  "pending_model_labels": [
+    "Existing-Mix4"
+  ],
+  "quant_config": {
+    "scheme": "W4A16",
+    "group_size": 128,
+    "seqlen": 512,
+    "nsamples": 128,
+    "iters": 200,
+    "batch_size": 8,
+    "concat": true
+  },
+  "generation_config": {
+    "beam_width": 224,
+    "final_select": 128,
+    "branch_topk": 4,
+    "target_length": 512,
+    "chunk_size": 32,
+    "gen_batch_size": 16,
+    "good_topk": 12,
+    "bad_topk": 12,
+    "good_scale": 1.0,
+    "bad_scale": 1.0,
+    "guidance_scale": 0.85,
+    "min_mean_logprob": -4.5,
+    "novelty_weight": 0.1
+  },
+  "eval_sources": {
+    "local": [
+      "research/research-20260424/results/eval/local_part1.json",
+      "research/research-20260424/results/eval/local_part2.json",
+      "research/research-20260506/results/eval/local_17task.json",
+      "research/research-20260512/results/eval/channel_guided_local.json"
+    ],
+    "external": [
+      "research/research-20260512/results/eval/conventional_external_partial.json",
+      "research/research-20260512/results/eval/channel_guided_external.json"
+    ]
+  },
+  "datasets": [
+    {
+      "name": "selfgen_channel_guided",
+      "display_name": "SelfGen-ChannelGuided",
+      "kind": "generated",
+      "dataset_path": "research/research-20260512/results/data/selfgen_channel_guided_128x512.jsonl",
+      "model_dir": "research/research-20260512/results/models/selfgen_channel_guided/autoround"
+    },
+    {
+      "name": "selfgen_intrinsic",
+      "display_name": "SelfGen-Intrinsic",
+      "kind": "generated",
+      "dataset_path": "research/research-20260506/results/data/selfgen_intrinsic_128x512.jsonl",
+      "model_dir": "research/research-20260506/results/models/selfgen_intrinsic/autoround"
+    },
+    {
+      "name": "wikitext2",
+      "display_name": "WikiText2",
+      "kind": "conventional",
+      "dataset_path": "research/research-20260424/data/wikitext2_128x512.jsonl",
+      "model_dir": "research/research-20260424/results/models/wikitext2/autoround"
+    },
+    {
+      "name": "gsm8k_high",
+      "display_name": "GSM8K-High",
+      "kind": "similarity_bucket",
+      "dataset_path": "research/research-20260424/data/gsm8k_high_128x512.jsonl",
+      "model_dir": "research/research-20260424/results/models/gsm8k_high/autoround"
+    },
+    {
+      "name": "gsm8k_mid",
+      "display_name": "GSM8K-Mid",
+      "kind": "similarity_bucket",
+      "dataset_path": "research/research-20260424/data/gsm8k_mid_128x512.jsonl",
+      "model_dir": "research/research-20260424/results/models/gsm8k_mid/autoround"
+    },
+    {
+      "name": "gsm8k_low",
+      "display_name": "GSM8K-Low",
+      "kind": "similarity_bucket",
+      "dataset_path": "research/research-20260424/data/gsm8k_low_128x512.jsonl",
+      "model_dir": "research/research-20260424/results/models/gsm8k_low/autoround"
+    },
+    {
+      "name": "webfine_edu_high",
+      "display_name": "WebFine-Edu-High",
+      "kind": "similarity_bucket",
+      "dataset_path": "research/research-20260424/data/webfine_edu_high_128x512.jsonl",
+      "model_dir": "research/research-20260424/results/models/webfine_edu_high/autoround"
+    },
+    {
+      "name": "webfine_edu_mid",
+      "display_name": "WebFine-Edu-Mid",
+      "kind": "similarity_bucket",
+      "dataset_path": "research/research-20260424/data/webfine_edu_mid_128x512.jsonl",
+      "model_dir": "research/research-20260424/results/models/webfine_edu_mid/autoround"
+    },
+    {
+      "name": "webfine_edu_low",
+      "display_name": "WebFine-Edu-Low",
+      "kind": "similarity_bucket",
+      "dataset_path": "research/research-20260424/data/webfine_edu_low_128x512.jsonl",
+      "model_dir": "research/research-20260424/results/models/webfine_edu_low/autoround"
+    },
+    {
+      "name": "gpqa",
+      "display_name": "GPQA-Calib",
+      "kind": "conventional",
+      "dataset_path": "calib_dataset_128samples_512seqlen/gpqa_calib.jsonl",
+      "model_dir": "research/research-20260506/results/models/gpqa/autoround"
+    },
+    {
+      "name": "gsm8k_train",
+      "display_name": "GSM8K-Train-Calib",
+      "kind": "conventional",
+      "dataset_path": "calib_dataset_128samples_512seqlen/gsm8k_train_calib.jsonl",
+      "model_dir": "research/research-20260506/results/models/gsm8k_train/autoround"
+    },
+    {
+      "name": "humaneval",
+      "display_name": "HumanEval-Calib",
+      "kind": "conventional",
+      "dataset_path": "calib_dataset_128samples_512seqlen/humaneval_calib.jsonl",
+      "model_dir": "research/research-20260506/results/models/humaneval/autoround"
+    },
+    {
+      "name": "mmlu_val",
+      "display_name": "MMLU-Val-Calib",
+      "kind": "conventional",
+      "dataset_path": "calib_dataset_128samples_512seqlen/mmlu_val_calib.jsonl",
+      "model_dir": "research/research-20260506/results/models/mmlu_val/autoround"
+    }
+  ]
+}

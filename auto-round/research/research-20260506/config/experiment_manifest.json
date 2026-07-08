@@ -1,0 +1,89 @@
+{
+  "experiment_name": "intrinsic_anchor_selfgen_qwen3_8b",
+  "base_model": "/data01/home/chenzx/model/Qwen3-8B",
+  "local_suite_dir": "research/research-20260424/data/benchmark_suite_expanded",
+  "external_tasks": [
+    "arc_easy",
+    "pubmedqa",
+    "medqa",
+    "ceval_computer_network",
+    "ceval_college_physics",
+    "cmmlu_astronomy",
+    "cmmlu_machine_learning",
+    "humaneval"
+  ],
+  "quant_config": {
+    "scheme": "W4A16",
+    "group_size": 128,
+    "seqlen": 512,
+    "nsamples": 128,
+    "iters": 200,
+    "batch_size": 8,
+    "concat": true
+  },
+  "generation_config": {
+    "beam_width": 160,
+    "final_select": 128,
+    "branch_topk": 2,
+    "target_length": 512,
+    "chunk_size": 64,
+    "gen_batch_size": 16,
+    "group_size": 128,
+    "bits": 4,
+    "topk_overlap": 512,
+    "length_floor_ratio": 0.625,
+    "min_mean_logprob": -4.5,
+    "novelty_weight": 0.12
+  },
+  "datasets": [
+    {
+      "name": "selfgen_intrinsic",
+      "display_name": "SelfGen-Intrinsic",
+      "kind": "generated",
+      "dataset_path": "research/research-20260506/results/data/selfgen_intrinsic_128x512.jsonl",
+      "model_dir": "research/research-20260506/results/models/selfgen_intrinsic/autoround"
+    },
+    {
+      "name": "wikitext2",
+      "display_name": "WikiText2",
+      "kind": "conventional",
+      "dataset_path": "research/research-20260424/data/wikitext2_128x512.jsonl",
+      "model_dir": "research/research-20260506/results/models/wikitext2/autoround"
+    },
+    {
+      "name": "gpqa",
+      "display_name": "GPQA-Calib",
+      "kind": "conventional",
+      "dataset_path": "calib_dataset_128samples_512seqlen/gpqa_calib.jsonl",
+      "model_dir": "research/research-20260506/results/models/gpqa/autoround"
+    },
+    {
+      "name": "gsm8k_train",
+      "display_name": "GSM8K-Train-Calib",
+      "kind": "conventional",
+      "dataset_path": "calib_dataset_128samples_512seqlen/gsm8k_train_calib.jsonl",
+      "model_dir": "research/research-20260506/results/models/gsm8k_train/autoround"
+    },
+    {
+      "name": "humaneval",
+      "display_name": "HumanEval-Calib",
+      "kind": "conventional",
+      "dataset_path": "calib_dataset_128samples_512seqlen/humaneval_calib.jsonl",
+      "model_dir": "research/research-20260506/results/models/humaneval/autoround"
+    },
+    {
+      "name": "mmlu_val",
+      "display_name": "MMLU-Val-Calib",
+      "kind": "conventional",
+      "dataset_path": "calib_dataset_128samples_512seqlen/mmlu_val_calib.jsonl",
+      "model_dir": "research/research-20260506/results/models/mmlu_val/autoround"
+    },
+    {
+      "name": "existing_mix4",
+      "display_name": "Existing-Mix4",
+      "kind": "conventional",
+      "dataset_path": "research/research-20260403/data/existing_calibration_sets/existing_mix4_128x512.jsonl",
+      "model_dir": "research/research-20260506/results/models/existing_mix4/autoround"
+    }
+  ]
+}
