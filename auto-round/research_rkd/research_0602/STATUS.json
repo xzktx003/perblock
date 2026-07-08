@@ -1,0 +1,30 @@
+{
+  "qwen3_8b": {
+    "quant": {
+      "mse": true,
+      "trunc_rkl": true,
+      "chrkl": true,
+      "mse_chrkl": true,
+      "mse_rca": true
+    },
+    "eval": {
+      "fp": 10,
+      "w4_mse": 10,
+      "w4_trunc_rkl": 1,
+      "w4_rkl": 10,
+      "w4_chrkl": 3,
+      "w4_mse_chrkl": 3,
+      "w4_mse_rca": 3
+    }
+  },
+  "qwen35_9b": {
+    "quant": {
+      "mse": true,
+      "trunc_rkl": false,
+      "chrkl": false,
+      "mse_chrkl": false,
+      "mse_rca": false
+    },
+    "eval": {}
+  }
+}

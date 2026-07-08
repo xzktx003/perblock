@@ -1,0 +1,56 @@
+{
+  "base_model": "/data01/datasets/Qwen3-8B",
+  "environment": "calib_bench",
+  "hard_tasks": [
+    "agieval",
+    "mmlu",
+    "gsm8k",
+    "bbh",
+    "truthfulqa_mc2",
+    "arc_challenge"
+  ],
+  "shared_quant_config": {
+    "group_size": 128,
+    "seqlen": 512,
+    "nsamples": 128,
+    "iters": 200,
+    "batch_size": 8,
+    "device_map": "0"
+  },
+  "weighted_regularized_variant": {
+    "objective": "dist_overlap",
+    "temperature": 0.5,
+    "topk": 64,
+    "num_positions": 32,
+    "mse_regularization": 0.01,
+    "output_dir_name": "dist_overlap_weighted_reg"
+  },
+  "w4_head_focus_ablation": {
+    "enabled": true,
+    "bit": 4,
+    "objective": "dist_overlap",
+    "temperature": 0.5,
+    "topk": 64,
+    "num_positions": 32,
+    "mse_regularization": 0.01,
+    "head_focus_regularization": 0.2,
+    "head_focus_topk": 100,
+    "head_focus_temperature": 0.35,
+    "output_dir_name": "dist_overlap_weighted_reg_head_focus"
+  },
+  "visualization": {
+    "plot_topk": 100,
+    "display_head_topk": 100,
+    "display_temperature": 0.35
+  },
+  "weight_files": {
+    "bit2": "/data01/home/chenzx/project/auto-round/research_rkd/research_0518/results/bit2/blockwise_dist_overlap_weights.json",
+    "bit3": "/data01/home/chenzx/project/auto-round/research_rkd/research_0518/results/bit3/blockwise_dist_overlap_weights_t05_k64.json",
+    "bit4": "/data01/home/chenzx/project/auto-round/research_rkd/research_0518/results/bit4/blockwise_dist_overlap_weights.json"
+  },
+  "comparison_models": {
+    "baseline_mse_root": "/data01/home/chenzx/project/auto-round/research_rkd/research_0518/results",
+    "plain_dist_overlap_root": "/data01/home/chenzx/project/auto-round/research_rkd/research_0518/results",
+    "weighted_regularized_root": "/data01/home/chenzx/project/auto-round/research_rkd/research_0518/weighted_reg_hard/results"
+  }
+}

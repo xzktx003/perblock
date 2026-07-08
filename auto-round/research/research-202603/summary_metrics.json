@@ -1,0 +1,329 @@
+{
+  "text_metrics": {
+    "wiki": {
+      "num_texts": 128,
+      "avg_tokens": 362.515625,
+      "distinct1": 0.16544545493728718,
+      "distinct2": 0.6812464883087695,
+      "mattr50": 0.8020493396461501,
+      "semantic_pairwise_distance": 0.7596889614262946,
+      "semantic_effective_rank": 46.02470511273637,
+      "prototype_entropy": 0.0,
+      "prototype_effective_coverage": 0.2,
+      "prototype_counts": [
+        128,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "gsm8k": {
+      "num_texts": 128,
+      "avg_tokens": 229.8359375,
+      "distinct1": 0.08858220877664094,
+      "distinct2": 0.5390392953466935,
+      "mattr50": 0.6052983107962155,
+      "semantic_pairwise_distance": 0.893513945904085,
+      "semantic_effective_rank": 90.49144158781698,
+      "prototype_entropy": 0.0,
+      "prototype_effective_coverage": 0.2,
+      "prototype_counts": [
+        0,
+        128,
+        0,
+        0,
+        0
+      ]
+    },
+    "mmlu": {
+      "num_texts": 123,
+      "avg_tokens": 346.2520325203252,
+      "distinct1": 0.16152058043156683,
+      "distinct2": 0.6145857862760797,
+      "mattr50": 0.7674295712762509,
+      "semantic_pairwise_distance": 0.736165412612125,
+      "semantic_effective_rank": 39.04879620768159,
+      "prototype_entropy": 0.0,
+      "prototype_effective_coverage": 0.2,
+      "prototype_counts": [
+        0,
+        0,
+        123,
+        0,
+        0
+      ]
+    },
+    "humaneval": {
+      "num_texts": 50,
+      "avg_tokens": 198.82,
+      "distinct1": 0.1142742178855246,
+      "distinct2": 0.5629360024264483,
+      "mattr50": 0.6216072620477907,
+      "semantic_pairwise_distance": 0.7632547372120497,
+      "semantic_effective_rank": 25.884705629883463,
+      "prototype_entropy": 0.0,
+      "prototype_effective_coverage": 0.2,
+      "prototype_counts": [
+        0,
+        0,
+        0,
+        50,
+        0
+      ]
+    },
+    "gpqa": {
+      "num_texts": 128,
+      "avg_tokens": 229.21875,
+      "distinct1": 0.14243353783231083,
+      "distinct2": 0.5565863343831302,
+      "mattr50": 0.7066325645916421,
+      "semantic_pairwise_distance": 0.8689165246433721,
+      "semantic_effective_rank": 72.3690817451506,
+      "prototype_entropy": 0.0,
+      "prototype_effective_coverage": 0.2,
+      "prototype_counts": [
+        0,
+        0,
+        0,
+        0,
+        128
+      ]
+    },
+    "pool_center": {
+      "num_texts": 128,
+      "avg_tokens": 298.984375,
+      "distinct1": 0.18199634178207474,
+      "distinct2": 0.6944837711708878,
+      "mattr50": 0.7420245015313458,
+      "semantic_pairwise_distance": 0.8635277467318748,
+      "semantic_effective_rank": 81.52353566829848,
+      "prototype_entropy": 0.9205851913487575,
+      "prototype_effective_coverage": 0.8800177477178949,
+      "prototype_counts": [
+        40,
+        30,
+        25,
+        5,
+        28
+      ]
+    },
+    "prior_free": {
+      "num_texts": 128,
+      "avg_tokens": 222.796875,
+      "distinct1": 0.17511746966827968,
+      "distinct2": 0.6619936597393449,
+      "mattr50": 0.7019572987993096,
+      "semantic_pairwise_distance": 0.9094254051034583,
+      "semantic_effective_rank": 92.76589632838525,
+      "prototype_entropy": 0.8760464834203391,
+      "prototype_effective_coverage": 0.8191439159932378,
+      "prototype_counts": [
+        7,
+        39,
+        34,
+        8,
+        40
+      ]
+    },
+    "self_gen_pool": {
+      "num_texts": 160,
+      "avg_tokens": 253.93125,
+      "distinct1": 0.10760786630239484,
+      "distinct2": 0.32496478786231436,
+      "mattr50": 0.5580295057034221,
+      "semantic_pairwise_distance": 0.9702589115861406,
+      "semantic_effective_rank": 112.11742518528769,
+      "prototype_entropy": 0.9151345214134844,
+      "prototype_effective_coverage": 0.8723315419342057,
+      "prototype_counts": [
+        32,
+        16,
+        58,
+        13,
+        41
+      ]
+    },
+    "self_guided": {
+      "num_texts": 128,
+      "avg_tokens": 259.3984375,
+      "distinct1": 0.099087431858567,
+      "distinct2": 0.3013454270597128,
+      "mattr50": 0.525152032037971,
+      "semantic_pairwise_distance": 0.9693371786551017,
+      "semantic_effective_rank": 92.70640526467666,
+      "prototype_entropy": 0.9085016754708336,
+      "prototype_effective_coverage": 0.8630687971989479,
+      "prototype_counts": [
+        22,
+        13,
+        45,
+        10,
+        38
+      ]
+    },
+    "self_prior_free": {
+      "num_texts": 128,
+      "avg_tokens": 248.7578125,
+      "distinct1": 0.13002104205269935,
+      "distinct2": 0.36007315611894175,
+      "mattr50": 0.55926719937634,
+      "semantic_pairwise_distance": 0.9733033249551042,
+      "semantic_effective_rank": 96.3922341132897,
+      "prototype_entropy": 0.9140008977889389,
+      "prototype_effective_coverage": 0.8707414268138137,
+      "prototype_counts": [
+        27,
+        13,
+        47,
+        10,
+        31
+      ]
+    },
+    "self_random": {
+      "num_texts": 128,
+      "avg_tokens": 244.765625,
+      "distinct1": 0.12007660389403128,
+      "distinct2": 0.34767002115249024,
+      "mattr50": 0.5454716831053134,
+      "semantic_pairwise_distance": 0.9721720900234068,
+      "semantic_effective_rank": 93.10948092540318,
+      "prototype_entropy": 0.899430729913921,
+      "prototype_effective_coverage": 0.8505602779587589,
+      "prototype_counts": [
+        28,
+        12,
+        46,
+        8,
+        34
+      ]
+    },
+    "poe_full": {
+      "num_texts": 128,
+      "avg_tokens": 269.4921875,
+      "distinct1": 0.06600956660385564,
+      "distinct2": 0.20874676288299823,
+      "mattr50": 0.3200169862099446,
+      "semantic_pairwise_distance": 0.9510974779556225,
+      "semantic_effective_rank": 67.90416831278846,
+      "prototype_entropy": 0.9089643751561589,
+      "prototype_effective_coverage": 0.8637117521781861,
+      "prototype_counts": [
+        26,
+        11,
+        47,
+        11,
+        33
+      ]
+    }
+  },
+  "progression": {
+    "ce_gap_20260322": {
+      "poolmatch": 0.029400183342625973,
+      "wiki": 0.04798265911461108,
+      "mmlu": 0.04810341053515068,
+      "gpqa": 0.0553281735315466,
+      "gsm8k": 0.057960417810967654,
+      "humaneval": 0.07185707511119795
+    },
+    "external_scores": {
+      "20260323": {
+        "fp": 0.42993421052631575,
+        "wiki": 0.2976973684210526,
+        "gsm8k": 0.3529605263157894,
+        "mmlu": 0.3296052631578947,
+        "humaneval": 0.27763157894736845,
+        "gpqa": 0.29769736842105265,
+        "pool_center": 0.3730263157894737,
+        "prior_free": 0.3157894736842105
+      },
+      "20260323_v2": {
+        "fp": 0.42993421052631575,
+        "wiki": 0.2976973684210526,
+        "gsm8k": 0.3529605263157894,
+        "mmlu": 0.3296052631578947,
+        "humaneval": 0.27763157894736845,
+        "gpqa": 0.29769736842105265,
+        "pool_center": 0.3730263157894737,
+        "prior_free": 0.3157894736842105,
+        "self_guided": 0.42894736842105263,
+        "self_prior_free": 0.3973684210526316,
+        "self_random": 0.3924342105263158
+      },
+      "20260324": {
+        "fp": 0.4382675438596491,
+        "poe_full": 0.3577302631578948
+      }
+    },
+    "poolmatch_improvement_vs_best_single_domain": 0.01858247577198511,
+    "poolmatch_relative_improvement_vs_best_single_domain": 0.38727482208935365
+  },
+  "gradient_summary": {
+    "first_block_key_correlations": {
+      "centroid_cosine_vs_mean_ce_gap": {
+        "pearson": -0.8150661206756264,
+        "spearman": -0.5999999999999999
+      },
+      "strength_match_to_pool_vs_mean_ce_gap": {
+        "pearson": -0.8447621658929317,
+        "spearman": -0.8999999999999998
+      },
+      "pool_matched_grad_robustness_vs_mean_ce_gap": {
+        "pearson": -0.8379191387622454,
+        "spearman": -0.6999999999999998
+      }
+    },
+    "all_block_dataset_stats": {
+      "wiki": {
+        "mean_total_input_grad_l2_sq": 8.871340461933073,
+        "mean_response_entropy_ratio": 0.08639009297375506,
+        "mean_effective_blocks_ratio": 0.0476611994740789,
+        "mean_abs_log_second_diff": 0.23764161039976647
+      },
+      "gsm8k": {
+        "mean_total_input_grad_l2_sq": 16.496673145730647,
+        "mean_response_entropy_ratio": 0.11578846123470668,
+        "mean_effective_blocks_ratio": 0.052658969344950846,
+        "mean_abs_log_second_diff": 0.2526775593101068
+      },
+      "mmlu": {
+        "mean_total_input_grad_l2_sq": 11.77792351169713,
+        "mean_response_entropy_ratio": 0.09209134738962786,
+        "mean_effective_blocks_ratio": 0.04858989847193832,
+        "mean_abs_log_second_diff": 0.23435507647000559
+      },
+      "humaneval": {
+        "mean_total_input_grad_l2_sq": 3.7762752311981056,
+        "mean_response_entropy_ratio": 0.12425520420449125,
+        "mean_effective_blocks_ratio": 0.0542414911989831,
+        "mean_abs_log_second_diff": 0.2540956712827118
+      },
+      "gpqa": {
+        "mean_total_input_grad_l2_sq": 10.106448845873373,
+        "mean_response_entropy_ratio": 0.10690937245156219,
+        "mean_effective_blocks_ratio": 0.05110482793197517,
+        "mean_abs_log_second_diff": 0.23908219212648615
+      }
+    },
+    "self_guided_selection_means": {
+      "pool_center_score": 0.637138957749347,
+      "guided_score": 0.5666016225560823,
+      "prior_free_score": 0.01591720247527172,
+      "total_strength": 0.8989947780892433,
+      "effective_blocks_ratio": 0.04903434597224658
+    },
+    "token_guided_mean_score": 0.3577302631578948,
+    "token_guided_fp_mean_score": 0.4382675438596491
+  },
+  "core_claims": {
+    "poolmatch_mean_ce_gap_vs_fp": 0.029400183342625973,
+    "pool_center_mean_score": 0.3730263157894737,
+    "self_guided_mean_score": 0.42894736842105263,
+    "self_random_mean_score": 0.3924342105263158,
+    "fp_mean_score_v2": 0.42993421052631575,
+    "poe_full_mean_score": 0.3577302631578948,
+    "self_guided_prototype_entropy": 0.9085016754708336,
+    "self_gen_pool_prototype_entropy": 0.9151345214134844,
+    "pool_center_prototype_entropy": 0.9205851913487575
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "temperature": 0.65,
+  "topk": 64,
+  "reasoning_prompt": "reasoning_chain",
+  "mse_max_log_ratio": 3.4172983169555664,
+  "rkl_max_log_ratio": 10.07502555847168,
+  "mse_rkl_contrib": 0.0018969093216583133,
+  "rkl_rkl_contrib": -0.2175627052783966,
+  "mse_halluc_mass": 0.002362239407375455,
+  "rkl_halluc_mass": 0.0023149200715124607,
+  "n_halluc_mse": 123,
+  "n_halluc_rkl": 62
+}

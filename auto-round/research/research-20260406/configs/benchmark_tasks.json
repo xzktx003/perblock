@@ -1,0 +1,91 @@
+{
+  "suite_name": "expanded_adaptivity_suite_v2",
+  "seed": 20260403,
+  "tasks": [
+    {
+      "name": "arc_challenge",
+      "display_name": "ARC Challenge",
+      "role": "main",
+      "group": "science_reasoning",
+      "kind": "multiple_choice",
+      "dataset": "allenai/ai2_arc",
+      "subset": "ARC-Challenge",
+      "split": "validation",
+      "target_size": 200,
+      "trust_remote_code": false
+    },
+    {
+      "name": "gpqa_diamond_0_shot",
+      "display_name": "GPQA Diamond 0-shot",
+      "role": "main",
+      "group": "science",
+      "kind": "multiple_choice",
+      "dataset": "hendrydong/gpqa_diamond_mc",
+      "subset": null,
+      "split": "test",
+      "target_size": 200,
+      "trust_remote_code": false,
+      "source_note": "Uses the public hendrydong/gpqa_diamond_mc mirror because the official lm-eval GPQA task is gated in the current environment."
+    },
+    {
+      "name": "mathqa",
+      "display_name": "MathQA",
+      "role": "main",
+      "group": "math_reasoning",
+      "kind": "multiple_choice",
+      "dataset": "allenai/math_qa",
+      "subset": null,
+      "split": "test",
+      "target_size": 200,
+      "trust_remote_code": true
+    },
+    {
+      "name": "mmlu",
+      "display_name": "MMLU",
+      "role": "main",
+      "group": "general_knowledge",
+      "kind": "multiple_choice",
+      "dataset": "cais/mmlu",
+      "subset": "all",
+      "split": "validation",
+      "target_size": 200,
+      "trust_remote_code": false
+    },
+    {
+      "name": "piqa",
+      "display_name": "PIQA",
+      "role": "extra",
+      "group": "physical_commonsense",
+      "kind": "multiple_choice",
+      "dataset": "piqa",
+      "subset": null,
+      "split": "validation",
+      "target_size": 200,
+      "trust_remote_code": true
+    },
+    {
+      "name": "hellaswag",
+      "display_name": "HellaSwag",
+      "role": "extra",
+      "group": "commonsense",
+      "kind": "multiple_choice",
+      "dataset": "Rowan/hellaswag",
+      "subset": null,
+      "split": "validation",
+      "target_size": 200,
+      "trust_remote_code": false
+    },
+    {
+      "name": "medmcqa",
+      "display_name": "MedMCQA",
+      "role": "extra",
+      "group": "biomedical",
+      "kind": "multiple_choice",
+      "dataset": "openlifescienceai/medmcqa",
+      "subset": null,
+      "split": "validation",
+      "target_size": 200,
+      "trust_remote_code": false
+    }
+  ]
+}

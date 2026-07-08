@@ -1,0 +1,63 @@
+{
+  "fp_model": "/data02/datasets/Qwen3-0.6B",
+  "quant_models": {
+    "wiki": "qmodel_qwen3_06b_wiki"
+  },
+  "datasets": {
+    "gsm8k": "calib_dataset_128samples_512seqlen/gsm8k_train_calib.json"
+  },
+  "max_samples": 2,
+  "max_length": 512,
+  "results": {
+    "fp": {
+      "gsm8k": {
+        "num_samples": 2,
+        "num_eval_tokens": 827,
+        "avg_ce": 1.4220072551390568,
+        "ppl": 4.145433036475724,
+        "sample_metrics": [
+          {
+            "sample_index": 0,
+            "num_tokens": 354,
+            "nll_sum": 540.0,
+            "avg_ce": 1.5297450424929178
+          },
+          {
+            "sample_index": 1,
+            "num_tokens": 475,
+            "nll_sum": 636.0,
+            "avg_ce": 1.3417721518987342
+          }
+        ]
+      }
+    },
+    "wiki": {
+      "per_dataset": {
+        "gsm8k": {
+          "num_samples": 2,
+          "num_eval_tokens": 827,
+          "avg_ce": 1.4800483675937122,
+          "ppl": 4.3931581622692155,
+          "sample_metrics": [
+            {
+              "sample_index": 0,
+              "num_tokens": 354,
+              "nll_sum": 564.0,
+              "avg_ce": 1.5977337110481586
+            },
+            {
+              "sample_index": 1,
+              "num_tokens": 475,
+              "nll_sum": 660.0,
+              "avg_ce": 1.3924050632911393
+            }
+          ],
+          "ce_gap_vs_fp": 0.058041112454655375,
+          "ppl_ratio_vs_fp": 1.0597585640905918
+        }
+      },
+      "mean_ce_gap_vs_fp": 0.058041112454655375,
+      "mean_ppl_ratio_vs_fp": 1.0597585640905918
+    }
+  }
+}

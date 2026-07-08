@@ -1,0 +1,15 @@
+{
+  "model": "/data01/home/chenzx/project/auto-round/Qwen3-0.6B",
+  "strategy": "self_bootstrap_pool",
+  "num_sequences": 4,
+  "target_length": 128,
+  "batch_size": 2,
+  "top_k": 50,
+  "top_p": 0.95,
+  "temperature": 1.0,
+  "repetition_penalty": 1.08,
+  "no_repeat_ngram_size": 6,
+  "seed": 20260331,
+  "attempts": 2,
+  "elapsed_seconds": 7.204757452011108
+}

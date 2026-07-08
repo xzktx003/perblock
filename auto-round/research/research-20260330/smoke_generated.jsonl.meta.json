@@ -1,0 +1,20 @@
+{
+  "model": "/data02/datasets/Qwen3-0.6B",
+  "reference_file": "research/research-20260330/smoke_reference.json",
+  "strategy": "delta_traj_pool_center",
+  "num_sequences": 2,
+  "target_length": 512,
+  "chunk_size": 128,
+  "num_beams": 2,
+  "seed": 20260330,
+  "attempts": 6,
+  "mean_sequence_logprob": -2.09765625,
+  "mean_chunk_guidance_bonus": -0.18174435864723193,
+  "elapsed_seconds": 143.86467051506042,
+  "guidance": {
+    "scale": 1.0,
+    "loss_mode": "prefix",
+    "repetition_penalty": 1.08,
+    "no_repeat_ngram_size": 6
+  }
+}

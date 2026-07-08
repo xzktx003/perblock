@@ -1,0 +1,20 @@
+{
+  "status": "complete",
+  "completed": "2026-06-08",
+  "eval": {
+    "w4_band_rkl": "10/10",
+    "w4_band_rkl_lr025": "10/10",
+    "w4_band_rkl_rel": "10/10",
+    "w4_mse_band_rkl": "10/10"
+  },
+  "downstream_mean": {
+    "w4_mse": 0.6718,
+    "w4_rkl": 0.4005,
+    "w4_band_rkl": 0.6625,
+    "w4_band_rkl_lr025": 0.6627,
+    "w4_band_rkl_rel": 0.6636,
+    "w4_mse_band_rkl": 0.6658
+  },
+  "merge_cmd": "python3 scripts/merge_eval_partials.py && python3 scripts/build_report.py",
+  "resume_doc": "SESSION_RESUME.md"
+}

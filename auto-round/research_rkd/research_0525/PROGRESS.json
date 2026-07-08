@@ -1,0 +1,32 @@
+{
+  "updated_at": "2026-05-27T18:00:00+08:00",
+  "status": "completed",
+  "gpu": 0,
+  "primary_log": "research_rkd/research_0525/logs/qwen35_9b_w4_20260526_101753.log",
+  "models": {
+    "qwen3_8b": {
+      "quantization": "4/4 done",
+      "probe_overlap": "done",
+      "tau_sensitivity": "done",
+      "lm_eval": "fp/mse/overlap/tau065/DTRW all 6/6",
+      "downstream_means": {
+        "w4_mse": 0.6748876671034236,
+        "w4_overlap_0519": 0.6553687935145228,
+        "w4_overlap_tau065": 0.6557310847623101,
+        "w4_overlap_dual_tau_rw": 0.6627248694435101
+      }
+    },
+    "qwen35_9b": {
+      "quantization": "4/4 done",
+      "probe_overlap": "done",
+      "tau_sensitivity": "done",
+      "lm_eval": "all 6/6",
+      "downstream_means": {
+        "w4_mse": 0.6405868550214466,
+        "w4_overlap_0519": 0.6396735180383989,
+        "w4_overlap_tau065": 0.6386158144222887,
+        "w4_overlap_dual_tau_rw": 0.6404730357332273
+      }
+    }
+  }
+}

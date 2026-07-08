@@ -1,0 +1,48 @@
+{
+  "date": "2026-06-02",
+  "models": {
+    "qwen3_8b": "/data01/datasets/Qwen3-8B",
+    "qwen35_9b": "/data01/datasets/Qwen3.5-9B"
+  },
+  "tasks": [
+    "agieval",
+    "mmlu",
+    "gsm8k",
+    "bbh",
+    "truthfulqa_mc2",
+    "arc_challenge",
+    "winogrande",
+    "hellaswag",
+    "piqa",
+    "mathqa"
+  ],
+  "quantization": {
+    "group_size": 128,
+    "seqlen": 512,
+    "nsamples": 128,
+    "iters": 200,
+    "batch_size": 8,
+    "dataset": "NeelNanda/pile-10k",
+    "topk": 64,
+    "temperature": 0.65,
+    "num_positions": 32,
+    "rel_p_floor": 0.001,
+    "log_cap": 4.0,
+    "lambda_chrkl": 0.05,
+    "lambda_rca": 0.08
+  },
+  "objectives": [
+    "mse",
+    "trunc_rkl",
+    "chrkl",
+    "mse_chrkl",
+    "mse_rca"
+  ],
+  "mse_reuse_from": "../../research/research_0528/exp2_rkl_loss/results",
+  "environment": {
+    "python": "/data01/home/chenzx/anaconda3/envs/calib_bench/bin/python",
+    "gpu_qwen3_8b": 0,
+    "gpu_qwen35_9b": 6,
+    "parallel_script": "scripts/run_parallel.sh"
+  }
+}

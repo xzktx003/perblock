@@ -1,0 +1,46 @@
+{
+  "model": "/data01/home/chenzx/project/auto-round/Qwen3-0.6B",
+  "reference_file": "research/research-20260331/smoke_reference.json",
+  "strategy": "intrinsic_equilibrium_online_candidates",
+  "num_sequences": 4,
+  "target_length": 128,
+  "chunk_size": 128,
+  "num_beams": 2,
+  "guidance_scale": 1.2,
+  "loss_mode": "prefix",
+  "repetition_penalty": 1.08,
+  "no_repeat_ngram_size": 6,
+  "seed": 20260331,
+  "attempts": 6,
+  "elapsed_seconds": 36.43841791152954,
+  "accepted_preview": [
+    {
+      "index": 0,
+      "sequence_logprob_mean": -3.411881446838379,
+      "mean_typicality_gap": 2.623825331841867,
+      "mean_intrinsic_core": 0.0605555227738613,
+      "text": "Question\nأي من التعليقات التقرّة المقرصحيث؟\n؟\n\n؟\n\nThe question is correct? The answer is correct?\n\n؟\n\nAnswer: ??\n\n؟\n\n answer is correct? \n\nThe\n\n answer is: correct ??\n\nThe answer is: correct correct ?"
+    },
+    {
+      "index": 1,
+      "sequence_logprob_mean": -2.426661729812622,
+      "mean_typicality_gap": 1.937898505153398,
+      "mean_intrinsic_core": 0.005182503188221529,
+      "text": "스\nOkay, so I need to figure out this problem. The problem is: \"Find the value of the number of the equation 2x + 3 + x3 + 41 + ... +  Let me see. Wait, maybe there's a typo here? Maybe it's supposed t"
+    },
+    {
+      "index": 2,
+      "sequence_logprob_mean": -2.8766767978668213,
+      "mean_typicality_gap": 2.425050704816987,
+      "mean_intrinsic_core": 0.028669411129553672,
+      "text": " Solution to the problem.\n\nThe solution** is:\n\n$$\n\\boxed{1.**\n\n}\n\n**Note: The Final Answer**\n is: \\boxed{1\\} \n\n**Final Answer:\n$$\n\n\\boxed{1}}\n\n$$\n\n**Final Answer:\n$$\n\\boxed{left(1 \\right)}}\n$$\n\n$$\\{1}"
+    },
+    {
+      "index": 3,
+      "sequence_logprob_mean": -2.2918174266815186,
+      "mean_typicality_gap": 1.7294675568485354,
+      "mean_intrinsic_core": 0.05338893559162655,
+      "text": " Instructions\nLet the sets $ A = \\{1, 2, {3, { {4, { {6, {66, {77, { {888, { { {999999, { {, etc. So that each element is a number in the form of n. So that each set element is the number with n digit"
+    }
+  ]
+}

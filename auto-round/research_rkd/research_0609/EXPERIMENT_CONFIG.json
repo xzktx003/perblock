@@ -1,0 +1,66 @@
+{
+  "env": {
+    "quant": "xhquant_22",
+    "eval": "calib_bench",
+    "gpu": 0
+  },
+  "quant": {
+    "iters": 200,
+    "nsamples": 128,
+    "seqlen": 512,
+    "batch_size": 8,
+    "group_size": 128,
+    "bits": 4,
+    "topk": 64,
+    "num_positions": 32
+  },
+  "lr_policy": {
+    "note": "Learning rates may differ by layer role; tied to iters for fair budget.",
+    "middle_lr": "1/iters (default)",
+    "last_lr": "alpha/iters, alpha=0.5 for Band-RKL last block",
+    "lr_scheduler": "cosine, eta_min_ratio=0.05"
+  },
+  "tasks": [
+    "agieval",
+    "mmlu",
+    "gsm8k",
+    "bbh",
+    "truthfulqa_mc2",
+    "arc_challenge",
+    "mathqa"
+  ],
+  "calib_sets": {
+    "pile10k": "NeelNanda/pile-10k",
+    "gsm8k_math": "research/research_0528/exp1_biased_calib/data/gsm8k_math_calib.jsonl",
+    "arabic": "research/research_0528/exp1_biased_calib/data/arabic_calib.jsonl"
+  },
+  "models": {
+    "qwen3_8b": {
+      "path": "/data01/datasets/Qwen3-8B",
+      "last_block": "model.layers.35",
+      "fp_eval_src": "research/research_0528/exp2_rkl_loss/results/qwen3_8b/fp_eval.json",
+      "pile_mse_eval_src": "research/research_0528/exp2_rkl_loss/results/qwen3_8b/bit4/eval.json"
+    },
+    "qwen35_9b": {
+      "path": "/data01/datasets/Qwen3.5-9B",
+      "last_block": "model.layers.31",
+      "fp_eval_src": "research/research_0528/exp2_rkl_loss/results/qwen35_9b/fp_eval.json",
+      "pile_mse_eval_src": null
+    }
+  },
+  "variants": {
+    "mse": { "dir": "mse", "pile_eval_key": "w4_mse" },
+    "abl_tail_a2_mse_last_band_fkl": {
+      "dir": "abl_tail_a2_mse_last_band_fkl",
+      "pile_eval_key": "w4_loq_abl_tail_a2_mse_last_band_fkl"
+    },
+    "abl_mid_h3_huber": {
+      "dir": "abl_mid_h3_huber",
+      "pile_eval_key": "w4_loq_abl_mid_h3_huber"
+    },
+    "loq_huber_last_band": {
+      "dir": "loq_huber_last_band",
+      "pile_eval_key": "w4_loq_loq_huber_last_band"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "quantization": {
+    "naive_rkl": true,
+    "band_rkl": true,
+    "band_rkl_lr025": true,
+    "band_rkl_rel": true,
+    "mse_band_rkl": true
+  },
+  "quantization_reuse": {
+    "mse": "exp2",
+    "naive_rkl": "exp2"
+  },
+  "eval": {
+    "status": "complete",
+    "progress": {
+      "w4_mse": "10/10",
+      "w4_naive_rkl": "10/10 (exp2 full via w4_rkl)",
+      "w4_band_rkl": "10/10",
+      "w4_band_rkl_lr025": "10/10",
+      "w4_band_rkl_rel": "10/10",
+      "w4_mse_band_rkl": "10/10"
+    }
+  },
+  "updated": "2026-06-08"
+}

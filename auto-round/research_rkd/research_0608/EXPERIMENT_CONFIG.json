@@ -1,0 +1,137 @@
+{
+  "focus": "Band-RKL 分布门控 + 大胆参数 / cosine LR 第二轮",
+  "phase": "phase2_planning",
+  "models": {
+    "qwen3_8b": "/data01/datasets/Qwen3-8B"
+  },
+  "reference_methods": {
+    "w4_mse": {
+      "label": "W4-MSE（hidden MSE 量化基线）",
+      "downstream_mean": 0.6718
+    },
+    "band_rkl_lr025": {
+      "label": "Band-RKL，lr×0.25，τ=0.65，线性 LR",
+      "objective": "band_rkl",
+      "lr_alpha": 0.25,
+      "lr_scheduler": "linear",
+      "temperature": 0.65,
+      "downstream_mean": 0.6627
+    },
+    "rkl_kl_joint_conservative": {
+      "label": "RKL+KL 联合，λ_fwd=0.05，lr×0.25，线性 LR",
+      "objective": "band_rkl_kl_joint_lr025",
+      "lambda_fwd_kl": 0.05,
+      "lr_alpha": 0.25,
+      "lr_scheduler": "linear",
+      "temperature": 0.65,
+      "overlap_mean": 0.8061,
+      "gate_passed": false
+    }
+  },
+  "training_protocol": {
+    "group_size": 128,
+    "seqlen": 512,
+    "nsamples": 128,
+    "batch_size": 8,
+    "topk": 64,
+    "num_positions": 32,
+    "dataset": "NeelNanda/pile-10k",
+    "iters": 300,
+    "lr_peak_formula": "alpha / iters",
+    "lr_scheduler": "cosine",
+    "eta_min_ratio": 0.05,
+    "note": "cosine 从 peak 衰减至 eta_min_ratio×peak；替代原先线性 1→0"
+  },
+  "phase1_gate": {
+    "criteria": [
+      "整网 overlap_mean ≥ W4-MSE，或 >50% 层优于 MSE",
+      "通过后方可十任务全评"
+    ],
+    "probe_temperature": 0.65,
+    "probe_topk": 64
+  },
+  "phase1_completed": {
+    "w4_mse_overlap": 0.8413,
+    "band_rkl_lr025_overlap": 0.8084,
+    "rkl_kl_joint_l005_overlap": 0.8061,
+    "gate_passed": false,
+    "lesson": "保守 λ_fwd + 小 lr_alpha + 线性衰减未过门控"
+  },
+  "phase2_candidates": [
+    {
+      "name": "joint_cos_l015",
+      "label": "RKL+KL 联合，λ_fwd=0.15",
+      "objective": "band_rkl_kl_joint",
+      "lambda_fwd_kl": 0.15,
+      "lr_alpha": 0.5,
+      "lr_scheduler": "cosine",
+      "eta_min_ratio": 0.05,
+      "temperature": 0.65,
+      "iters": 300,
+      "priority": 1
+    },
+    {
+      "name": "joint_cos_l025",
+      "label": "RKL+KL 联合，λ_fwd=0.25",
+      "objective": "band_rkl_kl_joint",
+      "lambda_fwd_kl": 0.25,
+      "lr_alpha": 0.5,
+      "lr_scheduler": "cosine",
+      "eta_min_ratio": 0.05,
+      "temperature": 0.65,
+      "iters": 300,
+      "priority": 1
+    },
+    {
+      "name": "joint_cos_l025_tau55",
+      "label": "RKL+KL 联合，λ_fwd=0.25，τ=0.55",
+      "objective": "band_rkl_kl_joint",
+      "lambda_fwd_kl": 0.25,
+      "lr_alpha": 0.5,
+      "lr_scheduler": "cosine",
+      "eta_min_ratio": 0.05,
+      "temperature": 0.55,
+      "iters": 300,
+      "priority": 2
+    },
+    {
+      "name": "mse_joint_cos",
+      "label": "MSE + 0.1×RKL+KL 联合",
+      "objective": "mse_band_rkl_kl_joint",
+      "lambda_fwd_kl": 0.15,
+      "lambda_mse_rkl": 0.1,
+      "lr_alpha": 0.5,
+      "lr_scheduler": "cosine",
+      "eta_min_ratio": 0.05,
+      "temperature": 0.65,
+      "iters": 300,
+      "priority": 1
+    },
+    {
+      "name": "band_cos_bold",
+      "label": "纯 Band-RKL，lr×0.75，cosine",
+      "objective": "band_rkl",
+      "lambda_fwd_kl": 0.0,
+      "lr_alpha": 0.75,
+      "lr_scheduler": "cosine",
+      "eta_min_ratio": 0.05,
+      "temperature": 0.65,
+      "iters": 300,
+      "priority": 2
+    }
+  ],
+  "phase2_pipeline": [
+    "quantize（GPU 0）",
+    "Phase-1：plot_tune_figures --force-overlap",
+    "门控通过 → early eval（agieval+mmlu）",
+    "门控通过 → 十任务全评"
+  ],
+  "tasks": [
+    "agieval", "mmlu", "gsm8k", "bbh", "truthfulqa_mc2",
+    "arc_challenge", "winogrande", "hellaswag", "piqa", "mathqa"
+  ],
+  "environment": {
+    "python": "/data01/home/chenzx/anaconda3/envs/calib_bench/bin/python",
+    "gpu": 0
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "date": "2026-05-19",
+  "models": {
+    "qwen3_8b": "/data01/datasets/Qwen3-8B",
+    "qwen35_9b": "/data01/datasets/Qwen3.5-9B"
+  },
+  "bits": [4],
+  "tasks": [
+    "agieval",
+    "mmlu",
+    "gsm8k",
+    "bbh",
+    "truthfulqa_mc2",
+    "arc_challenge"
+  ],
+  "quantization": {
+    "group_size": 128,
+    "seqlen": 512,
+    "nsamples": 128,
+    "iters": 200,
+    "batch_size": 8,
+    "dataset": "NeelNanda/pile-10k"
+  },
+  "objective": {
+    "name": "weighted_overlap_head_focus_abnormal_peak",
+    "main": "dist_overlap",
+    "temperature": 0.5,
+    "topk": 64,
+    "num_positions": 32,
+    "mse_regularization": 0.0,
+    "head_focus_regularization": 0.2,
+    "head_focus_topk": 100,
+    "head_focus_temperature": 0.35,
+    "abnormal_peak_regularization": 0.2,
+    "abnormal_peak_topk": 16,
+    "abnormal_peak_temperature": 0.35,
+    "block_weight_source": "MSE baseline blockwise FP-vs-quant overlap deficiency",
+    "block_weight_min": 0.5,
+    "block_weight_max": 2.0
+  },
+  "visualization": {
+    "plot_topk": 100,
+    "display_head_topk": 100,
+    "display_temperature": 0.35
+  },
+  "gpu_policy": {
+    "preferred_visible_devices": [0, 7],
+    "jobs": {
+      "cuda:0": ["qwen35_9b"],
+      "cuda:7": ["qwen3_8b"]
+    }
+  }
+}

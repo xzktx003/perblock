@@ -1,0 +1,84 @@
+{
+  "date": "2026-05-28",
+  "models": {
+    "qwen3_8b": "/data01/datasets/Qwen3-8B",
+    "qwen35_9b": "/data01/datasets/Qwen3.5-9B"
+  },
+  "bits": [4],
+  "quantization": {
+    "group_size": 128,
+    "seqlen": 512,
+    "nsamples": 128,
+    "iters": 200,
+    "batch_size": 8
+  },
+  "eval_tasks": [
+    "agieval",
+    "mmlu",
+    "gsm8k",
+    "bbh",
+    "truthfulqa_mc2",
+    "arc_challenge",
+    "winogrande",
+    "hellaswag",
+    "piqa",
+    "mathqa"
+  ],
+  "environment": {
+    "python": "/data01/home/chenzx/anaconda3/envs/calib_bench/bin/python",
+    "gpu": "0",
+    "device": "cuda:0"
+  },
+  "exp1_biased_calib": {
+    "description": "Test overlap+head_focus metric recovery under heavily biased calibration sets",
+    "calibration_sets": {
+      "default": {
+        "dataset": "NeelNanda/pile-10k",
+        "label": "pile-10k (baseline)"
+      },
+      "gsm8k_math": {
+        "dataset": "LOCAL:gsm8k_math_calib.jsonl",
+        "label": "GSM8K math-only (biased)"
+      },
+      "arabic": {
+        "dataset": "LOCAL:arabic_calib.jsonl",
+        "label": "Arabic text (language-biased)"
+      }
+    },
+    "objectives": {
+      "mse": {
+        "label": "MSE baseline",
+        "objective": "mse"
+      },
+      "overlap_hf": {
+        "label": "Overlap + Head Focus",
+        "objective": "dist_overlap",
+        "temperature": 1.0,
+        "head_focus_regularization": 0.15,
+        "head_focus_topk": 64,
+        "head_focus_temperature": 1.0,
+        "abnormal_peak_regularization": 0.0,
+        "topk": 64,
+        "num_positions": 32
+      }
+    }
+  },
+  "exp2_rkl_loss": {
+    "description": "Replace overlap loss with Reverse KL: q*log(q/p) where q=student(quantized)",
+    "dataset": "NeelNanda/pile-10k",
+    "objectives": {
+      "mse": {
+        "label": "MSE baseline",
+        "objective": "mse"
+      },
+      "rkl": {
+        "label": "Reverse KL (student-driven)",
+        "objective": "rkl",
+        "topk": 64,
+        "temperature": 1.0,
+        "num_positions": 32,
+        "rkl_clip_min": 1e-8
+      }
+    }
+  }
+}

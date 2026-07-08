@@ -1,0 +1,17 @@
+{
+  "num_samples": 1,
+  "hidden_size": 4096,
+  "num_blocks": 36,
+  "block_vector_size": 28672,
+  "linear_names": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "mean_loss": 3.5105981826782227,
+  "mean_token_count": 128.0
+}

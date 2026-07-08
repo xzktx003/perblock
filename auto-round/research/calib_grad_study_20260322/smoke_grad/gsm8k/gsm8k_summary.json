@@ -1,0 +1,64 @@
+{
+  "dataset_name": "gsm8k",
+  "dataset_spec": "calib_dataset_128samples_512seqlen/gsm8k_train_calib.json",
+  "num_samples": 2,
+  "first_block": "root.model.layers.0",
+  "hidden_size": 1024,
+  "mean_input_grad_l2_sq": 18.186782240867615,
+  "mean_input_grad_profile_entropy": 0.9936600343064288,
+  "layer_energy_entropy": 0.9705246531918551,
+  "gradient_effective_rank": 1.0230250915419332,
+  "gradient_effective_rank_ratio": 0.0009990479409589192,
+  "robust_grad_coverage": 0.018169467350407028,
+  "mean_layer_grad_l2": {
+    "root.model.layers.0.self_attn.q_proj": 1.7272484600543976,
+    "root.model.layers.0.self_attn.k_proj": 1.6396745443344116,
+    "root.model.layers.0.self_attn.v_proj": 3.734078586101532,
+    "root.model.layers.0.self_attn.o_proj": 2.982364296913147,
+    "root.model.layers.0.mlp.gate_proj": 1.3083880245685577,
+    "root.model.layers.0.mlp.up_proj": 2.202282667160034,
+    "root.model.layers.0.mlp.down_proj": 2.2058401107788086
+  },
+  "sample_records": [
+    {
+      "sample_index": 0,
+      "raw_index": 0,
+      "num_tokens": 354,
+      "loss": 1.5315988063812256,
+      "input_grad_l2": 5.800799369812012,
+      "input_grad_l2_sq": 33.65148162841797,
+      "input_grad_abs_mean": 0.00329288630746305,
+      "input_grad_profile_entropy": 0.9941349128019912,
+      "sample_grad_score": 33.4541127543251,
+      "layer_grad_l2": {
+        "root.model.layers.0.self_attn.q_proj": 3.042834997177124,
+        "root.model.layers.0.self_attn.k_proj": 2.629427194595337,
+        "root.model.layers.0.self_attn.v_proj": 5.546463966369629,
+        "root.model.layers.0.self_attn.o_proj": 4.41961145401001,
+        "root.model.layers.0.mlp.gate_proj": 1.9270685911178589,
+        "root.model.layers.0.mlp.up_proj": 3.205021619796753,
+        "root.model.layers.0.mlp.down_proj": 3.2146360874176025
+      }
+    },
+    {
+      "sample_index": 1,
+      "raw_index": 1,
+      "num_tokens": 475,
+      "loss": 1.3377573490142822,
+      "input_grad_l2": 1.6498266458511353,
+      "input_grad_l2_sq": 2.7220828533172607,
+      "input_grad_abs_mean": 0.0010814090492203832,
+      "input_grad_profile_entropy": 0.9931851558108663,
+      "sample_grad_score": 2.703532282801991,
+      "layer_grad_l2": {
+        "root.model.layers.0.self_attn.q_proj": 0.41166192293167114,
+        "root.model.layers.0.self_attn.k_proj": 0.6499218940734863,
+        "root.model.layers.0.self_attn.v_proj": 1.921693205833435,
+        "root.model.layers.0.self_attn.o_proj": 1.5451171398162842,
+        "root.model.layers.0.mlp.gate_proj": 0.6897074580192566,
+        "root.model.layers.0.mlp.up_proj": 1.1995437145233154,
+        "root.model.layers.0.mlp.down_proj": 1.1970441341400146
+      }
+    }
+  ]
+}

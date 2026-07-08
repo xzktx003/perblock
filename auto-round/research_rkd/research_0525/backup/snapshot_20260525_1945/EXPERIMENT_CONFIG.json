@@ -1,0 +1,80 @@
+{
+  "date": "2026-05-25",
+  "models": {
+    "qwen3_8b": "/data01/datasets/Qwen3-8B",
+    "qwen35_9b": "/data01/datasets/Qwen3.5-9B"
+  },
+  "bits": [4],
+  "tasks": [
+    "agieval",
+    "mmlu",
+    "gsm8k",
+    "bbh",
+    "truthfulqa_mc2",
+    "arc_challenge"
+  ],
+  "quantization": {
+    "group_size": 128,
+    "seqlen": 512,
+    "nsamples": 128,
+    "iters": 200,
+    "batch_size": 8,
+    "dataset": "NeelNanda/pile-10k"
+  },
+  "metric_temperature": 0.5,
+  "metric_topk": 64,
+  "metric_display_temperature": 0.35,
+  "tau_sensitivity_grid": [0.25, 0.35, 0.5, 0.65, 0.8, 1.0],
+  "objectives": {
+    "mse": {
+      "label": "MSE",
+      "reuse_from_0519": true,
+      "objective": "mse"
+    },
+    "overlap_0519": {
+      "label": "Overlap+Head+Peak (0519, tau=0.5)",
+      "reuse_from_0519": true,
+      "model_dir_name": "weighted_overlap_head_focus_abnormal_peak",
+      "temperature": 0.5,
+      "head_focus_regularization": 0.2,
+      "head_focus_temperature": 0.35,
+      "abnormal_peak_regularization": 0.2,
+      "abnormal_peak_temperature": 0.35
+    },
+    "overlap_tau065": {
+      "label": "Overlap tau=0.65 (aligned aux)",
+      "temperature": 0.65,
+      "head_focus_regularization": 0.1,
+      "head_focus_temperature": 0.65,
+      "abnormal_peak_regularization": 0.1,
+      "abnormal_peak_temperature": 0.65
+    },
+    "overlap_dual_tau_rw": {
+      "label": "Dual-tau + Rank-weighted (0525)",
+      "temperature": 0.35,
+      "secondary_temperature": 0.75,
+      "dual_tau_weight": 0.55,
+      "rank_weighted_overlap": true,
+      "head_focus_regularization": 0.08,
+      "head_focus_temperature": 0.35,
+      "abnormal_peak_regularization": 0.12,
+      "abnormal_peak_temperature": 0.35
+    }
+  },
+  "shared": {
+    "topk": 64,
+    "num_positions": 32,
+    "head_focus_topk": 100,
+    "abnormal_peak_topk": 16,
+    "block_weight_min": 0.5,
+    "block_weight_max": 2.0,
+    "plot_topk": 100,
+    "display_head_topk": 100
+  },
+  "environment": {
+    "python": "/data01/home/chenzx/anaconda3/envs/calib_bench/bin/python",
+    "gpu": 0,
+    "device": "cuda:0"
+  },
+  "reference_round": "research_0519"
+}

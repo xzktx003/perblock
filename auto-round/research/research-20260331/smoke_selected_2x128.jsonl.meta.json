@@ -1,0 +1,65 @@
+{
+  "model": "/data01/home/chenzx/project/auto-round/Qwen3-0.6B",
+  "reference_file": "research/research-20260331/smoke_reference.json",
+  "candidate_file": "research/research-20260331/smoke_candidates_4x128.jsonl",
+  "strategy": "intrinsic_equilibrium_dopt",
+  "candidate_pool_size": 4,
+  "target_size": 2,
+  "chunk_size": 128,
+  "loss_mode": "prefix",
+  "dopt_prior": 1.0,
+  "feature_scalar_weight": 0.5,
+  "pool_stats": {
+    "scalar_means": {
+      "log_strength": 3.3953406797881547,
+      "decay_rate": 0.3416443171036755,
+      "effective_blocks_ratio": 0.04980779664007074,
+      "entropy_ratio": 0.09841182361245032,
+      "mean_typicality_gap": 2.179060459136963,
+      "sequence_logprob_mean": -2.751759350299835
+    },
+    "scalar_stds": {
+      "log_strength": 1.2017958485769578,
+      "decay_rate": 0.02438559350659401,
+      "effective_blocks_ratio": 0.004832116597388822,
+      "entropy_ratio": 0.02906274075400604,
+      "mean_typicality_gap": 0.36007630238340693,
+      "sequence_logprob_mean": 0.4383493432735067
+    },
+    "sequence_logprob_mean": -2.751759350299835,
+    "sequence_logprob_std": 0.4383493432735067
+  },
+  "mean_quality_score": 0.27193885990636346,
+  "mean_trajectory_score": 0.1267578767052944,
+  "mean_dopt_gain": 0.6590784700683995,
+  "mean_selection_score": 0.360683831058376,
+  "mean_sequence_logprob": -2.58424711227417,
+  "mean_typicality_gap": 2.0772590041160583,
+  "selected_candidate_ids": [
+    3,
+    2
+  ],
+  "selected_source_indices": [
+    3,
+    2
+  ],
+  "selected_unique_texts": 2,
+  "selection_trace_preview": [
+    {
+      "selection_step": 1,
+      "candidate_id": 3,
+      "quality_score": 0.3308901650019422,
+      "dopt_gain": 0.6931471805599452,
+      "selection_score": 0.4067494099577417,
+      "text_preview": " Instructions\nLet the sets $ A = \\{1, 2, {3, { {4, { {6, {66, {77, { {888, { { {999999, { {, etc. So that each element is a number in the form of n. So that eac"
+    },
+    {
+      "selection_step": 2,
+      "candidate_id": 2,
+      "quality_score": 0.21298755481078474,
+      "dopt_gain": 0.6250097595768538,
+      "selection_score": 0.31461825215901024,
+      "text_preview": " Solution to the problem.\n\nThe solution** is:\n\n$$\n\\boxed{1.**\n\n}\n\n**Note: The Final Answer**\n is: \\boxed{1\\} \n\n**Final Answer:\n$$\n\n\\boxed{1}}\n\n$$\n\n**Final Answe"
+    }
+  ]
+}

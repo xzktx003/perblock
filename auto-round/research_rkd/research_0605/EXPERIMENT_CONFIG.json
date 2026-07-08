@@ -1,0 +1,45 @@
+{
+  "date": "2026-06-05",
+  "models": {
+    "qwen3_8b": "/data01/datasets/Qwen3-8B"
+  },
+  "tasks": [
+    "agieval",
+    "mmlu",
+    "gsm8k",
+    "bbh",
+    "truthfulqa_mc2",
+    "arc_challenge",
+    "winogrande",
+    "hellaswag",
+    "piqa",
+    "mathqa"
+  ],
+  "quantization": {
+    "group_size": 128,
+    "seqlen": 512,
+    "nsamples": 128,
+    "iters": 200,
+    "batch_size": 8,
+    "dataset": "NeelNanda/pile-10k",
+    "topk": 64,
+    "temperature": 0.65,
+    "num_positions": 32,
+    "rel_p_floor": 0.001,
+    "lambda_mse_rkl": 0.05,
+    "projection": "final_rmsnorm + lm_head per block"
+  },
+  "objectives": [
+    "naive_rkl",
+    "band_rkl",
+    "band_rkl_lr025",
+    "band_rkl_rel",
+    "mse_band_rkl"
+  ],
+  "mse_reuse_from": "../../research/research_0528/exp2_rkl_loss/results",
+  "naive_rkl_reuse_from": "../../research/research_0528/exp2_rkl_loss/results/qwen3_8b/bit4/models/rkl",
+  "environment": {
+    "python": "/data01/home/chenzx/anaconda3/envs/calib_bench/bin/python",
+    "gpu": 0
+  }
+}

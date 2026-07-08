@@ -1,0 +1,118 @@
+{
+  "phase": "calib_complete",
+  "updated_at": "2026-06-15T01:25:11Z",
+  "gpu": 0,
+  "env": "xhquant_22",
+  "eval_tasks": "agieval,mmlu,gsm8k,bbh,truthfulqa_mc2,arc_challenge,mathqa",
+  "pile_downstream": {
+    "phase": "complete",
+    "finished_at": "2026-06-10T06:41:04",
+    "means": {
+      "w4_mse": 0.6455,
+      "last_rkl": 0.643,
+      "mid_huber": 0.6465,
+      "loq": 0.6465
+    }
+  },
+  "calib_sets": [
+    "gsm8k_math",
+    "arabic"
+  ],
+  "calib_variants": [
+    "mse",
+    "abl_tail_a2_mse_last_band_fkl",
+    "abl_mid_h3_huber",
+    "loq_huber_last_band"
+  ],
+  "calib_progress_summary": {
+    "quant_done": "8/8",
+    "eval_complete": "8/8"
+  },
+  "calib_progress": {
+    "gsm8k_math": {
+      "mse": {
+        "quant_done": true,
+        "eval_tasks_done": 7,
+        "eval_tasks_total": 7,
+        "eval_complete": true,
+        "mean": 0.6443041314457059,
+        "source": "0528_exp1_biased_calib"
+      },
+      "abl_tail_a2_mse_last_band_fkl": {
+        "quant_done": true,
+        "eval_tasks_done": 7,
+        "eval_tasks_total": 7,
+        "eval_complete": true,
+        "mean": 0.6487047625133278,
+        "source": "local"
+      },
+      "abl_mid_h3_huber": {
+        "quant_done": true,
+        "eval_tasks_done": 7,
+        "eval_tasks_total": 7,
+        "eval_complete": true,
+        "mean": 0.6455919395026,
+        "source": "local"
+      },
+      "loq_huber_last_band": {
+        "quant_done": true,
+        "eval_tasks_done": 7,
+        "eval_tasks_total": 7,
+        "eval_complete": true,
+        "mean": 0.6479827430365039,
+        "source": "local"
+      }
+    },
+    "arabic": {
+      "mse": {
+        "quant_done": true,
+        "eval_tasks_done": 7,
+        "eval_tasks_total": 7,
+        "eval_complete": true,
+        "mean": 0.6383424627721056,
+        "source": "0528_exp1_biased_calib"
+      },
+      "abl_tail_a2_mse_last_band_fkl": {
+        "quant_done": true,
+        "eval_tasks_done": 7,
+        "eval_tasks_total": 7,
+        "eval_complete": true,
+        "mean": 0.6472417114628486,
+        "source": "local"
+      },
+      "abl_mid_h3_huber": {
+        "quant_done": true,
+        "eval_tasks_done": 7,
+        "eval_tasks_total": 7,
+        "eval_complete": true,
+        "mean": 0.6331753585792184,
+        "source": "local"
+      },
+      "loq_huber_last_band": {
+        "quant_done": true,
+        "eval_tasks_done": 7,
+        "eval_tasks_total": 7,
+        "eval_complete": true,
+        "mean": 0.6336450990815932,
+        "source": "local"
+      }
+    }
+  },
+  "running": {
+    "quant_pids": [],
+    "eval_pids": [
+      3602759
+    ],
+    "daemon_pids": []
+  },
+  "recovery": {
+    "status_file": "STATUS.json",
+    "table_file": "results/downstream_table.md",
+    "report_file": "report.md",
+    "daemon_log": "logs/persistent_calib_gpu0.log",
+    "daemon_pid_file": "logs/persistent_calib_gpu0.pid",
+    "overnight_cmd": "cd research_rkd/research_0609 && setsid -f bash scripts/run_overnight_gpu0.sh >> logs/overnight_gpu0_nohup.log 2>&1 &",
+    "check_cmd": "cd research_rkd/research_0609 && python3 scripts/collect_calib_status.py && tail -30 logs/overnight_gpu0.log"
+  },
+  "notes": "关会话安全：overnight 在独立 SID 运行，TTY=?。勿手动起第二个 overnight。"
+}

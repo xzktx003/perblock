@@ -1,0 +1,42 @@
+{
+  "updated_at": "2026-05-25T19:45:00+08:00",
+  "experiment_script": "research_rkd/research_0525/scripts/run_experiment.sh",
+  "primary_log": "research_rkd/research_0525/logs/qwen3_8b_w4_20260525_094241.log",
+  "full_log": "research_rkd/research_0525/logs/full_experiment_20260525_094241.log",
+  "gpu": 0,
+  "environment": "calib_bench",
+  "status": "running",
+  "eta_note": "Qwen3-8B 仍在 eval；0519 方法 BBH generate 约 45%。完成后还有 tau065、DTRW 两列 + Qwen3.5-9B 全流程。粗估总剩余 ~20-25h。",
+  "models": {
+    "qwen3_8b": {
+      "quantization": {
+        "mse": "done (symlink 0519)",
+        "overlap_0519": "done (symlink 0519)",
+        "overlap_tau065": "done",
+        "overlap_dual_tau_rw": "done"
+      },
+      "probe_overlap": "done",
+      "tau_sensitivity": "done",
+      "lm_eval": {
+        "fp": "6/6",
+        "w4_mse": "6/6",
+        "w4_overlap_0519": "in_progress (BBH ~45%)",
+        "w4_overlap_tau065": "pending",
+        "w4_overlap_dual_tau_rw": "pending"
+      },
+      "eval_file": "research_rkd/research_0525/results/qwen3_8b/bit4/eval.json",
+      "eval_checkpoint": true
+    },
+    "qwen35_9b": {
+      "quantization": "pending",
+      "probe_overlap": "pending",
+      "tau_sensitivity": "pending",
+      "lm_eval": "pending"
+    }
+  },
+  "resume_commands": [
+    "tail -f research_rkd/research_0525/logs/qwen3_8b_w4_20260525_094241.log",
+    "/data01/home/chenzx/anaconda3/envs/calib_bench/bin/python research_rkd/research_0525/scripts/build_report.py",
+    "bash research_rkd/research_0525/scripts/run_experiment.sh"
+  ]
+}

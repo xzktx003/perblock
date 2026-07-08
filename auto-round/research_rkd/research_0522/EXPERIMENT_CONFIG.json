@@ -1,0 +1,75 @@
+{
+  "model": {
+    "id": "qwen3_8b",
+    "label": "Qwen3-8B",
+    "path": "/data01/datasets/Qwen3-8B"
+  },
+  "bits": [
+    4
+  ],
+  "tasks": [
+    "mmlu",
+    "truthfulqa_mc2",
+    "arc_challenge"
+  ],
+  "datasets": [
+    {
+      "id": "wikitext2",
+      "label": "WikiText2",
+      "path": "/data01/home/chenzx/project/auto-round/research/research-20260406/data/processed_calib/wikitext2_128x512.jsonl"
+    },
+    {
+      "id": "gsm8k",
+      "label": "GSM8K-Train",
+      "path": "/data01/home/chenzx/project/auto-round/research/research-20260406/data/processed_calib/gsm8k_128x512.jsonl"
+    },
+    {
+      "id": "mmlu",
+      "label": "MMLU-Val",
+      "path": "/data01/home/chenzx/project/auto-round/research/research-20260406/data/processed_calib/mmlu_128x512.jsonl"
+    }
+  ],
+  "quantization": {
+    "device": "cuda:0",
+    "quant_device_map": "0",
+    "dtype": "bfloat16",
+    "group_size": 128,
+    "seqlen": 512,
+    "nsamples": 128,
+    "iters": 200,
+    "batch_size": 8,
+    "eval_batch_size": 4,
+    "eval_max_batch_size": 4
+  },
+  "objective": {
+    "temperature": 0.5,
+    "topk": 64,
+    "num_positions": 32,
+    "head_focus_regularization": 0.2,
+    "head_focus_topk": 100,
+    "head_focus_temperature": 0.35,
+    "abnormal_peak_regularization": 0.2,
+    "abnormal_peak_topk": 16,
+    "abnormal_peak_temperature": 0.35,
+    "block_weight_min": 0.5,
+    "block_weight_max": 2.0
+  },
+  "visualization": {
+    "plot_topk": 100,
+    "display_head_topk": 100,
+    "display_temperature": 0.35
+  },
+  "runtime": {
+    "python": "/data01/home/chenzx/anaconda3/envs/calib_bench/bin/python",
+    "cuda_visible_devices": "0",
+    "HF_DATASETS_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "HF_ALLOW_CODE_EVAL": "1",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "TOKENIZERS_PARALLELISM": "false",
+    "trust_remote_code": true,
+    "transformers_src": "/data01/home/chenzx/project/auto-round/research/research-20260403/third_party/transformers_main",
+    "force_llm_mode": true,
+    "low_gpu_mem_usage": false
+  }
+}
