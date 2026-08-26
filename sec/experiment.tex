@@ -1,0 +1,29 @@
+\section{Experiments}
+
+\subsection{Protocol}
+
+We evaluate W3A16 group-128 quantization on Qwen3-4B-Instruct and Qwen3-8B. The paired screen uses 16 Pile-10k calibration sequences of length 512, 30 optimization iterations, batch size 2, deterministic CUDA execution, and seed 42 unless stated otherwise. Perplexity uses WikiText-2 with sequence length 2048. Accuracy uses the six repository-mandated tasks: ARC-Challenge, ARC-Easy, HellaSwag, LAMBADA, PIQA, and WinoGrande. Baselines include the repository AutoRound MSE configuration and a same-token GPTQModel 7.0 checkpoint.
+
+On Qwen3-4B, an equal-wrapper control that enables imatrix/WrapperV2 but retains standard MSE obtains 19.98 PPL, worse than the repository MSE result of 15.90. The final 12.28 PPL therefore cannot be attributed to enabling the stronger initializer alone. A full initializer--objective factorial on Llama-3-8B is reported only after all downstream tasks complete.
+
+\input{tab/qwen_w3_results}
+
+\subsection{QDQ is a causal component}
+
+On Qwen3-4B, retaining the routed Huber/Band-KL objective while removing QDQ protection worsens PPL from the repository baseline's 15.90 to 18.59 and reduces six-task macro accuracy from 61.15\% to 60.64\%. Restoring QDQ reaches 12.28 PPL and 64.28\% macro accuracy. The trust region is therefore necessary in W3 rather than a decorative regularizer.
+
+An exact audit of the Qwen3-4B checkpoint covers 252 tensors and 3.633 billion codes. Relative to the anchor, 1.1618\% of codes change; the global post-QDQ displacement ratio is 0.11818. Candidate FP-weight reconstruction SSE is slightly worse than the anchor while downstream behavior improves, ruling out simple weight-MSE minimization as the explanation.
+
+\subsection{Cross-architecture initializer--objective interaction}
+
+\input{tab/llama_w3_factorial}
+
+On Meta-Llama-3-8B, neither factor is independently safe: QDQ-Trust with the standard initializer gives 41.53 validation PPL, while imatrix/WrapperV2 with MSE collapses to 1347.40. Their combination reaches 8.37 validation PPL and 8.14 frozen-test PPL, versus 19.85/18.69 for the strongest repository anchor. The NLL difference-in-differences is $-5.8194$, supporting a strong complementarity interaction rather than two additive main effects. Six-task macro accuracy increases from 54.56\% to 68.73\%, with improvements on all six tasks.
+
+\subsection{W4 saturation and safe fallback}
+
+Under the repository's W4 recipe, the candidate improves test PPL by 1.99\% but changes six-task macro accuracy from 68.61\% to 68.44\%. A decision-margin extension improves alignment statistics at the cost of validation PPL and is rejected under its preregistered gate. The final W4 manifest therefore selects the repository checkpoint. This negative result is important: the method is most useful in the fragile low-bit regime and is not claimed to dominate a nearly saturated W4 baseline.
+
+\subsection{Pending evidence gates}
+
+The documented-budget W2 AutoRound-Best comparison and GSM8K generation evaluation remain pending and are intentionally excluded from the current claims. The submission version will include them only after their complete machine-readable artifacts pass the same no-leakage checks.

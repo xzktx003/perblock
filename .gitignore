@@ -32,6 +32,9 @@ __pycache__/
 .coverage
 coverage.xml
 htmlcov/
+hf_cache*/
+*.lock
+*.incomplete_info
 
 # Model weights, checkpoints, and quantized artifacts
 *.safetensors

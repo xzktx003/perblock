@@ -1,0 +1,17 @@
+\section{相关工作}
+
+\paragraph{重构型后训练量化。}
+GPTQ 使用近似二阶信息补偿顺序量化误差~\citep{frantar2022gptq}；AWQ 根据激活统计保护显著权重~\citep{lin2023awq}；OmniQuant 联合学习截断与等价变换~\citep{shao2023omniquant}；AutoRound 使用符号梯度优化舍入和截断~\citep{cheng2023autoround}。这些方法在少量校准数据上优化权重、激活或块输出的局部近似。QDQ-Trust 不改变基础整数表示，也不替代候选生成目标。它约束的是可学习量化器相对可靠锚点的真实部署位移。
+
+原始 OmniQuant 公开仓库不支持 Qwen3。本文使用 LightCompress 的 Qwen3 兼容实现重新运行 W3A16/G128，并保存固定提交、配置、兼容补丁、完整日志和 checkpoint 哈希。该实现输出 fake-dequantized checkpoint，因此本文只比较模型质量，不比较 checkpoint 大小或推理吞吐。
+
+\paragraph{旋转与小参数量化优化。}
+QuaRot 通过计算不变旋转抑制激活离群值，SpinQuant 进一步学习旋转矩阵~\citep{ashkboos2024quarot,liu2025spinquant}。FOCUS 只优化 FP4 scale 与 relaxation coefficient，BATQuant 学习适配 MXFP4 block 的变换与 clipping，CAT-Q 则调整三值量化中的调制和阈值~\citep{yan2026focus,li2026batquant,wang2026catq}。这些工作说明，冻结全精度权重后，小型量化参数空间仍能修复明显的部署损伤。本文研究可显式读取 post-QDQ 权重的量化器，不限定 FP4 或三值格式。
+
+\paragraph{量化感知训练与蒸馏。}
+ReQAT 针对低熵推理 token 的尾质量膨胀进行 FP4 QAT，QUASAR 则结合显著性搜索与全权重量化训练~\citep{lee2026reqat,counathe2026quasar}。这类方法使用数千万至数亿 token，并更新更大的参数空间，适合追求极低位宽下的绝对能力上限。本文使用不足 0.1M 唯一文本 token，只更新量化器参数，目标是改善资源受限 PTQ。不同数值格式、训练预算和可训练参数范围下的结果不能直接拼入同一排行榜。
+
+On-policy 蒸馏在学生自身访问的前缀上查询教师，主要解决 teacher-forced 训练的状态分布偏移。本文研究的是离散部署位移与离线候选组合，两者并不相同。现有结果可以通过冻结 checkpoint 与反事实替换直接验证，因此本文没有引入 rollout 训练。
+
+\paragraph{块级选择与模型组合。}
+块级重构降低了大模型 PTQ 的优化成本，但组合阶段通常默认各块相互独立。层替换、模型融合和专家路由也常使用独立层评分。Bi-HCBA 的区别在于，每个候选块都在当前完整量化模型中评估，接受集合会随前序决策更新。选择完成后只保留一个普通量化 checkpoint，不需要双模型常驻或运行时路由。

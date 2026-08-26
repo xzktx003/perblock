@@ -141,6 +141,12 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Optional local transformers source checkout used for compatibility.",
     )
+    parser.add_argument(
+        "--lm-eval-include-path",
+        action="append",
+        default=[],
+        help="Optional extra lm-eval task directory. Repeatable.",
+    )
     return parser.parse_args()
 
 
@@ -235,10 +241,11 @@ def patch_lm_eval_in_memory_autocast() -> None:
                 assert transformers.AutoModelForSeq2SeqLM == self.AUTO_MODEL_CLASS
                 return self.model(input_ids=inps, attention_mask=attn_mask, labels=labels).logits
 
-            assert self.AUTO_MODEL_CLASS in (
-                transformers.AutoModelForCausalLM,
-                transformers.AutoModelForVision2Seq,
-            )
+            allowed_model_classes = [transformers.AutoModelForCausalLM]
+            vision2seq_class = getattr(transformers, "AutoModelForVision2Seq", None)
+            if vision2seq_class is not None:
+                allowed_model_classes.append(vision2seq_class)
+            assert self.AUTO_MODEL_CLASS in allowed_model_classes
             return self.model(inps).logits
 
     hf_mod.HFLM._model_call = _model_call
@@ -289,6 +296,7 @@ def evaluate_one_model(
     trust_remote_code: bool,
     transformers_src: str | None,
     gen_kwargs: dict[str, Any] | None,
+    lm_eval_include_path: list[str] | None,
 ) -> dict[str, Any]:
     patch_quantized_eval_config(model_spec["path"])
     tokenizer, model = load_tokenizer_and_model(
@@ -299,7 +307,15 @@ def evaluate_one_model(
         transformers_src=transformers_src,
     )
     try:
-        return evaluate_loaded_model(model, tokenizer, tasks, batch_size, max_batch_size, gen_kwargs)
+        return evaluate_loaded_model(
+            model,
+            tokenizer,
+            tasks,
+            batch_size,
+            max_batch_size,
+            gen_kwargs,
+            lm_eval_include_path,
+        )
     finally:
         del model
         del tokenizer
@@ -314,12 +330,17 @@ def evaluate_loaded_model(
     batch_size: int,
     max_batch_size: int,
     gen_kwargs: dict[str, Any] | None,
+    lm_eval_include_path: list[str] | None,
 ) -> dict[str, Any]:
     start_time = time.perf_counter()
     patch_lm_eval_in_memory_autocast()
     eval_kwargs: dict[str, Any] = {}
     if gen_kwargs is not None:
         eval_kwargs["gen_kwargs"] = gen_kwargs
+    if lm_eval_include_path:
+        from lm_eval.tasks import TaskManager
+
+        eval_kwargs["task_manager"] = TaskManager(include_path=lm_eval_include_path)
     result = simple_evaluate_user_model(
         model,
         tokenizer,
@@ -363,6 +384,7 @@ def evaluate_model_task_by_task(
     trust_remote_code: bool,
     transformers_src: str | None,
     gen_kwargs: dict[str, Any] | None,
+    lm_eval_include_path: list[str] | None,
     out_file: Path,
     allow_missing_fp: bool,
 ) -> None:
@@ -384,6 +406,7 @@ def evaluate_model_task_by_task(
                 batch_size=batch_size,
                 max_batch_size=max_batch_size,
                 gen_kwargs=gen_kwargs,
+                lm_eval_include_path=lm_eval_include_path,
             )
             merge_model_result(payload, model_spec["name"], result_payload, overwrite=True)
             write_checkpoint(payload, out_file, allow_missing_fp)
@@ -496,6 +519,7 @@ def evaluate_models_task_by_task_interleaved(
     trust_remote_code: bool,
     transformers_src: str | None,
     gen_kwargs: dict[str, Any] | None,
+    lm_eval_include_path: list[str] | None,
     out_file: Path,
     allow_missing_fp: bool,
 ) -> None:
@@ -529,6 +553,7 @@ def evaluate_models_task_by_task_interleaved(
                 trust_remote_code=trust_remote_code,
                 transformers_src=transformers_src,
                 gen_kwargs=gen_kwargs,
+                lm_eval_include_path=lm_eval_include_path,
                 out_file=out_file,
                 allow_missing_fp=allow_missing_fp,
             )
@@ -549,6 +574,7 @@ def main() -> None:
     tasks = [task.strip() for task in args.tasks.split(",") if task.strip()]
     dtype = getattr(torch, args.dtype)
     gen_kwargs = build_gen_kwargs(args)
+    lm_eval_include_path = [str(Path(path)) for path in args.lm_eval_include_path]
 
     payload = {
         "tasks": tasks,
@@ -559,6 +585,7 @@ def main() -> None:
             "max_batch_size": args.max_batch_size,
             "task_by_task": bool(args.task_by_task),
             "gen_kwargs": gen_kwargs,
+            "lm_eval_include_path": lm_eval_include_path,
         },
         "results": {},
     }
@@ -593,6 +620,7 @@ def main() -> None:
             trust_remote_code=args.trust_remote_code,
             transformers_src=args.transformers_src,
             gen_kwargs=gen_kwargs,
+            lm_eval_include_path=lm_eval_include_path,
             out_file=out_file,
             allow_missing_fp=args.allow_missing_fp,
         )
@@ -616,6 +644,7 @@ def main() -> None:
                     trust_remote_code=args.trust_remote_code,
                     transformers_src=args.transformers_src,
                     gen_kwargs=gen_kwargs,
+                    lm_eval_include_path=lm_eval_include_path,
                     out_file=out_file,
                     allow_missing_fp=args.allow_missing_fp,
                 )
@@ -631,6 +660,7 @@ def main() -> None:
                 trust_remote_code=args.trust_remote_code,
                 transformers_src=args.transformers_src,
                 gen_kwargs=gen_kwargs,
+                lm_eval_include_path=lm_eval_include_path,
             )
             merge_model_result(payload, model_name, result_payload, overwrite=True)
             write_checkpoint(payload, out_file, args.allow_missing_fp)

@@ -1,0 +1,5 @@
+\section{Additional results and audit protocol}
+
+The optimization-time QDQ constraint uses deterministic hash-stratified samples and is not presented as an exact global bound. Exact packed-code displacement, code-flip rate, and full reconstruction statistics are computed after export. All PPL reports use sequence length 2048. Candidate selection uses validation artifacts only; frozen test PPL and the six downstream tasks are reporting metrics.
+
+The central ablation holds the model, calibration tokens, optimization budget, and routed loss fixed while removing only the post-QDQ trust region. The unconstrained routed objective degrades both PPL and six-task macro accuracy below the repository MSE checkpoint; restoring QDQ reverses both failures. We prioritize this mechanism intervention over repeated-seed tables because it directly tests the proposed deployment geometry.

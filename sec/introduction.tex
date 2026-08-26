@@ -1,0 +1,15 @@
+\section{Introduction}
+
+Low-bit weight quantization is attractive because it reduces memory traffic without changing a language model's architecture. Existing learnable PTQ methods optimize continuous proxies for rounding and clipping, then export discrete codes. This creates a geometric mismatch: a small step in proxy-parameter space can change many integer codes, while a large step can remain inside the same quantization cell. Consequently, a calibration objective may decrease even as the packed checkpoint becomes substantially worse.
+
+This work asks a narrower question than full quantization-aware training: how can we safely exploit the small trainable quantizer manifold while preserving a strong repository checkpoint? Our answer is to constrain the object that is actually deployed. Given a quantized anchor, QDQ-Trust measures the squared displacement of post-quantize--dequantize weights and normalizes it by the anchor's own quantization error. Candidate updates are projected along the anchor--candidate segment using the actual QDQ operator. The method therefore treats scale drift and rounding-code changes in a single deployment-space geometry.
+
+The trust region is paired with loss routing motivated by the consumer of each block: robust Huber reconstruction for intermediate hidden states and a valid top-$k$ plus tail vocabulary divergence at the terminal block. All full-precision weights remain frozen; only rounding, clipping, and scale are optimized, and the exported model has no additional inference parameters.
+
+Our contributions are:
+\begin{itemize}
+  \item an anchor-error-normalized trust region on post-QDQ deployed weights, with an explicit sampled optimization protocol and an exact packed-checkpoint audit;
+  \item a routed quantizer-only objective that separates intermediate response preservation from terminal vocabulary behavior;
+  \item causal evidence that the deployment trust region is necessary: the same routed loss without QDQ protection is worse than the repository MSE baseline;
+  \item paired PPL and six-task evidence across Qwen3-4B and Qwen3-8B, plus a validation-only safety gate that retains the repository model when a candidate is not Pareto-safe.
+\end{itemize}

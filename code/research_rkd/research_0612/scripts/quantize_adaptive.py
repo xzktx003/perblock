@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -61,7 +62,44 @@ from auto_round import AutoRound  # noqa: E402
 from auto_round.compressors.base import BaseCompressor  # noqa: E402
 
 LAST_OBJECTIVES = ("mse", "band_rkl", "band_rkl_kl_joint")
-ADAPTIVE_MODES = ("none", "lalw", "als", "lalw_als")
+ADAPTIVE_MODES = ("none", "lalw", "als", "lalw_als", "lalr", "lalr_als")
+LALR_SCALE_MODES = ("raw", "sqrt", "rho_mix")
+
+
+def uses_als(adaptive_mode: str) -> bool:
+    return adaptive_mode in ("als", "lalw_als", "lalr_als")
+
+
+def uses_lalw_loss(adaptive_mode: str) -> bool:
+    return adaptive_mode in ("lalw", "lalw_als")
+
+
+def uses_lalr(adaptive_mode: str) -> bool:
+    return adaptive_mode in ("lalr", "lalr_als")
+
+
+def resolve_lalr_scale(
+    block_name: str | None,
+    lalw_weights: dict,
+    min_scale: float,
+    max_scale: float,
+    scale_mode: str = "raw",
+    rho: float = 1.0,
+) -> float:
+    layer_info = lalw_weights.get(block_name, {}) if block_name else {}
+    alpha = float(layer_info.get("alpha_weight", 1.0))
+
+    if scale_mode == "raw":
+        scale = alpha
+    elif scale_mode == "sqrt":
+        scale = math.sqrt(max(alpha, 0.0))
+    elif scale_mode == "rho_mix":
+        clipped_alpha = min(max(alpha, min_scale), max_scale)
+        scale = 1.0 + rho * (clipped_alpha - 1.0)
+    else:
+        raise ValueError(f"Unsupported LALR scale mode: {scale_mode}")
+
+    return min(max(scale, min_scale), max_scale)
 
 
 def load_layer_weights(analysis_path: str | Path | None, model_path: str, num_layers: int, beta: float,
@@ -127,6 +165,10 @@ def patch_adaptive_loq(
     adaptive_mode: str,
     lalw_weights: dict,
     als_selection: dict,
+    lalr_min_scale: float,
+    lalr_max_scale: float,
+    lalr_scale_mode: str,
+    lalr_rho: float,
 ):
     original_quantize_block = BaseCompressor._quantize_block
 
@@ -134,7 +176,19 @@ def patch_adaptive_loq(
                                 q_input=None, device="cpu", auto_offload=True):
         block_name = getattr(block, "tmp_name", None)
         saved_lr = self.lr
-        self.lr = last_lr if block_name == last_block_name else middle_lr
+        if block_name == last_block_name:
+            self.lr = last_lr
+        elif uses_lalr(adaptive_mode):
+            self.lr = middle_lr * resolve_lalr_scale(
+                block_name,
+                lalw_weights,
+                lalr_min_scale,
+                lalr_max_scale,
+                lalr_scale_mode,
+                lalr_rho,
+            )
+        else:
+            self.lr = middle_lr
         try:
             return original_quantize_block(self, block, input_ids, input_others,
                                            q_input, device, auto_offload)
@@ -147,7 +201,7 @@ def patch_adaptive_loq(
 
         # Determine which hidden objective to use
         effective_middle = middle_objective
-        if not is_last and adaptive_mode in ("als", "lalw_als"):
+        if not is_last and uses_als(adaptive_mode):
             layer_sel = als_selection.get(block_name, {})
             if layer_sel.get("loss_type") == "mse":
                 effective_middle = "mse"
@@ -162,7 +216,7 @@ def patch_adaptive_loq(
 
         # Apply LALW weighting
         loss_weight = 1.0
-        if not is_last and adaptive_mode in ("lalw", "lalw_als"):
+        if not is_last and uses_lalw_loss(adaptive_mode):
             layer_info = lalw_weights.get(block_name, {})
             loss_weight = layer_info.get("alpha_weight", 1.0)
 
@@ -213,6 +267,14 @@ def parse_args():
     parser.add_argument("--adaptive-mode", choices=ADAPTIVE_MODES, default="lalw_als")
     parser.add_argument("--analysis-path", default=None, help="Path to weight_distribution_analysis.json")
     parser.add_argument("--lalw-beta", type=float, default=0.5)
+    parser.add_argument("--lalr-min-scale", type=float, default=0.25,
+                        help="Minimum layer-wise LR multiplier for lalr/lalr_als modes.")
+    parser.add_argument("--lalr-max-scale", type=float, default=4.0,
+                        help="Maximum layer-wise LR multiplier for lalr/lalr_als modes.")
+    parser.add_argument("--lalr-scale-mode", choices=LALR_SCALE_MODES, default="raw",
+                        help="Layer-wise LR scale transform for lalr/lalr_als modes.")
+    parser.add_argument("--lalr-rho", type=float, default=1.0,
+                        help="Mixing strength for --lalr-scale-mode rho_mix.")
     parser.add_argument("--als-kappa-percentile", type=float, default=None,
                         help="ALS kurtosis percentile threshold (0-1). Default None=median.")
     parser.add_argument("--als-kappa-thresh", type=float, default=None,
@@ -249,6 +311,23 @@ def main():
         if lalw_weights:
             alphas = [v["alpha_weight"] for v in lalw_weights.values()]
             print(f"[Adaptive] LALW weight range: {min(alphas):.3f} - {max(alphas):.3f}")
+            if uses_lalr(args.adaptive_mode):
+                scales = [
+                    resolve_lalr_scale(
+                        name,
+                        lalw_weights,
+                        args.lalr_min_scale,
+                        args.lalr_max_scale,
+                        args.lalr_scale_mode,
+                        args.lalr_rho,
+                    )
+                    for name in lalw_weights
+                ]
+                print(
+                    f"[Adaptive] LALR lr scale range: {min(scales):.3f} - {max(scales):.3f} "
+                    f"(mode={args.lalr_scale_mode}, rho={args.lalr_rho:.3f}, "
+                    f"clip={args.lalr_min_scale:.3f},{args.lalr_max_scale:.3f})"
+                )
         if als_selection:
             huber_n = sum(1 for v in als_selection.values() if v.get("loss_type") == "huber")
             print(f"[Adaptive] ALS: {huber_n} Huber / {len(als_selection)-huber_n} MSE")
@@ -269,6 +348,10 @@ def main():
         adaptive_mode=args.adaptive_mode,
         lalw_weights=lalw_weights,
         als_selection=als_selection,
+        lalr_min_scale=args.lalr_min_scale,
+        lalr_max_scale=args.lalr_max_scale,
+        lalr_scale_mode=args.lalr_scale_mode,
+        lalr_rho=args.lalr_rho,
     )
 
     autoround = AutoRound(
@@ -312,6 +395,10 @@ def main():
         "lambda_fwd_kl": args.lambda_fwd_kl,
         "huber_delta": args.huber_delta,
         "lalw_beta": args.lalw_beta,
+        "lalr_min_scale": args.lalr_min_scale,
+        "lalr_max_scale": args.lalr_max_scale,
+        "lalr_scale_mode": args.lalr_scale_mode,
+        "lalr_rho": args.lalr_rho,
         "dataset": args.dataset,
     }
     (output_dir / "exp_config.json").write_text(

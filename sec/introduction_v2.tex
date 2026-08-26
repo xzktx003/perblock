@@ -1,0 +1,16 @@
+\section{Introduction}
+
+Low-bit weight quantization is attractive because it reduces memory traffic without changing a language model's architecture. Existing learnable PTQ methods optimize continuous proxies for rounding and clipping, then export discrete codes. This creates a geometric mismatch: a small step in proxy-parameter space can change many integer codes, while a large step can remain inside the same quantization cell. Consequently, a calibration objective may decrease even as the packed checkpoint becomes substantially worse.
+
+This work asks a narrower question than full quantization-aware training: how can we safely exploit the small trainable quantizer manifold while preserving a strong repository checkpoint? Our answer is to constrain the object that is actually deployed. Given a quantized anchor, QDQ-Trust measures the squared displacement of post-quantize--dequantize weights and normalizes it by the anchor's own quantization error. Candidate updates are projected along the anchor--candidate segment using the actual QDQ operator. The method therefore treats scale drift and rounding-code changes in a single deployment-space geometry.
+
+The trust region is paired with loss routing motivated by the consumer of each block: robust Huber reconstruction for intermediate hidden states and a valid top-$k$ plus tail vocabulary divergence at the terminal block. All full-precision weights remain frozen; only rounding, clipping, and scale are optimized, and the exported model has no additional inference parameters.
+
+Our contributions are:
+\begin{itemize}
+  \item an anchor-error-normalized trust region on post-QDQ deployed weights, together with a relative-anchor reconstruction certificate, a deterministic sampled projection, and an exact packed-checkpoint audit;
+  \item a routed quantizer-only objective that separates intermediate response preservation from terminal vocabulary behavior, with explicit initializer--objective provenance;
+  \item causal evidence that deployment geometry is necessary: the same routed loss without QDQ protection is worse than the repository MSE baseline;
+  \item paired PPL and six-task evidence across Qwen3-4B, Qwen3-8B, and Meta-Llama-3-8B, plus a 13.19-point GSM8K CoT gain on Qwen3-4B W3;
+  \item a validation-only repository-anchor selector and a full-budget W2 counterexample that delimit when the method should fall back rather than overclaim universal dominance.
+\end{itemize}

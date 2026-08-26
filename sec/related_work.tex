@@ -1,0 +1,10 @@
+\section{Related Work}
+
+\paragraph{Post-training LLM quantization.}
+GPTQ uses approximate second-order information for sequential weight reconstruction~\citep{frantar2022gptq}, while AWQ and OmniQuant adapt scales or transformations to activation statistics~\citep{lin2023awq,shao2023omniquant}. AutoRound directly optimizes rounding and clipping variables with a small calibration set~\citep{cheng2023autoround}. QDQ-Trust retains this low-cost quantizer-only setting but constrains changes in the packed model's dequantized weight space rather than only in proxy-parameter space.
+
+\paragraph{Learned rounding and deployment constraints.}
+Prior rounding refinement methods restrict code changes or optimize local reconstruction. Code-flip count ignores the magnitude induced by scale changes, whereas ordinary FP-weight MSE does not distinguish movement away from an already reliable quantized solution. Our normalized post-QDQ displacement measures both effects relative to the anchor error and is audited after checkpoint packing.
+
+\paragraph{Output-aware quantization.}
+Output-distribution distillation can align a quantized model with its full-precision teacher, but applying a vocabulary objective indiscriminately to hidden blocks creates an interface mismatch. We route vocabulary supervision only through the terminal norm and language-model head, and use robust response reconstruction elsewhere. The contribution is not a new divergence alone; it is the interaction between behavior-aware candidate updates and a deployment-manifold trust region.

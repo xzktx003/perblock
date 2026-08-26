@@ -1,0 +1,141 @@
+diff --git a/llmc/__main__.py b/llmc/__main__.py
+index e9ac91b..a0caee0 100755
+--- a/llmc/__main__.py
++++ b/llmc/__main__.py
+@@ -13,11 +13,9 @@ from loguru import logger
+ from torch.distributed import destroy_process_group, init_process_group
+
+ from llmc.compression.quantization import *
+-from llmc.compression.sparsification import *
+-from llmc.compression.token_reduction import *
+ from llmc.data import BaseDataset
+ from llmc.eval.utils import eval_model, get_eval_list
+-from llmc.models import *
++from llmc.models.qwen3 import Qwen3
+ from llmc.utils import (check_config, collect_lightllm_kv_calib_json,
+                         deploy_all_modality, get_modality, mkdirs,
+                         print_important_package_version, seed_all,
+diff --git a/llmc/compression/quantization/omniq.py b/llmc/compression/quantization/omniq.py
+index e34c6ff..89aa696 100644
+--- a/llmc/compression/quantization/omniq.py
++++ b/llmc/compression/quantization/omniq.py
+@@ -42,7 +42,6 @@ class OmniQuant(BaseBlockwiseQuantization):
+             if model_type in ['Llama', 'Mistral', 'Qwen2']
+             else None
+         )
+-
+         if self.deactive_amp:
+             self.batch_mask = self._repeat_attention_mask()
+         else:
+@@ -138,7 +137,9 @@ class OmniQuant(BaseBlockwiseQuantization):
+                 ].cuda()
+             with torch.no_grad():
+                 with torch.cuda.amp.autocast():
+-                    out = block(input_data[i], **self.input['kwargs'][i])[0]
++                    out = block(input_data[i], **self.input['kwargs'][i])
++                    if isinstance(out, tuple):
++                        out = out[0]
+                     output.append(out)
+         return output
+
+@@ -200,16 +201,17 @@ class OmniQuant(BaseBlockwiseQuantization):
+                     if self.let:
+                         self.smooth_tmp_weight(block)
+
++                    block_kwargs = {'attention_mask': self.batch_mask}
+                     if self.position_ids is not None:
+-                        quant_out = block(
+-                            self.input['data'][i],
+-                            attention_mask=self.batch_mask,
+-                            position_ids=self.position_ids,
+-                        )[0]
+-                    else:
+-                        quant_out = block(
+-                            self.input['data'][i], attention_mask=self.batch_mask
+-                        )[0]
++                        block_kwargs['position_ids'] = self.position_ids
++                    position_embeddings = self.input['kwargs'][i].get(
++                        'position_embeddings'
++                    )
++                    if position_embeddings is not None:
++                        block_kwargs['position_embeddings'] = position_embeddings
++                    quant_out = block(self.input['data'][i], **block_kwargs)
++                    if isinstance(quant_out, tuple):
++                        quant_out = quant_out[0]
+
+                     loss = self.loss_func(self.ori_out[i], quant_out)
+                     if self.aug_loss:
+diff --git a/llmc/eval/__init__.py b/llmc/eval/__init__.py
+index 74ec5d1..de11b37 100755
+--- a/llmc/eval/__init__.py
++++ b/llmc/eval/__init__.py
+@@ -1,8 +1 @@
+-from .eval_acc import AccuracyEval
+-from .eval_code import HumanEval
+-from .eval_custom_generate import CustomGenerate
+-from .eval_custom_generate_just_infer import CustomGenerateJustInfer
+ from .eval_ppl import DecodePerplexityEval, PerplexityEval
+-from .eval_token_consist import TokenConsistencyEval
+-from .eval_video_generate import VideoGenerateEval
+-from .eval_vqa import VQAEval
+diff --git a/llmc/eval/utils.py b/llmc/eval/utils.py
+index 9e414a5..52e09b8 100755
+--- a/llmc/eval/utils.py
++++ b/llmc/eval/utils.py
+@@ -3,9 +3,7 @@ import os
+
+ from loguru import logger
+
+-from llmc.eval import (AccuracyEval, CustomGenerate, CustomGenerateJustInfer,
+-                       DecodePerplexityEval, HumanEval, PerplexityEval,
+-                       TokenConsistencyEval, VideoGenerateEval, VQAEval)
++from llmc.eval import DecodePerplexityEval, PerplexityEval
+ from llmc.utils import deploy_all_modality
+
+
+diff --git a/llmc/models/__init__.py b/llmc/models/__init__.py
+index 4f196c6..7c7e57e 100755
+--- a/llmc/models/__init__.py
++++ b/llmc/models/__init__.py
+@@ -1,41 +1 @@
+-from .bloom import Bloom
+-from .chatglm import ChatGLM
+-from .deepseekv2 import DeepseekV2
+-from .deepseekv3 import DeepseekV3
+-from .falcon import Falcon
+-from .gemma2 import Gemma2
+-from .glm4v import GLM4V
+-from .industrialcoder import IndustrialCoder
+-from .internlm2 import InternLM2
+-from .internomni import InternOmni
+-from .internvl2 import InternVL2
+-from .internvl3_5 import InternVL3_5
+-from .llama import Llama
+-from .llava import Llava
+-from .llava_hf import LlavaHf
+-from .llava_onevision import Llava_OneVision
+-from .minicpm import MiniCPM
+-from .minicpmv import MiniCPMV
+-from .mistral import Mistral
+-from .mixtral import Mixtral
+-from .mllama import Mllama
+-from .opt import Opt
+-from .phi import Phi
+-from .phi3 import Phi3
+-from .qwen import Qwen
+-from .qwen2 import Qwen2
+-from .qwen2_5vl import Qwen2_5VL
+-from .qwen2audio import Qwen2Audio
+-from .qwen2moe import Qwen2Moe
+-from .qwen2vl import Qwen2VL
+ from .qwen3 import Qwen3
+-from .qwen3moe import Qwen3Moe
+-from .smollm import SmolLM
+-from .stablelm import StableLm
+-from .starcoder import Starcoder
+-from .videollava import VideoLLaVA
+-from .vila import Vila
+-from .vit import Vit
+-from .wan2_2_t2v import Wan2T2V
+-from .wan_i2v import WanI2V
+-from .wan_t2v import WanT2V

@@ -1,0 +1,7 @@
+\section{Additional results and audit protocol}
+
+The optimization-time QDQ constraint uses deterministic hash-stratified samples and is not presented as an exact global bound. Exact packed-code displacement, code-flip rate, and full reconstruction statistics are computed after export. All PPL reports use sequence length 2048. Candidate selection uses validation artifacts only; frozen test PPL, the six downstream tasks, and GSM8K are reporting metrics.
+
+The central ablation holds the model, calibration tokens, optimization budget, and routed loss fixed while removing only the post-QDQ trust region. The unconstrained routed objective degrades both PPL and six-task macro accuracy below the repository MSE checkpoint; restoring QDQ reverses both failures. We prioritize this mechanism intervention over repeated-seed tables because it directly tests the proposed deployment geometry.
+
+The full-budget W2 experiment uses 512 calibration sequences of length 2048, 1,000 iterations, and batch size 8 for both arms. It is retained as a negative result: the candidate is 30.62\% worse in test PPL and is rejected on validation. No downstream W2 claim is made from the earlier under-budget comparison.

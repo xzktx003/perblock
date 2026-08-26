@@ -1,0 +1,136 @@
+\section{问题定义与经验动机}
+
+\subsection{量化设置}
+
+考虑包含 $L$ 个 Transformer 块的全精度模型 $M^{\mathrm{fp}}$。第 $l$ 个待量化权重为 $W_l$。锚点量化器与候选量化器分别导出
+\begin{equation}
+  \widehat W_l^0=Q_{\phi_l^0}(W_l),\qquad
+  \widehat W_l=Q_{\phi_l}(W_l).
+  \label{eq:anchor-candidate}
+\end{equation}
+可训练变量 $\phi_l$ 只包含 rounding、clipping 和 scale 等量化器参数，全精度权重 $W_l$ 始终冻结。主实验使用整数 W3A16、group size 128 的 packed 表示。
+
+\subsection{失效模式一：行为目标没有部署半径}
+
+权重 MSE 无法完整描述语言模型行为。我们在中间块匹配稳健隐藏响应，在靠近输出的块匹配词表分布，并用梯度冲突投影保护锚定目标。但更贴近行为的监督并不自动产生更安全的量化结果。
+
+在 Qwen3-4B W3A16 上，保持模型、数据与训练预算不变，接口感知目标在移除 QDQ 约束后得到 18.5867 test PPL 和 60.64\% 六任务宏平均，均差于 AutoRound/MSE 的 15.8988 和 61.15\%。恢复 post-QDQ 约束后，两项指标达到 12.2790 和 64.28\%。行为目标给出搜索方向，部署信赖域决定更新能否安全落到离散 checkpoint。
+
+\subsection{失效模式二：局部收益不可相加}
+
+设锚点模型为 $M^A$，候选块集合为 $\{B_l^C\}_{l=1}^{L}$。在当前模型 $M$ 中替换第 $l$ 个块得到 $M\oplus B_l^C$，该替换的条件改善定义为
+\begin{equation}
+  \Delta_l(M)=\mathcal R_{\mathrm{sel}}(M)
+  -\mathcal R_{\mathrm{sel}}(M\oplus B_l^C).
+  \label{eq:conditional-gain}
+\end{equation}
+$\Delta_l(M)>0$ 只说明该块在当前上下文中有利。每次接受替换都会改变 $M$，也会改变后续块的 $\Delta_l$。独立评分后一次性合并与基于当前完整模型的条件选择因而不是同一个问题。
+
+Qwen3-4B 上，前向条件选择恰好与独立合并导出相同 checkpoint，自然层序没有暴露额外交互；反向遍历却使三个块的条件改善由正变负。该观察促使我们检查两个确定的拓扑端点，而不假设某一固定层序普遍更优。
+
+\section{方法}
+
+\subsection{总体流程}
+
+方法包含可靠锚点 $M^A$、受约束候选 $M^C$ 和认证后的最终模型。算法从稳定量化锚点出发，在相同量化拓扑上用接口感知目标训练候选，并周期性执行 QDQ-Trust 投影。候选生成完成后，分别以前向和反向顺序执行完整模型反事实块认证，再依据预先声明的 held-out 风险冻结方向与接受集合。最终只导出一个 packed 模型。
+
+第一阶段回答候选可以离开锚点多远，第二阶段回答哪些候选块在当前完整模型中值得保留。
+
+\subsection{接口感知的候选目标}
+
+对于中间块，候选以锚点或全精度模型的隐藏响应为参照。为降低少数异常 token 的影响，我们使用 Huber 损失
+\begin{equation}
+  \mathcal L_{\mathrm{hid}}^{(l)}=
+  \frac{1}{N}\sum_{i=1}^{N}
+  \operatorname{Huber}_{\kappa}\!\left(h_{l,i}^{q}-h_{l,i}^{t}\right).
+  \label{eq:huber}
+\end{equation}
+靠近输出的块直接影响词表决策，隐藏 MSE 未必能保留这些边界。对教师 top-$k$ 集合 $\mathcal K_i$，我们把集合外概率合并为一个 tail bucket，得到位于同一概率单纯形的 $\bar p_i^t$ 与 $\bar p_i^q$，并优化
+\begin{equation}
+  \mathcal L_{\mathrm{vocab}}^{(l)}=
+  D_{\mathrm{KL}}(\bar p_i^q\Vert\bar p_i^t)
+  +\lambda_fD_{\mathrm{KL}}(\bar p_i^t\Vert\bar p_i^q).
+  \label{eq:band-kl}
+\end{equation}
+该目标保留教师高概率候选及其相对边界，也避免截断分布不归一导致的非法 KL。
+
+若行为梯度 $g_b$ 与锚定梯度 $g_a$ 冲突，即 $g_b^{\top}g_a<0$，则将行为梯度投影为
+\begin{equation}
+  g_b^{\perp}=g_b-
+  \frac{g_b^{\top}g_a}{\lVert g_a\rVert_2^2+\epsilon}g_a.
+  \label{eq:gradient-projection}
+\end{equation}
+消费者接口、Band-KL、稳健重构和冲突投影共同构成候选生成器。它们负责提出行为上可能有利的更新，QDQ-Trust 决定更新是否仍处于可接受的部署邻域。
+
+\subsection{post-QDQ 部署信赖域}
+
+定义锚点的量化误差与候选相对锚点的实际部署位移：
+\begin{equation}
+  E_l^0=\widehat W_l^0-W_l,\qquad
+  D_l=\widehat W_l-\widehat W_l^0.
+  \label{eq:error-displacement}
+\end{equation}
+QDQ-Trust 使用归一化位移
+\begin{equation}
+  r_l(\phi_l)=
+  \frac{\lVert D_l\rVert_F^2}
+  {\lVert E_l^0\rVert_F^2+\varepsilon},
+  \qquad r_l(\phi_l)\leq\delta_l.
+  \label{eq:qdq-trust}
+\end{equation}
+分母将搜索半径表示为锚点原有量化损伤的相对比例，使不同块能够在可比尺度上受约束。候选优化每隔固定步数执行一次真实 QDQ。算法在有限投影强度集合中选择最接近原更新的可行点；若不存在可行点，则回退到锚点参数。约束直接作用于 $\widehat W_l$，因此舍入、截断和尺度的联合作用进入同一部署度量。
+
+由三角不等式可得相对锚点重构界：
+\begin{equation}
+  \lVert W_l-\widehat W_l\rVert_F
+  \leq(1+\sqrt{\delta_l})\lVert E_l^0\rVert_F.
+  \label{eq:reconstruction-bound}
+\end{equation}
+若输入协方差 $\Sigma_x$ 满足 $\lambda_{\max}(\Sigma_x)\leq M_x$，则局部响应漂移满足
+\begin{equation}
+  \mathbb E\lVert D_lx\rVert_2^2
+  =\operatorname{tr}(D_l\Sigma_xD_l^{\top})
+  \leq M_x\delta_l\lVert E_l^0\rVert_F^2.
+  \label{eq:response-bound}
+\end{equation}
+这些上界只保证候选不会在权重或局部响应空间任意远离锚点，不推出 NLL 或任务准确率必然改善。QDQ-Trust 限制搜索区域，但不能代替行为目标和验证选择。
+
+\subsection{双向 held-out 反事实块认证}
+
+给定遍历方向 $\pi$，初始化 $M_{\pi}^{(0)}=M^A$。第 $t$ 步令 $l=\pi_t$，构造只替换当前候选块的反事实模型
+\begin{equation}
+  \widetilde M_{\pi}^{(t)}=
+  M_{\pi}^{(t-1)}\oplus B_l^C.
+  \label{eq:counterfactual-model}
+\end{equation}
+当且仅当
+\begin{equation}
+  \mathcal R_{\mathrm{sel}}(\widetilde M_{\pi}^{(t)})
+  <\mathcal R_{\mathrm{sel}}(M_{\pi}^{(t-1)})-\tau
+  \label{eq:acceptance}
+\end{equation}
+时接受该块，否则保持当前模型不变。本文使用两个固定方向
+\begin{equation}
+  \pi_{\rightarrow}=(1,2,\ldots,L),\qquad
+  \pi_{\leftarrow}=(L,L-1,\ldots,1),
+\end{equation}
+并在测试前选择
+\begin{equation}
+  \pi^*=\arg\min_{\pi\in\{\pi_{\rightarrow},\pi_{\leftarrow}\}}
+  \mathcal R_{\mathrm{sel}}(M_{\pi}^{(L)}).
+  \label{eq:direction-choice}
+\end{equation}
+主实验中的 $\mathcal R_{\mathrm{sel}}$ 是 WikiText-2 validation NLL。它与语言建模 PPL 对齐，但不包含下游准确率保证。若部署目标是特定任务，必须在查看测试结果前，将选择风险替换为与目标任务匹配的独立验证指标。
+
+\subsection{算法性质与部署形式}
+
+对于任一方向，式~\eqref{eq:acceptance} 使选择风险单调不增。因此
+\begin{equation}
+  \mathcal R_{\mathrm{sel}}(M_{\pi^*}^{(L)})
+  \leq
+  \min_{\pi\in\{\pi_{\rightarrow},\pi_{\leftarrow}\}}
+  \mathcal R_{\mathrm{sel}}(M_{\pi}^{(L)})
+  \leq\mathcal R_{\mathrm{sel}}(M^A).
+  \label{eq:selection-monotonicity}
+\end{equation}
+这是选择集上的确定性性质，不是测试泛化定理。完整流程冻结全精度权重，生成受约束候选，执行双向认证，冻结选择结果，再导出并审计单一 packed checkpoint。PPL、六任务与生成评测只在 checkpoint 冻结后运行。

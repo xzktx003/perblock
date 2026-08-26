@@ -58,10 +58,21 @@ def simple_evaluate_user_model(
             dtype=eval_model_dtype,
             add_bos_token=add_bos_token,
         )
-    return lm_eval.simple_evaluate(
-        model=hflm, model_args=None, batch_size=batch_size, max_batch_size=max_batch_size, limit=limit,
-        confirm_run_unsafe_code=True, **kwargs
-    )
+    eval_kwargs = {
+        "model": hflm,
+        "model_args": None,
+        "batch_size": batch_size,
+        "max_batch_size": max_batch_size,
+        "limit": limit,
+        **kwargs,
+    }
+    # lm-eval removed this compatibility flag after the unsafe-code task
+    # migration. Pass it only to versions that still expose the argument.
+    import inspect
+
+    if "confirm_run_unsafe_code" in inspect.signature(lm_eval.simple_evaluate).parameters:
+        eval_kwargs["confirm_run_unsafe_code"] = True
+    return lm_eval.simple_evaluate(**eval_kwargs)
 
 
 def simple_evaluate(
