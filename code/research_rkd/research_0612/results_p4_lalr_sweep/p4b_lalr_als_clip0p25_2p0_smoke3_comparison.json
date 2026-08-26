@@ -1,0 +1,67 @@
+{
+  "tasks": [
+    "mmlu",
+    "arc_challenge",
+    "mathqa"
+  ],
+  "rows": [
+    {
+      "method": "lalw_arabic",
+      "mmlu": 0.7202677681241988,
+      "arc_challenge": 0.5460750853242321,
+      "mathqa": 0.47772194304857624,
+      "mean": 0.581354932165669
+    },
+    {
+      "method": "als_arabic",
+      "mmlu": 0.7201965531975502,
+      "arc_challenge": 0.5614334470989761,
+      "mathqa": 0.4847571189279732,
+      "mean": 0.5887957064081665
+    },
+    {
+      "method": "lalw_als_arabic",
+      "mmlu": 0.7159948725252813,
+      "arc_challenge": 0.5580204778156996,
+      "mathqa": 0.4817420435510888,
+      "mean": 0.5852524646306899
+    },
+    {
+      "method": "lalr_arabic",
+      "mmlu": 0.7159948725252813,
+      "arc_challenge": 0.5469283276450512,
+      "mathqa": 0.47169179229480734,
+      "mean": 0.57820499748838
+    },
+    {
+      "method": "lalr_als_arabic",
+      "mmlu": 0.7135023500925795,
+      "arc_challenge": 0.5597269624573379,
+      "mathqa": 0.4747068676716918,
+      "mean": 0.582645393407203
+    },
+    {
+      "method": "lalr_als_arabic_clip0p5_2p0",
+      "mmlu": 0.716991881498362,
+      "arc_challenge": 0.5588737201365188,
+      "mathqa": 0.4820770519262982,
+      "mean": 0.585980884520393
+    },
+    {
+      "method": "lalr_als_arabic_clip0p25_2p0",
+      "mmlu": 0.7159948725252813,
+      "arc_challenge": 0.5580204778156996,
+      "mathqa": 0.47202680067001673,
+      "mean": 0.5820140503369993
+    }
+  ],
+  "best_method_in_smoke3_table": "als_arabic",
+  "best_mean": 0.5887957064081665,
+  "p4b_delta_vs_p4a": -0.003966834183393719,
+  "p4b_delta_vs_lalr_als_clip0p25_4p0": -0.0006313430702037381,
+  "p4b_delta_vs_lalw_als": -0.00323841429369065,
+  "p4b_delta_vs_als": -0.006781656071167208,
+  "first_gate_lalw_als_0p5853": false,
+  "second_gate_als_0p5888": false,
+  "decision": "P4-b fails both gates and is worse than P4-a; do not expand clip=[0.25,2.0]. Continue with sqrt-alpha/rho-mix variants or use P4-a as the current best LALR candidate."
+}

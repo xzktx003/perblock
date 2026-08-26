@@ -1,0 +1,105 @@
+{
+  "tasks": [
+    "agieval",
+    "mmlu",
+    "gsm8k",
+    "bbh",
+    "arc_challenge",
+    "mathqa"
+  ],
+  "target_model": "lalr_als_arabic_rhomix0p5_clip0p5_2p0",
+  "target_mean": 0.6565727629999981,
+  "rows": [
+    {
+      "method": "FP",
+      "scores": {
+        "agieval": 0.5693,
+        "mmlu": 0.729,
+        "gsm8k": 0.8825,
+        "bbh": 0.7963,
+        "arc_challenge": 0.5648,
+        "mathqa": 0.4948
+      },
+      "mean": 0.6727833333333333,
+      "delta_lalr_minus_method": -0.016210570333335172
+    },
+    {
+      "method": "W4-MSE Arabic",
+      "scores": {
+        "agieval": 0.545,
+        "mmlu": 0.718,
+        "gsm8k": 0.881,
+        "bbh": 0.7692,
+        "arc_challenge": 0.5418,
+        "mathqa": 0.47
+      },
+      "mean": 0.6541666666666667,
+      "delta_lalr_minus_method": 0.0024060963333314422
+    },
+    {
+      "method": "LOQ Arabic",
+      "scores": {
+        "agieval": 0.5489,
+        "mmlu": 0.7166,
+        "gsm8k": 0.8704,
+        "bbh": 0.7564,
+        "arc_challenge": 0.5452,
+        "mathqa": 0.4616
+      },
+      "mean": 0.6498499999999999,
+      "delta_lalr_minus_method": 0.006722762999998189
+    },
+    {
+      "method": "LALW Arabic",
+      "scores": {
+        "agieval": 0.5564,
+        "mmlu": 0.7203,
+        "gsm8k": 0.8688,
+        "bbh": 0.7667,
+        "arc_challenge": 0.5461,
+        "mathqa": 0.4777
+      },
+      "mean": 0.656,
+      "delta_lalr_minus_method": 0.0005727629999980888
+    },
+    {
+      "method": "ALS Arabic",
+      "scores": {
+        "agieval": 0.5455,
+        "mmlu": 0.7202,
+        "gsm8k": 0.8749,
+        "bbh": 0.7669,
+        "arc_challenge": 0.5614,
+        "mathqa": 0.4848
+      },
+      "mean": 0.65895,
+      "delta_lalr_minus_method": -0.0023772370000019194
+    },
+    {
+      "method": "LALW+ALS Arabic",
+      "scores": {
+        "agieval": 0.5472,
+        "mmlu": 0.716,
+        "gsm8k": 0.887,
+        "bbh": 0.7784,
+        "arc_challenge": 0.558,
+        "mathqa": 0.4817
+      },
+      "mean": 0.6613833333333333,
+      "delta_lalr_minus_method": -0.004810570333335207
+    },
+    {
+      "method": "LALR+ALS rho_mix 0.5",
+      "scores": {
+        "agieval": 0.5510401548137397,
+        "mmlu": 0.7195556188577126,
+        "gsm8k": 0.8756633813495072,
+        "bbh": 0.7430502227000461,
+        "arc_challenge": 0.5750853242320819,
+        "mathqa": 0.4750418760469012
+      },
+      "mean": 0.6565727629999981,
+      "delta_lalr_minus_method": 0.0
+    }
+  ]
+}

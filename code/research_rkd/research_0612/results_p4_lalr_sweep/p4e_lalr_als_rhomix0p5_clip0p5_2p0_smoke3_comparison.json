@@ -1,0 +1,89 @@
+{
+  "tasks": [
+    "mmlu",
+    "arc_challenge",
+    "mathqa"
+  ],
+  "rows": [
+    {
+      "method": "lalw_arabic",
+      "mmlu": 0.7202677681241988,
+      "arc_challenge": 0.5460750853242321,
+      "mathqa": 0.47772194304857624,
+      "mean": 0.581354932165669
+    },
+    {
+      "method": "als_arabic",
+      "mmlu": 0.7201965531975502,
+      "arc_challenge": 0.5614334470989761,
+      "mathqa": 0.4847571189279732,
+      "mean": 0.5887957064081665
+    },
+    {
+      "method": "lalw_als_arabic",
+      "mmlu": 0.7159948725252813,
+      "arc_challenge": 0.5580204778156996,
+      "mathqa": 0.4817420435510888,
+      "mean": 0.5852524646306899
+    },
+    {
+      "method": "lalr_arabic",
+      "mmlu": 0.7159948725252813,
+      "arc_challenge": 0.5469283276450512,
+      "mathqa": 0.47169179229480734,
+      "mean": 0.57820499748838
+    },
+    {
+      "method": "lalr_als_arabic",
+      "mmlu": 0.7135023500925795,
+      "arc_challenge": 0.5597269624573379,
+      "mathqa": 0.4747068676716918,
+      "mean": 0.582645393407203
+    },
+    {
+      "method": "lalr_als_arabic_clip0p5_2p0",
+      "mmlu": 0.716991881498362,
+      "arc_challenge": 0.5588737201365188,
+      "mathqa": 0.4820770519262982,
+      "mean": 0.585980884520393
+    },
+    {
+      "method": "lalr_als_arabic_clip0p25_2p0",
+      "mmlu": 0.7159948725252813,
+      "arc_challenge": 0.5580204778156996,
+      "mathqa": 0.47202680067001673,
+      "mean": 0.5820140503369993
+    },
+    {
+      "method": "lalr_als_arabic_sqrt_clip0p5_2p0",
+      "mmlu": 0.713003845606039,
+      "arc_challenge": 0.5588737201365188,
+      "mathqa": 0.47537688442211057,
+      "mean": 0.5824181500548895
+    },
+    {
+      "method": "lalr_als_arabic_rhomix0p25_clip0p5_2p0",
+      "mmlu": 0.7174191710582538,
+      "arc_challenge": 0.5554607508532423,
+      "mathqa": 0.4743718592964824,
+      "mean": 0.5824172604026595
+    },
+    {
+      "method": "lalr_als_arabic_rhomix0p5_clip0p5_2p0",
+      "mmlu": 0.7195556188577126,
+      "arc_challenge": 0.5750853242320819,
+      "mathqa": 0.4750418760469012,
+      "mean": 0.5898942730455653
+    }
+  ],
+  "best_method_in_smoke3_table": "lalr_als_arabic_rhomix0p5_clip0p5_2p0",
+  "best_mean": 0.5898942730455653,
+  "p4e_delta_vs_p4a": 0.003913388525172312,
+  "p4e_delta_vs_p4d_rhomix0p25": 0.007477012642905789,
+  "p4e_delta_vs_lalr_als_clip0p25_4p0": 0.007248879638362293,
+  "p4e_delta_vs_lalw_als": 0.004641808414875381,
+  "p4e_delta_vs_als": 0.0010985666373988234,
+  "first_gate_lalw_als_0p5853": true,
+  "second_gate_als_0p5888": true,
+  "decision": "P4-e passes both smoke3 gates and is the best LALR configuration so far; expand this rho_mix 0.5 [0.5,2.0] checkpoint to P5 full 7-task evaluation before any multi-seed claim."
+}

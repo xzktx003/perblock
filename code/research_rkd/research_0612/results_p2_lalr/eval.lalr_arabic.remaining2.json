@@ -1,0 +1,53 @@
+{
+  "tasks": [
+    "arc_challenge",
+    "mathqa"
+  ],
+  "models": [
+    {
+      "name": "lalr_arabic",
+      "path": "code/research_rkd/research_0612/results_p2_lalr/models/lalr_arabic"
+    }
+  ],
+  "eval_protocol": {
+    "dtype": "bfloat16",
+    "batch_size": 16,
+    "max_batch_size": 16,
+    "task_by_task": true,
+    "gen_kwargs": null
+  },
+  "results": {
+    "lalr_arabic": {
+      "task_metrics": {
+        "arc_challenge": {
+          "primary_metric": "acc_norm,none",
+          "primary_score": 0.5469283276450512,
+          "num_examples": 1172,
+          "elapsed_seconds": 41.708430383354425,
+          "raw": {
+            "alias": "arc_challenge",
+            "acc,none": 0.53839590443686,
+            "acc_stderr,none": 0.014568245550296365,
+            "acc_norm,none": 0.5469283276450512,
+            "acc_norm_stderr,none": 0.01454689205200563
+          }
+        },
+        "mathqa": {
+          "primary_metric": "acc_norm,none",
+          "primary_score": 0.47169179229480734,
+          "num_examples": 2985,
+          "elapsed_seconds": 99.66290989518166,
+          "raw": {
+            "alias": "mathqa",
+            "acc,none": 0.4747068676716918,
+            "acc_stderr,none": 0.009141431503067307,
+            "acc_norm,none": 0.47169179229480734,
+            "acc_norm_stderr,none": 0.00913846871094238
+          }
+        }
+      },
+      "elapsed_seconds": 141.37134027853608,
+      "mean_primary_score": 0.5093100599699293
+    }
+  }
+}

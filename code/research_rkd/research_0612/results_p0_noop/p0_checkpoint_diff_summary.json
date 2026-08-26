@@ -1,0 +1,29 @@
+{
+  "dir_a": "code/research_rkd/research_0612/results_p0_noop/models/lalw_arabic_current_tiny",
+  "dir_b": "code/research_rkd/research_0612/results_p0_noop/models/lalw_arabic_alpha1_tiny",
+  "files_equal": true,
+  "files_a": [
+    "model-00001-of-00007.safetensors",
+    "model-00002-of-00007.safetensors",
+    "model-00003-of-00007.safetensors",
+    "model-00004-of-00007.safetensors",
+    "model-00005-of-00007.safetensors",
+    "model-00006-of-00007.safetensors",
+    "model-00007-of-00007.safetensors"
+  ],
+  "files_b": [
+    "model-00001-of-00007.safetensors",
+    "model-00002-of-00007.safetensors",
+    "model-00003-of-00007.safetensors",
+    "model-00004-of-00007.safetensors",
+    "model-00005-of-00007.safetensors",
+    "model-00006-of-00007.safetensors",
+    "model-00007-of-00007.safetensors"
+  ],
+  "num_tensors": 903,
+  "equal_tensors": 903,
+  "different_tensors": 0,
+  "max_abs_diff": 0.0,
+  "total_different_elements": 0,
+  "first_differences": []
+}

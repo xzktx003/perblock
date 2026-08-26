@@ -1,0 +1,70 @@
+\section{Method}
+
+\subsection{Quantizer-only optimization}
+
+For layer $l$, let $W_l$ be the frozen full-precision weight, $\phi_l$ the trainable rounding, clipping, and scale variables, and $\widehat W_l(\phi_l)=Q_{\phi_l}(W_l)$ the dequantized deployment weight. The optimizer never receives a full-precision model parameter. The exported checkpoint contains only standard quantized codes and scales.
+
+\paragraph{Initialization provenance.}
+For W2/W3 we retain AutoRound's activation-imatrix scale search and WrapperV2 initialization, but rebind the loss after AutoRound construction. Thus the extension's trimmed-MSE loss is not part of either our routed objective or the audited equal-wrapper MSE control. This separation matters empirically: imatrix initialization with standard MSE is poor, whereas the same wrapper with the routed objective and QDQ constraint is strong. We treat initializer--objective compatibility as an interaction to be measured, not as an unreported baseline advantage.
+
+\subsection{Routed behavior objective}
+
+For an intermediate block, we minimize a robust response loss
+\begin{equation}
+\mathcal{L}^{\mathrm{mid}}_l = \operatorname{Huber}_{\kappa}(h_l^q-h_l^{fp}),
+\end{equation}
+which limits domination by a small number of outlier token responses. At the terminal block, hidden states are mapped through the frozen terminal norm and LM head. We aggregate the teacher top-$k$ support and the remaining vocabulary into a valid probability band and optimize reverse KL with a small forward-KL coverage term:
+\begin{equation}
+\mathcal{L}^{\mathrm{term}} = D_{\mathrm{RKL}}^{\mathrm{band}}(p^{fp},p^q)
++\lambda_f D_{\mathrm{FKL}}^{\mathrm{band}}(p^{fp},p^q).
+\end{equation}
+
+\subsection{Anchor-error-normalized QDQ trust region}
+
+Let $\phi_l^0$ be the anchor quantizer, $\widehat W_l^0=Q_{\phi_l^0}(W_l)$, and $E_l^0=W_l-\widehat W_l^0$. We constrain
+\begin{equation}
+\rho_l(\phi_l)=
+\frac{\|\widehat W_l(\phi_l)-\widehat W_l^0\|_F^2}
+{\|E_l^0\|_F^2+\epsilon}\leq\delta_l.
+\end{equation}
+The denominator adapts the allowed displacement to each layer's intrinsic quantization difficulty. After an optimizer step proposes $\phi_l^{cand}$, we evaluate a finite grid on the segment $\phi_l(\alpha)=\phi_l^0+\alpha(\phi_l^{cand}-\phi_l^0)$ and choose the largest sampled-feasible $\alpha\in[0,1]$. We do not assume monotonic feasibility because discrete codes can change non-smoothly. Feasibility is evaluated after the real QDQ operation, not from a differentiable parameter norm.
+
+Optimization uses a deterministic hash-stratified weight sample. Because this is an estimator rather than a global certificate, every reported deployment claim is paired with an exact unpack-and-audit pass over all packed codes.
+
+\subsection{Relative-anchor certificates}
+
+For an exact layer constraint, $\|\widehat W_l-\widehat W_l^0\|_F\leq\sqrt{\delta_l}\|E_l^0\|_F$. Since $W_l-\widehat W_l=E_l^0-(\widehat W_l-\widehat W_l^0)$, the triangle and reverse-triangle inequalities give
+\begin{equation}
+(1-\sqrt{\delta_l})_+\|E_l^0\|_F
+\leq \|W_l-\widehat W_l\|_F
+\leq (1+\sqrt{\delta_l})\|E_l^0\|_F.
+\end{equation}
+Consequently, candidate reconstruction SSE is at most $(1+\sqrt{\delta_l})^2$ times the anchor SSE. This certificate does not require ordinary MSE to decrease and therefore permits behavior-aware improvement, while bounding how far reconstruction can deteriorate relative to the trusted anchor.
+
+For input covariance $\Sigma_x$ with $\lambda_{\max}(\Sigma_x)\leq M_x$ and deployment displacement $D_l=\widehat W_l-\widehat W_l^0$,
+\begin{equation}
+\mathbb{E}\|D_lx\|_2^2=\operatorname{tr}(D_l\Sigma_xD_l^\top)
+\leq M_x\delta_l\|E_l^0\|_F^2,
+\end{equation}
+so the same radius controls expected local response drift.
+
+\subsection{End-to-end propagation bound}
+
+Write the quantized network as $f=F_L\circ\cdots\circ F_1$. Assume subsequent blocks are $K_k$-Lipschitz in hidden state and the local weight perturbation obeys
+\begin{equation}
+\|F_l(h;\widehat W_l)-F_l(h;\widehat W_l^0)\|_2
+\leq B_l(h)\|D_l\|_F.
+\end{equation}
+Replacing candidate blocks by anchor blocks one at a time and applying the triangle inequality yields
+\begin{equation}
+\|f_{\phi}(x)-f_{\phi^0}(x)\|_2
+\leq
+\sum_{l=1}^{L}
+\left(\prod_{k=l+1}^{L}K_k\right)
+B_l(h_{l-1})\sqrt{\delta_l}\|E_l^0\|_F.
+\end{equation}
+The bound formalizes the risk that an early discrete deployment displacement is amplified by downstream consumers and explains why a behavior-aware loss alone is insufficient. We do not estimate tight network-wide $K_k$ or $B_l$ values and do not present this inequality as an accuracy guarantee; it identifies the controlled quantity and motivates the causal no-QDQ intervention.
+
+\subsection{Safety selection}
+
+The repository checkpoint is an unconditional fallback. A candidate is accepted using validation data only when PPL, top-1 teacher agreement, fragile-token agreement, confident flip rate, and mean margin violation all satisfy preregistered non-regression tolerances. Test PPL and downstream tasks are never model-selection inputs. This gate does not prove out-of-distribution safety, but it prevents a known degraded experimental arm from replacing the repository result.

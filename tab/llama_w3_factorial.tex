@@ -1,0 +1,16 @@
+\begin{table}[t]
+\caption{Meta-Llama-3-8B W3 validation PPL factorial. The factors are initializer/wrapper and objective/constraint; lower is better.}
+\label{tab:llama-factorial}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Objective & Standard initializer & Imatrix/WrapperV2 \\
+\midrule
+MSE & 19.85 & 1347.40 \\
+Routed LOQ + QDQ & 41.53 & \textbf{8.37} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+
+\small Frozen test PPL: repository anchor 18.69, selected combination \textbf{8.14}. Six-task macro: 54.56\% versus \textbf{68.73\%} (6/0/0).
+\end{table}

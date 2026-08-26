@@ -1,0 +1,40 @@
+{
+  "tasks": [
+    "mmlu",
+    "truthfulqa_mc2",
+    "arc_challenge",
+    "mathqa"
+  ],
+  "models": [
+    {
+      "name": "lalr_arabic",
+      "path": "code/research_rkd/research_0612/results_p2_lalr/models/lalr_arabic"
+    }
+  ],
+  "eval_protocol": {
+    "dtype": "bfloat16",
+    "batch_size": 16,
+    "max_batch_size": 16,
+    "task_by_task": true,
+    "gen_kwargs": null
+  },
+  "results": {
+    "lalr_arabic": {
+      "task_metrics": {
+        "mmlu": {
+          "primary_metric": "acc,none",
+          "primary_score": 0.7159948725252813,
+          "num_examples": null,
+          "elapsed_seconds": 256.0806335899979,
+          "raw": {
+            "acc,none": 0.7159948725252813,
+            "acc_stderr,none": 0.003563641837206118,
+            "alias": "mmlu"
+          }
+        }
+      },
+      "elapsed_seconds": 256.0806335899979,
+      "mean_primary_score": 0.7159948725252813
+    }
+  }
+}

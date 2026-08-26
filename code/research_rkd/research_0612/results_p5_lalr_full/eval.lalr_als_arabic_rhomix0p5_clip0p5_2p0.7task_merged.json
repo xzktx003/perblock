@@ -1,0 +1,119 @@
+{
+  "tasks": [
+    "agieval",
+    "mmlu",
+    "gsm8k",
+    "bbh",
+    "truthfulqa_mc2",
+    "arc_challenge",
+    "mathqa"
+  ],
+  "models": [
+    {
+      "name": "lalr_als_arabic_rhomix0p5_clip0p5_2p0",
+      "path": "code/research_rkd/research_0612/results_p4_lalr_sweep/models/lalr_als_arabic_rhomix0p5_clip0p5_2p0"
+    }
+  ],
+  "eval_protocol": {
+    "dtype": "bfloat16",
+    "batch_size": 16,
+    "max_batch_size": 16,
+    "task_by_task": true,
+    "gen_kwargs": null,
+    "note": "Merged from 6-task no-TruthfulQA run and standalone TruthfulQA repo-local override run.",
+    "lm_eval_include_path": [
+      "code/research_rkd/research_0612/lm_eval_tasks"
+    ]
+  },
+  "results": {
+    "lalr_als_arabic_rhomix0p5_clip0p5_2p0": {
+      "task_metrics": {
+        "agieval": {
+          "primary_metric": "acc,none",
+          "primary_score": 0.5510401548137397,
+          "num_examples": null,
+          "elapsed_seconds": 1043.264212127775,
+          "raw": {
+            "acc,none": 0.5510401548137397,
+            "acc_stderr,none": 0.004988465966779661,
+            "alias": "agieval"
+          }
+        },
+        "mmlu": {
+          "primary_metric": "acc,none",
+          "primary_score": 0.7195556188577126,
+          "num_examples": null,
+          "elapsed_seconds": 354.84675190784037,
+          "raw": {
+            "acc,none": 0.7195556188577126,
+            "acc_stderr,none": 0.0035722569095267306,
+            "alias": "mmlu"
+          }
+        },
+        "gsm8k": {
+          "primary_metric": "exact_match,flexible-extract",
+          "primary_score": 0.8756633813495072,
+          "num_examples": 1319,
+          "elapsed_seconds": 1133.586690094322,
+          "raw": {
+            "alias": "gsm8k",
+            "exact_match,strict-match": 0.8764215314632298,
+            "exact_match_stderr,strict-match": 0.009065050306776935,
+            "exact_match,flexible-extract": 0.8756633813495072,
+            "exact_match_stderr,flexible-extract": 0.009088880962028466
+          }
+        },
+        "arc_challenge": {
+          "primary_metric": "acc_norm,none",
+          "primary_score": 0.5750853242320819,
+          "num_examples": 1172,
+          "elapsed_seconds": 40.82972255907953,
+          "raw": {
+            "alias": "arc_challenge",
+            "acc,none": 0.5469283276450512,
+            "acc_stderr,none": 0.01454689205200563,
+            "acc_norm,none": 0.5750853242320819,
+            "acc_norm_stderr,none": 0.014445698968520769
+          }
+        },
+        "mathqa": {
+          "primary_metric": "acc_norm,none",
+          "primary_score": 0.4750418760469012,
+          "num_examples": 2985,
+          "elapsed_seconds": 99.2346978802234,
+          "raw": {
+            "alias": "mathqa",
+            "acc,none": 0.4733668341708543,
+            "acc_stderr,none": 0.009140155974191174,
+            "acc_norm,none": 0.4750418760469012,
+            "acc_norm_stderr,none": 0.009141740072026016
+          }
+        },
+        "bbh": {
+          "primary_metric": "exact_match,get-answer",
+          "primary_score": 0.7430502227000461,
+          "num_examples": null,
+          "elapsed_seconds": 13392.985727967694,
+          "raw": {
+            "exact_match,get-answer": 0.7430502227000461,
+            "exact_match_stderr,get-answer": 0.004622209821249756,
+            "alias": "bbh"
+          }
+        },
+        "truthfulqa_mc2": {
+          "primary_metric": "acc,none",
+          "primary_score": 0.5430941328217358,
+          "num_examples": 817,
+          "elapsed_seconds": 134.20146961323917,
+          "raw": {
+            "alias": "truthfulqa_mc2",
+            "acc,none": 0.5430941328217358,
+            "acc_stderr,none": 0.01579756578867916
+          }
+        }
+      },
+      "elapsed_seconds": 16064.747802536935,
+      "mean_primary_score": 0.6403615301173892
+    }
+  }
+}

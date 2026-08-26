@@ -1,0 +1,18 @@
+\begin{table}[t]
+\caption{W3A16 results. Accuracy is the macro average over ARC-C, ARC-E, HellaSwag, LAMBADA, PIQA, and WinoGrande.}
+\label{tab:qwen-w3}
+\centering
+\begin{tabular}{llrr}
+\toprule
+Model & Method & WikiText-2 PPL $\downarrow$ & Six-task macro $\uparrow$ \\
+\midrule
+Qwen3-4B & AutoRound MSE & 15.90 & 61.15 \\
+Qwen3-4B & Imatrix/WrapperV2 + MSE & 19.98 & -- \\
+Qwen3-4B & GPTQModel 7.0 & 12.97 & 60.92 \\
+Qwen3-4B & QDQ-Trust & \textbf{12.28} & \textbf{64.28} \\
+\midrule
+Qwen3-8B & AutoRound MSE & 14.49 & 65.27 \\
+Qwen3-8B & QDQ-Trust & \textbf{11.51} & \textbf{67.49} \\
+\bottomrule
+\end{tabular}
+\end{table}

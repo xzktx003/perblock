@@ -1,0 +1,37 @@
+\section{公开 OmniQuant 基线的可复现记录}
+\label{app:omni-reproduction}
+
+公开基线来自 ModelTC/LightCompress，固定提交为
+\nolinkurl{86f564ddb1d6548b228c67a10509a4ed7264345c}。实验配置文件为
+\nolinkurl{code/public_baselines/lightcompress_omniquant_qwen3_4b_w3_official.yml}，运行器为
+\nolinkurl{code/public_baselines/run_lightcompress_baseline.py}。Qwen3 兼容补丁只处理 text-only imports、rotary position embedding 传递，以及当前 Qwen3 block 返回 Tensor 而非 tuple 的接口差异。最终 checkout diff 的 SHA-256 为
+\nolinkurl{8593fca9965613c33f803ef036917291d81bf068a3bf508dc54f20ea2f39dc22}。
+
+量化对象为 Qwen3-4B-Instruct-2507，格式为非对称 W3A16、group size 128。校准数据为 WikiText-2，共 128 条长度为 2048 的序列；优化 20 epochs，学习率 0.01，weight decay 0，seed 2，启用 LWC，关闭 LET。量化阶段使用一张 A100 80GB，耗时 9,825.61 秒。最终 checkpoint 位于
+\nolinkurl{/var/tmp/perblock_lightcompress_checkpoints/retry4_20260825/fake_quant_model}，模型 safetensors 的 SHA-256 为
+\nolinkurl{793dc202c7d93b54f8fb0e667ba8e9daaacd8d1d5a66b670a5affb23c41039c1}。
+
+统一 PPL 文件为
+\nolinkurl{code/public_baselines/results/lightcompress_omniquant_qwen3_4b_w3_official_retry4_20260825/wikitext2_ppl_full.json}。该评测覆盖 WikiText-2 raw test 的 146 个长度 2048 窗口，共 298,862 个 token，mean NLL 为 2.51282951，PPL 为 12.33979628。六任务原始指标保存在同目录的
+\nolinkurl{six_tasks_full.json}，宏平均为 63.48653004\%。运行 manifest、checkpoint provenance、比较汇总和失败恢复记录均保存在同一结果目录。
+
+LightCompress 输出 fake-dequantized 权重，并保留若干训练期 clipping buffer；Transformers 加载时忽略这些额外 buffer，反量化权重本身能够完整加载。该输出与 QDQ-Trust 的 packed W3 checkpoint 不具备相同的存储或推理属性，因此主文不比较文件大小、吞吐或峰值显存。
+
+\section{失败运行与成本归属}
+
+正式成功前有四次可追溯运行。第一次缺少 Qwen3 position embedding，耗时 60.09 秒；第二次因旧代码无条件索引 block 输出的第零项而移除 batch 维，耗时 323.12 秒；第三次完成 36 个 block 的训练和 LightCompress 内置评测，但重复 fake-quant deploy 失败，耗时 9,789.24 秒；第四次完成训练和 deploy，却因数据盘空间不足在保存阶段失败，耗时 9,781.77 秒。第四次留下的部分 checkpoint 被保留在
+\nolinkurl{/var/tmp/perblock_failed_fake_quant_model_retry3_20260825}，没有作为评测模型。
+
+这些失败运行共消耗 5.5428 GPU-hours。主文的 2.729 GPU-hours 只表示最终成功配置的算法运行成本，不把兼容调试与磁盘故障计入算法成本；附录同时报告失败开销，以免隐藏复现代价。
+
+\section{评测协议与模型选择隔离}
+
+所有 PPL 使用 sequence length 2048。六项准确率任务为 ARC-Challenge、ARC-Easy、HellaSwag、LAMBADA、PIQA 和 WinoGrande，使用 lm-eval-harness 0.4.4 和 batch size 8。Bi-HCBA 的方向与接受集合只由 WikiText-2 validation NLL 决定。test PPL、六项任务、C4 和 GSM8K 都不参与模型选择。
+
+QDQ-Trust 训练期的 QDQ 约束使用确定性的 hash-stratified 权重样本，因此只是优化期估计器。导出后对全部 252 个量化张量和 3,633,315,840 个量化码执行精确审计。该区分避免把抽样约束写成全权重形式证明。
+
+\section{补充边界结果}
+
+W2A16 的公平全预算实验为两个方法使用 512 条长度 2048 序列、1,000 iterations 和 batch size 8。AutoRound/MSE 的 validation/test PPL 为 30.03/28.93，QDQ-Trust 为 39.07/37.79。该负结果替代早期欠预算对照，后者曾错误地偏向 QDQ-Trust。
+
+W4A16 候选把 test PPL 从 10.5478 降至 10.3375，却使六任务宏平均从 68.61\% 降至 68.44\%。验证安全门拒绝候选。不同 QDQ 半径产生过字节级相同的 packed checkpoint，说明部分连续投影在 W4 的较密网格上不改变部署模型。

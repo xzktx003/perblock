@@ -1,0 +1,108 @@
+{
+  "tasks": [
+    "agieval",
+    "mmlu",
+    "gsm8k",
+    "truthfulqa_mc2",
+    "arc_challenge",
+    "mathqa"
+  ],
+  "target_model": "lalr_als_arabic_rhomix0p5_clip0p5_2p0",
+  "target_mean": 0.6232467480202797,
+  "rows": [
+    {
+      "method": "FP",
+      "scores": {
+        "agieval": 0.5693,
+        "mmlu": 0.729,
+        "gsm8k": 0.8825,
+        "truthfulqa_mc2": 0.5442,
+        "arc_challenge": 0.5648,
+        "mathqa": 0.4948
+      },
+      "mean": 0.6307666666666667,
+      "delta_lalr_minus_method": -0.007519918646387014
+    },
+    {
+      "method": "W4-MSE Arabic",
+      "scores": {
+        "agieval": 0.545,
+        "mmlu": 0.718,
+        "gsm8k": 0.881,
+        "truthfulqa_mc2": 0.5435,
+        "arc_challenge": 0.5418,
+        "mathqa": 0.47
+      },
+      "mean": 0.61655,
+      "delta_lalr_minus_method": 0.0066967480202796414
+    },
+    {
+      "method": "LOQ Arabic",
+      "scores": {
+        "agieval": 0.5489,
+        "mmlu": 0.7166,
+        "gsm8k": 0.8704,
+        "truthfulqa_mc2": 0.5364,
+        "arc_challenge": 0.5452,
+        "mathqa": 0.4616
+      },
+      "mean": 0.6131833333333333,
+      "delta_lalr_minus_method": 0.010063414686946381
+    },
+    {
+      "method": "LALW Arabic",
+      "scores": {
+        "agieval": 0.5564,
+        "mmlu": 0.7203,
+        "gsm8k": 0.8688,
+        "truthfulqa_mc2": 0.5325,
+        "arc_challenge": 0.5461,
+        "mathqa": 0.4777
+      },
+      "mean": 0.6169666666666667,
+      "delta_lalr_minus_method": 0.006280081353613021
+    },
+    {
+      "method": "ALS Arabic",
+      "scores": {
+        "agieval": 0.5455,
+        "mmlu": 0.7202,
+        "gsm8k": 0.8749,
+        "truthfulqa_mc2": 0.5461,
+        "arc_challenge": 0.5614,
+        "mathqa": 0.4848
+      },
+      "mean": 0.62215,
+      "delta_lalr_minus_method": 0.001096748020279703
+    },
+    {
+      "method": "LALW+ALS Arabic",
+      "scores": {
+        "agieval": 0.5472,
+        "mmlu": 0.716,
+        "gsm8k": 0.887,
+        "truthfulqa_mc2": 0.5465,
+        "arc_challenge": 0.558,
+        "mathqa": 0.4817
+      },
+      "mean": 0.6227333333333332,
+      "delta_lalr_minus_method": 0.000513414686946434
+    },
+    {
+      "method": "LALR+ALS rho_mix 0.5",
+      "scores": {
+        "agieval": 0.5510401548137397,
+        "mmlu": 0.7195556188577126,
+        "gsm8k": 0.8756633813495072,
+        "truthfulqa_mc2": 0.5430941328217358,
+        "arc_challenge": 0.5750853242320819,
+        "mathqa": 0.4750418760469012
+      },
+      "mean": 0.6232467480202797,
+      "delta_lalr_minus_method": 0.0
+    }
+  ],
+  "notes": [
+    "BBH excluded. TruthfulQA uses repo-local lm-eval override with dataset_path truthfulqa/truthful_qa."
+  ]
+}

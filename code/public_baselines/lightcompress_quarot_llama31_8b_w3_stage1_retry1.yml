@@ -1,0 +1,33 @@
+base:
+    seed: 42
+model:
+    type: Llama
+    path: /data01/datasets/Meta-Llama-3.1-8B-Instruct/LLM-Research/Meta-Llama-3.1-8B-Instruct
+    tokenizer_mode: slow
+    torch_dtype: auto
+eval:
+    eval_pos: [pretrain]
+    name: wikitext2
+    download: true
+    path: null
+    seq_len: 2048
+    bs: 1
+    inference_per_block: false
+quant:
+    method: Quarot
+    weight:
+        # Stage 1 only transforms the BF16 model. The final W3/G128 format is
+        # recorded here so that the two-stage protocol remains auditable.
+        bit: 3
+        symmetric: false
+        granularity: per_group
+        group_size: 128
+        calib_algo: minmax
+    special:
+        rotate_mode: hadamard
+        fp32_had: true
+        online_rotate: true
+save:
+    save_trans: true
+    save_fake: false
+    save_path: __SET_BY_RUNNER__

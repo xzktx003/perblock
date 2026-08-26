@@ -1,0 +1,40 @@
+{
+  "tasks": [
+    "truthfulqa_mc2"
+  ],
+  "models": [
+    {
+      "name": "lalr_als_arabic_rhomix0p5_clip0p5_2p0",
+      "path": "code/research_rkd/research_0612/results_p4_lalr_sweep/models/lalr_als_arabic_rhomix0p5_clip0p5_2p0"
+    }
+  ],
+  "eval_protocol": {
+    "dtype": "bfloat16",
+    "batch_size": 16,
+    "max_batch_size": 16,
+    "task_by_task": false,
+    "gen_kwargs": null,
+    "lm_eval_include_path": [
+      "code/research_rkd/research_0612/lm_eval_tasks"
+    ]
+  },
+  "results": {
+    "lalr_als_arabic_rhomix0p5_clip0p5_2p0": {
+      "task_metrics": {
+        "truthfulqa_mc2": {
+          "primary_metric": "acc,none",
+          "primary_score": 0.5430941328217358,
+          "num_examples": 817,
+          "elapsed_seconds": 134.20146961323917,
+          "raw": {
+            "alias": "truthfulqa_mc2",
+            "acc,none": 0.5430941328217358,
+            "acc_stderr,none": 0.01579756578867916
+          }
+        }
+      },
+      "elapsed_seconds": 134.20146961323917,
+      "mean_primary_score": 0.5430941328217358
+    }
+  }
+}

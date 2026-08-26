@@ -1,0 +1,147 @@
+{
+  "model": "lalr_als_arabic_rhomix0p5_clip0p5_2p0",
+  "tasks": [
+    "agieval",
+    "mmlu",
+    "gsm8k",
+    "arc_challenge",
+    "mathqa"
+  ],
+  "result_file": "code/research_rkd/research_0612/results_p5_lalr_full/eval.lalr_als_arabic_rhomix0p5_clip0p5_2p0.5task_no_bbh_no_truthfulqa.json",
+  "scores": {
+    "agieval": 0.5510401548137397,
+    "mmlu": 0.7195556188577126,
+    "gsm8k": 0.8756633813495072,
+    "arc_challenge": 0.5750853242320819,
+    "mathqa": 0.4750418760469012
+  },
+  "mean": 0.6392772710599884,
+  "historical_5task_comparison": {
+    "fp": {
+      "scores": {
+        "agieval": 0.5693,
+        "mmlu": 0.729,
+        "gsm8k": 0.8825,
+        "arc_challenge": 0.5648,
+        "mathqa": 0.4948
+      },
+      "mean": 0.64808,
+      "delta_vs_lalr": -0.00880272894001155,
+      "task_deltas_lalr_minus_baseline": {
+        "agieval": -0.018259845186260337,
+        "mmlu": -0.009444381142287406,
+        "gsm8k": -0.006836618650492787,
+        "arc_challenge": 0.01028532423208195,
+        "mathqa": -0.01975812395309884
+      }
+    },
+    "w4_mse_arabic": {
+      "scores": {
+        "agieval": 0.545,
+        "mmlu": 0.718,
+        "gsm8k": 0.881,
+        "arc_challenge": 0.5418,
+        "mathqa": 0.47
+      },
+      "mean": 0.63116,
+      "delta_vs_lalr": 0.008117271059988385,
+      "task_deltas_lalr_minus_baseline": {
+        "agieval": 0.006040154813739651,
+        "mmlu": 0.001555618857712604,
+        "gsm8k": -0.0053366186504928415,
+        "arc_challenge": 0.03328532423208197,
+        "mathqa": 0.005041876046901206
+      }
+    },
+    "loq_arabic": {
+      "scores": {
+        "agieval": 0.5489,
+        "mmlu": 0.7166,
+        "gsm8k": 0.8704,
+        "arc_challenge": 0.5452,
+        "mathqa": 0.4616
+      },
+      "mean": 0.6285399999999999,
+      "delta_vs_lalr": 0.010737271059988562,
+      "task_deltas_lalr_minus_baseline": {
+        "agieval": 0.0021401548137396365,
+        "mmlu": 0.002955618857712561,
+        "gsm8k": 0.005263381349507212,
+        "arc_challenge": 0.0298853242320819,
+        "mathqa": 0.013441876046901169
+      }
+    },
+    "lalw_arabic": {
+      "scores": {
+        "agieval": 0.5564,
+        "mmlu": 0.7203,
+        "gsm8k": 0.8688,
+        "arc_challenge": 0.5461,
+        "mathqa": 0.4777
+      },
+      "mean": 0.6338600000000001,
+      "delta_vs_lalr": 0.005417271059988349,
+      "task_deltas_lalr_minus_baseline": {
+        "agieval": -0.005359845186260315,
+        "mmlu": -0.0007443811422874758,
+        "gsm8k": 0.006863381349507147,
+        "arc_challenge": 0.028985324232081888,
+        "mathqa": -0.0026581239530988343
+      }
+    },
+    "als_arabic": {
+      "scores": {
+        "agieval": 0.5455,
+        "mmlu": 0.7202,
+        "gsm8k": 0.8749,
+        "arc_challenge": 0.5614,
+        "mathqa": 0.4848
+      },
+      "mean": 0.6373599999999999,
+      "delta_vs_lalr": 0.0019172710599885123,
+      "task_deltas_lalr_minus_baseline": {
+        "agieval": 0.005540154813739706,
+        "mmlu": -0.0006443811422873758,
+        "gsm8k": 0.0007633813495071529,
+        "arc_challenge": 0.013685324232081908,
+        "mathqa": -0.00975812395309883
+      }
+    },
+    "lalw_als_arabic": {
+      "scores": {
+        "agieval": 0.5472,
+        "mmlu": 0.716,
+        "gsm8k": 0.887,
+        "arc_challenge": 0.558,
+        "mathqa": 0.4817
+      },
+      "mean": 0.63798,
+      "delta_vs_lalr": 0.0012972710599884474,
+      "task_deltas_lalr_minus_baseline": {
+        "agieval": 0.0038401548137396713,
+        "mmlu": 0.0035556188577126058,
+        "gsm8k": -0.011336618650492847,
+        "arc_challenge": 0.017085324232081867,
+        "mathqa": -0.006658123953098838
+      }
+    }
+  },
+  "blocked_tasks": {
+    "bbh": {
+      "status": "blocked",
+      "reason": "7-task run stuck while downloading SaylorTwift/bbh via Hugging Face xet/CAS; GPU util 0%, xet log ended after CAS 500 retry and .incomplete blob.",
+      "partial_7task_file": "code/research_rkd/research_0612/results_p5_lalr_full/eval.lalr_als_arabic_rhomix0p5_clip0p5_2p0.7task.json",
+      "log": "code/research_rkd/research_0612/results_p5_lalr_full/logs/eval_lalr_als_arabic_rhomix0p5_clip0p5_2p0_7task.log"
+    },
+    "truthfulqa_mc2": {
+      "status": "failed_known_hf_uri_issue",
+      "reason": "Invalid HF URI 'hf://datasets/truthful_qa@.../.huggingface.yaml'. Repository id must be 'namespace/name', got 'truthful_qa'.",
+      "log": "code/research_rkd/research_0612/results_p5_lalr_full/logs/eval_lalr_als_arabic_rhomix0p5_clip0p5_2p0_6task_no_bbh.log"
+    }
+  },
+  "decision": {
+    "same_task_mean_vs_als_arabic": 0.0019172710599885123,
+    "same_task_mean_vs_lalw_als_arabic": 0.0012972710599884474,
+    "interpretation": "5-task fallback beats W4-MSE, LOQ, ALS, and historical LALW+ALS on the same five tasks. The margin remains small and full 7-task claim is still blocked by BBH and TruthfulQA data issues."
+  }
+}

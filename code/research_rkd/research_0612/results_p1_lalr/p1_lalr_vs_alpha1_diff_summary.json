@@ -1,0 +1,132 @@
+{
+  "baseline_dir": "code/research_rkd/research_0612/results_p0_noop/models/lalw_arabic_alpha1_tiny",
+  "lalr_dir": "code/research_rkd/research_0612/results_p1_lalr/models/lalr_arabic_current_tiny",
+  "files_equal": true,
+  "num_tensors": 903,
+  "equal_tensors": 791,
+  "different_tensors": 112,
+  "max_abs_diff": 4294722048.0,
+  "total_different_elements": 164072128,
+  "first_differences": [
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.10.mlp.gate_proj.qweight",
+      "max_abs_diff": 4294211584.0,
+      "different_elements": 5141573
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.10.mlp.gate_proj.scales",
+      "max_abs_diff": 0.098388671875,
+      "different_elements": 202095
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.10.self_attn.k_proj.qweight",
+      "max_abs_diff": 4285276928.0,
+      "different_elements": 427170
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.10.self_attn.k_proj.scales",
+      "max_abs_diff": 0.060791015625,
+      "different_elements": 16566
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.10.self_attn.o_proj.qweight",
+      "max_abs_diff": 4294034432.0,
+      "different_elements": 1711881
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.10.self_attn.o_proj.scales",
+      "max_abs_diff": 0.16162109375,
+      "different_elements": 66802
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.10.self_attn.q_proj.qweight",
+      "max_abs_diff": 4291579392.0,
+      "different_elements": 1706797
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.10.self_attn.q_proj.scales",
+      "max_abs_diff": 0.064453125,
+      "different_elements": 65742
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.10.self_attn.v_proj.qweight",
+      "max_abs_diff": 4293812224.0,
+      "different_elements": 429740
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.10.self_attn.v_proj.scales",
+      "max_abs_diff": 0.041015625,
+      "different_elements": 16907
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.7.mlp.down_proj.qweight",
+      "max_abs_diff": 4294384384.0,
+      "different_elements": 5216607
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.7.mlp.down_proj.scales",
+      "max_abs_diff": 0.131591796875,
+      "different_elements": 213227
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.7.mlp.gate_proj.qweight",
+      "max_abs_diff": 4292355840.0,
+      "different_elements": 5155807
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.7.mlp.gate_proj.scales",
+      "max_abs_diff": 0.089111328125,
+      "different_elements": 204569
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.7.mlp.up_proj.qweight",
+      "max_abs_diff": 4292927488.0,
+      "different_elements": 5179690
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.7.mlp.up_proj.scales",
+      "max_abs_diff": 0.0606689453125,
+      "different_elements": 207994
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.7.self_attn.k_proj.qweight",
+      "max_abs_diff": 4293505792.0,
+      "different_elements": 428144
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.7.self_attn.k_proj.scales",
+      "max_abs_diff": 0.069091796875,
+      "different_elements": 16567
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.7.self_attn.o_proj.qweight",
+      "max_abs_diff": 4292429824.0,
+      "different_elements": 1714348
+    },
+    {
+      "file": "model-00001-of-00007.safetensors",
+      "key": "model.layers.7.self_attn.o_proj.scales",
+      "max_abs_diff": 0.119873046875,
+      "different_elements": 67168
+    }
+  ]
+}
