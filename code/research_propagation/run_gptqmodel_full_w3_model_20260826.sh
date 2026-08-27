@@ -20,6 +20,14 @@ REPO_ROOT=$(cd "$SCRIPT_DIR/../.." && pwd)
 RESULT_ROOT="$SCRIPT_DIR/results/${MODEL_TAG}_w3_gptqmodel_full_128x2048_20260826"
 MODEL_DIR="$RESULT_ROOT/model"
 CALIBRATION="$RESULT_ROOT/pile_128x2048_s42.jsonl"
+EXTERNAL_MODEL_DIR=""
+if [[ -n "${PERBLOCK_CHECKPOINT_ROOT:-}" ]]; then
+  if [[ "$PERBLOCK_CHECKPOINT_ROOT" != /* ]]; then
+    echo "PERBLOCK_CHECKPOINT_ROOT must be an absolute path" >&2
+    exit 2
+  fi
+  EXTERNAL_MODEL_DIR="$PERBLOCK_CHECKPOINT_ROOT/${MODEL_TAG}_w3_gptqmodel_full_128x2048_20260826/model"
+fi
 
 if [[ -e "$RESULT_ROOT" ]]; then
   echo "refusing to overwrite existing result directory: $RESULT_ROOT" >&2
@@ -29,7 +37,21 @@ if [[ ! -f "$MODEL/config.json" ]]; then
   echo "model config not found: $MODEL/config.json" >&2
   exit 1
 fi
+if [[ -n "$EXTERNAL_MODEL_DIR" && -e "${EXTERNAL_MODEL_DIR%/model}" ]]; then
+  echo "refusing to overwrite existing external checkpoint directory: ${EXTERNAL_MODEL_DIR%/model}" >&2
+  exit 1
+fi
 mkdir -p "$RESULT_ROOT"
+if [[ -n "$EXTERNAL_MODEL_DIR" ]]; then
+  mkdir -p "$EXTERNAL_MODEL_DIR"
+  ln -s "$EXTERNAL_MODEL_DIR" "$MODEL_DIR"
+fi
+python "$SCRIPT_DIR/model_identity.py" \
+  --model "$MODEL" \
+  --model-tag "$MODEL_TAG" \
+  --output "$RESULT_ROOT/model_identity.json" \
+  --require-size-tag \
+  2>&1 | tee "$RESULT_ROOT/model_identity.log"
 
 export CUDA_VISIBLE_DEVICES="$GPU_ID"
 export PYTHONPATH="$REPO_ROOT/code"

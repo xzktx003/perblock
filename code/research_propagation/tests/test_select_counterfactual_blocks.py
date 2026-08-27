@@ -5,6 +5,7 @@ import torch
 
 import research_propagation.select_counterfactual_blocks as selection
 from research_propagation.select_counterfactual_blocks import _decoder_layers
+from research_propagation.select_counterfactual_blocks import normalize_candidate_block_indices
 
 
 class TinyModel(torch.nn.Module):
@@ -108,6 +109,32 @@ def test_select_blocks_rejects_unknown_mode(interacting_nll: None) -> None:
             min_nll_improvement=1e-5,
             selection_mode="unknown",
         )
+
+
+def test_conditional_selection_honors_candidate_shortlist(
+    interacting_nll: None,
+) -> None:
+    summary = selection.select_blocks(
+        TwoBlockModel((0.0, 0.0)),
+        TwoBlockModel((1.0, 1.0)),
+        [],
+        device=torch.device("cpu"),
+        min_nll_improvement=1e-5,
+        selection_mode="conditional_forward",
+        candidate_block_indices=[1],
+    )
+
+    assert summary["evaluation_order"] == [1]
+    assert summary["accepted_blocks"] == [1]
+
+
+def test_candidate_shortlist_validation() -> None:
+    assert normalize_candidate_block_indices([], 3) == []
+    assert normalize_candidate_block_indices([2, 0], 3) == [0, 2]
+    with pytest.raises(ValueError, match="unique"):
+        normalize_candidate_block_indices([1, 1], 3)
+    with pytest.raises(ValueError, match="out of range"):
+        normalize_candidate_block_indices([3], 3)
 
 
 def test_counterfactual_risk_accepts_pareto_safe_improvement() -> None:
