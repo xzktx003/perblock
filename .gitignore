@@ -32,6 +32,15 @@ __pycache__/
 .coverage
 coverage.xml
 htmlcov/
+
+# LaTeX build intermediates (keep source files and final PDFs)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
 hf_cache*/
 *.lock
 *.incomplete_info

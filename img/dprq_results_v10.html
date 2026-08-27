@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DPRQ 跨模型效果</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; background: #f7f7f9; color: #1d1d1f; }
+    body { font-family: "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .figure { width: min(1280px, 100vw); margin: 0 auto; }
+    svg { display: block; width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+<main class="figure">
+<svg viewBox="0 0 1280 720" role="img" aria-labelledby="dprq-results-title dprq-results-desc">
+  <title id="dprq-results-title">DPRQ 相对 AutoRound 的跨模型效果</title>
+  <desc id="dprq-results-desc">五个模型上 DPRQ 相对完整预算 AutoRound 的六任务宏平均变化，右侧同时标注 WikiText-2 PPL 相对变化；Llama-3.1-8B 提升最大，Qwen3-8B 与 32B 基本持平。</desc>
+  <defs>
+    <marker id="results-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0 0,8 4,0 8" fill="#666666"/>
+    </marker>
+    <marker id="results-arrow-accent" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0 0,8 4,0 8" fill="#d2a36c"/>
+    </marker>
+    <marker id="results-arrow-link" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0 0,8 4,0 8" fill="#3fc6ff"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="720" fill="#f7f7f9"/>
+  <text x="48" y="48" fill="#666666" font-family="'Geist Mono',monospace" font-size="8" font-weight="600" letter-spacing="1.6">EFFECT · SAME DEPLOYMENT FORMAT</text>
+  <text x="48" y="80" fill="#1d1d1f" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="28" font-weight="700">DPRQ 相对完整预算 AutoRound 的跨模型变化</text>
+  <text x="48" y="108" fill="#666666" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12">条形表示六任务宏平均变化；右列给出 PPL 相对变化（负值代表更好）</text>
+
+  <!-- chart header -->
+  <text x="48" y="172" fill="#868689" font-family="'Geist Mono',monospace" font-size="8" letter-spacing="1.2">MODEL</text>
+  <text x="420" y="172" fill="#868689" font-family="'Geist Mono',monospace" font-size="8" letter-spacing="1.2">MACRO ACCURACY Δ (PERCENTAGE POINTS)</text>
+  <text x="1136" y="172" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8" letter-spacing="1.2">PPL Δ</text>
+
+  <!-- gridlines and axis -->
+  <line x1="320" y1="192" x2="320" y2="584" stroke="rgba(29,29,31,0.08)" stroke-width="1"/>
+  <line x1="420" y1="192" x2="420" y2="584" stroke="#1d1d1f" stroke-width="1.2"/>
+  <line x1="620" y1="192" x2="620" y2="584" stroke="rgba(29,29,31,0.08)" stroke-width="1"/>
+  <line x1="820" y1="192" x2="820" y2="584" stroke="rgba(29,29,31,0.08)" stroke-width="1"/>
+  <line x1="1020" y1="192" x2="1020" y2="584" stroke="rgba(29,29,31,0.08)" stroke-width="1"/>
+  <line x1="1120" y1="192" x2="1120" y2="584" stroke="rgba(29,29,31,0.08)" stroke-width="1"/>
+  <text x="320" y="608" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">−0.5</text>
+  <text x="420" y="608" text-anchor="middle" fill="#1d1d1f" font-family="'Geist Mono',monospace" font-size="8">0</text>
+  <text x="620" y="608" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">+1</text>
+  <text x="820" y="608" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">+2</text>
+  <text x="1020" y="608" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">+3</text>
+  <text x="1120" y="608" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">+3.5</text>
+
+  <!-- row separators -->
+  <line x1="48" y1="260" x2="1208" y2="260" stroke="rgba(29,29,31,0.08)" stroke-width="1"/>
+  <line x1="48" y1="336" x2="1208" y2="336" stroke="rgba(29,29,31,0.08)" stroke-width="1"/>
+  <line x1="48" y1="412" x2="1208" y2="412" stroke="rgba(29,29,31,0.08)" stroke-width="1"/>
+  <line x1="48" y1="488" x2="1208" y2="488" stroke="rgba(29,29,31,0.08)" stroke-width="1"/>
+  <line x1="48" y1="564" x2="1208" y2="564" stroke="rgba(29,29,31,0.08)" stroke-width="1"/>
+
+  <!-- model labels -->
+  <text x="48" y="232" fill="#1d1d1f" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600">Qwen3-4B</text>
+  <text x="48" y="308" fill="#1d1d1f" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600">Qwen3-8B</text>
+  <text x="48" y="384" fill="#1d1d1f" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600">Qwen3-14B</text>
+  <text x="48" y="460" fill="#1d1d1f" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600">Qwen3-32B</text>
+  <text x="48" y="536" fill="#1d1d1f" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600">Llama-3.1-8B</text>
+
+  <!-- bars, zero x=420, 200 px per pp -->
+  <rect x="420" y="208" width="64" height="32" fill="#f7f7f9"/>
+  <rect x="420" y="208" width="64" height="32" fill="rgba(102,102,102,0.14)" stroke="#666666" stroke-width="1"/>
+  <text x="492" y="228" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">+0.32 pp</text>
+
+  <rect x="408" y="284" width="12" height="32" fill="#f7f7f9"/>
+  <rect x="408" y="284" width="12" height="32" fill="rgba(102,102,102,0.14)" stroke="#666666" stroke-width="1"/>
+  <text x="396" y="304" text-anchor="end" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">−0.05 pp</text>
+
+  <rect x="420" y="360" width="28" height="32" fill="#f7f7f9"/>
+  <rect x="420" y="360" width="28" height="32" fill="rgba(102,102,102,0.14)" stroke="#666666" stroke-width="1"/>
+  <text x="456" y="380" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">+0.13 pp</text>
+
+  <rect x="412" y="436" width="8" height="32" fill="#f7f7f9"/>
+  <rect x="412" y="436" width="8" height="32" fill="rgba(102,102,102,0.14)" stroke="#666666" stroke-width="1"/>
+  <text x="400" y="456" text-anchor="end" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">−0.03 pp</text>
+
+  <rect x="420" y="512" width="612" height="32" fill="#f7f7f9"/>
+  <rect x="420" y="512" width="612" height="32" fill="rgba(210,163,108,0.14)" stroke="#d2a36c" stroke-width="1.4"/>
+  <text x="1044" y="532" fill="#9c6b50" font-family="'Geist Mono',monospace" font-size="8" font-weight="600">+3.05 pp</text>
+
+  <!-- PPL annotations -->
+  <rect x="1096" y="204" width="80" height="24" rx="4" fill="rgba(29,29,31,0.04)"/>
+  <text x="1136" y="220" text-anchor="middle" fill="#1d1d1f" font-family="'Geist Mono',monospace" font-size="8">−3.39%</text>
+  <rect x="1096" y="280" width="80" height="24" rx="4" fill="rgba(29,29,31,0.04)"/>
+  <text x="1136" y="296" text-anchor="middle" fill="#1d1d1f" font-family="'Geist Mono',monospace" font-size="8">−0.37%</text>
+  <rect x="1096" y="356" width="80" height="24" rx="4" fill="rgba(29,29,31,0.04)"/>
+  <text x="1136" y="372" text-anchor="middle" fill="#1d1d1f" font-family="'Geist Mono',monospace" font-size="8">−0.10%</text>
+  <rect x="1096" y="432" width="80" height="24" rx="4" fill="rgba(29,29,31,0.04)"/>
+  <text x="1136" y="448" text-anchor="middle" fill="#1d1d1f" font-family="'Geist Mono',monospace" font-size="8">+0.03%</text>
+  <rect x="1096" y="508" width="80" height="24" rx="4" fill="rgba(210,163,108,0.12)" stroke="#d2a36c" stroke-width="1"/>
+  <text x="1136" y="524" text-anchor="middle" fill="#9c6b50" font-family="'Geist Mono',monospace" font-size="8" font-weight="600">−1.84%</text>
+
+  <!-- explanatory footer -->
+  <line x1="48" y1="636" x2="1232" y2="636" stroke="rgba(29,29,31,0.12)" stroke-width="1"/>
+  <rect x="48" y="656" width="12" height="12" fill="rgba(210,163,108,0.14)" stroke="#d2a36c" stroke-width="1"/>
+  <text x="72" y="668" fill="#666666" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="10">最大跨架构收益</text>
+  <rect x="224" y="656" width="12" height="12" fill="rgba(102,102,102,0.14)" stroke="#666666" stroke-width="1"/>
+  <text x="248" y="668" fill="#666666" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="10">其他模型</text>
+  <text x="960" y="668" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">NEGATIVE PPL Δ = LOWER IS BETTER</text>
+  <text x="48" y="696" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">SAME-BIT COMPARISON · SAVED CHECKPOINT EVALUATION · SEQLEN 2048</text>
+</svg>
+</main>
+</body>
+</html>
