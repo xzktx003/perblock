@@ -26,6 +26,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--selection-output", required=True)
     parser.add_argument("--seqlen", type=int, default=2048)
     parser.add_argument("--selection-segments", type=int, default=32)
+    parser.add_argument("--selection-segment-offset", type=int, default=0)
+    parser.add_argument(
+        "--candidate-blocks-file",
+        help=(
+            "Optional JSON list, or JSON object with a screened_blocks list, "
+            "restricting the blocks evaluated during conditional certification."
+        ),
+    )
     parser.add_argument("--min-nll-improvement", type=float, default=1e-5)
     parser.add_argument(
         "--teacher",
@@ -64,6 +72,25 @@ def _decoder_layers(model: torch.nn.Module) -> torch.nn.ModuleList:
         if isinstance(layers, torch.nn.ModuleList):
             return layers
     raise RuntimeError("could not resolve decoder ModuleList")
+
+
+def normalize_candidate_block_indices(
+    candidate_block_indices: Sequence[int] | None,
+    depth: int,
+) -> list[int]:
+    """Validate and normalize an optional candidate-block shortlist."""
+
+    if depth <= 0:
+        raise ValueError("decoder depth must be positive")
+    if candidate_block_indices is None:
+        return list(range(depth))
+    normalized = [int(index) for index in candidate_block_indices]
+    if len(set(normalized)) != len(normalized):
+        raise ValueError("candidate block indices must be unique")
+    invalid = [index for index in normalized if index < 0 or index >= depth]
+    if invalid:
+        raise ValueError(f"candidate block indices out of range for depth {depth}: {invalid}")
+    return sorted(normalized)
 
 
 @torch.inference_mode()
@@ -214,6 +241,7 @@ def select_blocks(
     device: torch.device,
     min_nll_improvement: float,
     selection_mode: str = "conditional_forward",
+    candidate_block_indices: Sequence[int] | None = None,
 ) -> dict[str, object]:
     """Select candidate blocks with conditional or independent counterfactual scores."""
 
@@ -231,7 +259,7 @@ def select_blocks(
     initial_nll = mean_nll(anchor, segments, device)
     current_nll = initial_nll
     decisions: list[dict[str, object]] = []
-    order = list(range(len(anchor_layers)))
+    order = normalize_candidate_block_indices(candidate_block_indices, len(anchor_layers))
     if selection_mode == "conditional_reverse":
         order.reverse()
 
@@ -296,6 +324,7 @@ def select_blocks_pareto(
     temperature: float,
     margin_cap: float,
     fragile_threshold: float,
+    candidate_block_indices: Sequence[int] | None = None,
 ) -> dict[str, object]:
     """Select blocks in the intersection of NLL and FP-decision descent cones."""
 
@@ -320,7 +349,7 @@ def select_blocks_pareto(
     initial_risk = evaluate(anchor)
     current_risk = initial_risk
     decisions: list[dict[str, object]] = []
-    order = list(range(len(anchor_layers)))
+    order = normalize_candidate_block_indices(candidate_block_indices, len(anchor_layers))
     if selection_mode == "conditional_reverse":
         order.reverse()
 
@@ -382,6 +411,8 @@ def main() -> None:
         raise ValueError("repository protocol requires --seqlen 2048")
     if args.selection_segments <= 0:
         raise ValueError("--selection-segments must be positive")
+    if args.selection_segment_offset < 0:
+        raise ValueError("--selection-segment-offset must be non-negative")
     if args.min_nll_improvement < 0.0:
         raise ValueError("--min-nll-improvement must be non-negative")
     if args.max_margin_violation_regression < 0.0:
@@ -402,11 +433,33 @@ def main() -> None:
         "\n\n".join(dataset["text"]), return_tensors="pt", add_special_tokens=False
     ).input_ids
     available = encoded.shape[1] // args.seqlen
-    count = min(args.selection_segments, available)
+    count = min(args.selection_segments, max(0, available - args.selection_segment_offset))
+    if count != args.selection_segments:
+        raise ValueError(
+            f"requested {args.selection_segments} segments at offset "
+            f"{args.selection_segment_offset}, but only {available} are available"
+        )
     segments = [
         encoded[:, index * args.seqlen : (index + 1) * args.seqlen]
-        for index in range(count)
+        for index in range(
+            args.selection_segment_offset,
+            args.selection_segment_offset + count,
+        )
     ]
+
+    candidate_block_indices = None
+    if args.candidate_blocks_file:
+        shortlist_payload = json.loads(
+            Path(args.candidate_blocks_file).read_text(encoding="utf-8")
+        )
+        if isinstance(shortlist_payload, dict):
+            shortlist_payload = shortlist_payload.get("screened_blocks")
+        if not isinstance(shortlist_payload, list):
+            raise ValueError(
+                "candidate blocks file must contain a JSON list or an object "
+                "with a screened_blocks list"
+            )
+        candidate_block_indices = [int(index) for index in shortlist_payload]
 
     started = time.time()
     teacher_targets = None
@@ -441,6 +494,7 @@ def main() -> None:
             device=device,
             min_nll_improvement=args.min_nll_improvement,
             selection_mode=args.selection_mode,
+            candidate_block_indices=candidate_block_indices,
         )
     else:
         summary = select_blocks_pareto(
@@ -456,6 +510,7 @@ def main() -> None:
             temperature=args.temperature,
             margin_cap=args.margin_cap,
             fragile_threshold=args.fragile_threshold,
+            candidate_block_indices=candidate_block_indices,
         )
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -469,7 +524,9 @@ def main() -> None:
             "selection_split": "wikitext-2-raw-v1:validation",
             "seqlen": args.seqlen,
             "selection_segments": count,
+            "selection_segment_offset": args.selection_segment_offset,
             "selection_tokens": count * (args.seqlen - 1),
+            "candidate_blocks_file": args.candidate_blocks_file,
             "min_nll_improvement": args.min_nll_improvement,
             "trainable_parameters": 0,
             "extra_inference_parameters": 0,
