@@ -1,0 +1,120 @@
+\section{方法}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{img/dprq_overview_v10.pdf}
+  \caption{DPRQ 总体流程。全精度模型与校准数据生成同格式强锚点和部署投影候选；筛选数据只负责短名单发现，互斥认证数据执行三目标条件门禁；模型在测试前冻结，并在没有候选通过时回退到锚点。}
+  \label{fig:v11-overview}
+\end{figure*}
+
+图~\ref{fig:v11-phenomenon} 的观察要求方法同时满足两点：单块更新不能在离散部署空间任意远离强锚点；是否写入最终模型不能再由该块自己的训练损失决定。DPRQ 因而只保留图~\ref{fig:v11-overview} 中的两个必要操作：部署态投影控制候选动作幅度，完整模型风险认证判断动作的条件价值。筛选--认证拆分只是大模型上的数据隔离实现，不引入第三套优化目标。
+
+\subsection{问题定义}
+
+图~\ref{fig:v11-overview} 给出总体流程。考虑由 $L$ 个 Transformer 块组成的全精度教师 $M^{\mathrm{fp}}$。同一量化拓扑下，强基线导出锚点块 $\{B_l^A\}_{l=1}^L$，另一量化器导出候选块 $\{B_l^C\}_{l=1}^L$。两者具有相同整数位宽、group size 和推理算子。DPRQ 的目标不是证明 $M^C$ 整体优于 $M^A$，而是在保持部署格式不变的前提下选择集合 $S\subseteq\{1,\ldots,L\}$，构造
+\begin{equation}
+  M(S)=\{B_l^C:l\in S\}\cup\{B_l^A:l\notin S\}.
+  \label{eq:v11-composed-model}
+\end{equation}
+当没有候选替换能够通过认证时，$S=\varnothing$，最终模型严格等于锚点。
+
+\subsection{为什么局部重构不足}
+
+把第 $l$ 个量化块的部署误差记为 $e_l$，残差网络在一阶近似下的终端扰动可写为
+\begin{equation}
+  \Delta h_L\approx\sum_{l=1}^{L}J_{l\rightarrow L}e_l,
+  \label{eq:v11-propagation-linearization}
+\end{equation}
+其中 $J_{l\rightarrow L}$ 是从第 $l$ 块输出到模型末端的下游 Jacobian。局部 MSE 只控制 $\lVert e_l\rVert$，但不控制传播增益 $\lVert J_{l\rightarrow L}\rVert$，也忽略不同块扰动在终端空间中的相消或相长。因此，所有块分别改善局部重构并不推出式~\eqref{eq:v11-propagation-linearization} 的总和变小。DPRQ 用两层约束处理这一问题：候选阶段限制每个 $e_l$ 的部署位移，组合阶段直接测量完整模型的终端风险变化。
+
+\subsection{部署态候选投影}
+
+对于冻结的全精度权重 $W_l$，锚点和候选的真实部署权重分别为
+\begin{equation}
+  \widehat W_l^A=Q_{\phi_l^A}(W_l),\qquad
+  \widehat W_l^C=Q_{\phi_l^C}(W_l).
+\end{equation}
+候选训练只更新 $\phi_l^C$ 中的舍入、截断和尺度变量。定义锚点固有量化误差与候选相对锚点的部署位移
+\begin{equation}
+  E_l^A=\widehat W_l^A-W_l,\qquad
+  D_l=\widehat W_l^C-\widehat W_l^A.
+\end{equation}
+DPRQ 约束归一化位移
+\begin{equation}
+  r_l=\frac{\lVert D_l\rVert_F^2}
+  {\lVert E_l^A\rVert_F^2+\epsilon}\leq\delta_l.
+  \label{eq:v11-deployment-projection}
+\end{equation}
+该约束在真实 QDQ 权重上计算，而不是在 rounding logit 或 scale 参数空间中计算。因此，一次更新引起的码翻转、截断范围变化和尺度变化会被统一计入。实际优化在有限投影强度集合中选择最接近原候选更新的可行点；若不存在可行点，则回退到锚点量化参数。
+
+由三角不等式可得
+\begin{equation}
+  \lVert W_l-\widehat W_l^C\rVert_F
+  \leq(1+\sqrt{\delta_l})\lVert E_l^A\rVert_F.
+  \label{eq:v11-reconstruction-bound}
+\end{equation}
+若块输入协方差 $\Sigma_l$ 满足 $\lambda_{\max}(\Sigma_l)\leq\rho_l$，则候选相对锚点的局部响应漂移满足
+\begin{equation}
+  \mathbb E\lVert D_lx_l\rVert_2^2
+  \leq\rho_l\delta_l\lVert E_l^A\rVert_F^2.
+  \label{eq:v11-response-bound}
+\end{equation}
+这两个界只限制候选不在部署空间任意远离锚点，并不保证 test PPL 或任务准确率改善；后者由完整模型认证处理。
+
+\subsection{完整模型的三目标传播风险}
+
+在 held-out 前缀 $\mathcal D$ 上，对当前模型 $M$ 定义三类风险。第一类是平均 token NLL
+\begin{equation}
+  R_{\mathrm{nll}}(M)=
+  -\frac{1}{|\mathcal D|}\sum_{(x,y)\in\mathcal D}\log p_M(y\mid x).
+\end{equation}
+第二类是全精度教师决策边界违例。令教师 top-1 token 为 $a_t$，其与次优 token 的 margin 为 $m_t^{\mathrm{fp}}$，量化模型对应 margin 为 $m_t^M$，则
+\begin{equation}
+  R_{\mathrm{margin}}(M)=
+  \frac{1}{T}\sum_t
+  \min\left\{\gamma,\max(0,m_t^{\mathrm{fp}}-m_t^M)\right\}.
+\end{equation}
+第三类统计教师高置信位置上的 top-1 翻转数
+\begin{equation}
+  R_{\mathrm{flip}}(M)=
+  \sum_t\mathbb I[m_t^{\mathrm{fp}}\geq\eta]
+  \mathbb I[\arg\max p_M(\cdot\mid x_{\leq t})\neq a_t].
+\end{equation}
+NLL 衡量语言建模质量，margin 风险覆盖接近决策翻转但 top-1 尚未改变的位置，flip 风险专门保护已经发生的高置信离散错误。三者避免只优化一个连续代理。
+
+\subsection{反事实条件认证}
+
+给定预先固定的遍历顺序 $\pi$，从 $M_0=M^A$ 开始。第 $t$ 步令 $l=\pi_t$，构造只把第 $l$ 块换成候选块的反事实模型
+\begin{equation}
+  \widetilde M_t=M_{t-1}\oplus B_l^C.
+\end{equation}
+仅当
+\begin{align}
+  R_{\mathrm{nll}}(\widetilde M_t)&\leq R_{\mathrm{nll}}(M_{t-1})-\tau,\\
+  R_{\mathrm{margin}}(\widetilde M_t)&\leq R_{\mathrm{margin}}(M_{t-1}),\\
+  R_{\mathrm{flip}}(\widetilde M_t)&\leq R_{\mathrm{flip}}(M_{t-1})
+  \label{eq:v11-pareto-gate}
+\end{align}
+同时成立时接受替换，否则保持 $M_t=M_{t-1}$。我们预先承诺浅到深与深到浅两个方向，在测试前选择认证 NLL 更低的方向。由于每次决策以当前完整模型为条件，同一块可以在不同已接受集合下得到不同结果；这正是相对独立层评分的关键区别。
+
+对固定认证样本和固定方向，式~\eqref{eq:v11-pareto-gate} 直接给出经验风险单调性：
+\begin{equation}
+  R_k(M_L)\leq R_k(M^A),
+  \quad k\in\{\mathrm{nll},\mathrm{margin},\mathrm{flip}\},
+  \label{eq:v11-empirical-monotonicity}
+\end{equation}
+其中 NLL 至少下降 $|S|\tau$。该性质只对认证数据成立，不是测试泛化保证，因此本文仍完整报告 8B 和 32B 上的轻微测试回退。
+
+\subsection{筛选--认证数据隔离}
+
+直接在 $L$ 个块上反复使用同一验证集既昂贵，也会把候选发现和最终确认耦合。大模型版本将验证片段划分为互斥的 $\mathcal D_{\mathrm{screen}}$ 与 $\mathcal D_{\mathrm{cert}}$：
+\begin{enumerate}
+  \item \textbf{独立筛选。} 对每个块单独构造 $M^A\oplus B_l^C$，在 $\mathcal D_{\mathrm{screen}}$ 上使用同一三目标门禁，得到高召回短名单 $\mathcal S$。
+  \item \textbf{严格认证。} 只在从未参与筛选的 $\mathcal D_{\mathrm{cert}}$ 上，对 $\mathcal S$ 执行前向和反向条件扫描。
+  \item \textbf{冻结与回退。} 在测试前冻结认证 NLL 较低的方向；若 $\mathcal S$ 为空或没有替换通过认证，输出 $M^A$。
+\end{enumerate}
+筛选把完整模型查询数从 $O(L)$ 的昂贵严格评估缩减到 $O(|\mathcal S|)$，同时使最终门禁不直接复用候选发现样本。Qwen3-32B 中，短名单从 64 个块降至 7 个块。
+
+\subsection{部署形式与复杂度}
+
+候选生成阶段需要一个强锚点和一个量化器候选；认证阶段训练参数为零，只加载同格式块并做前向评估。完成后，被接受块离线写入锚点检查点。最终模型与锚点具有相同的量化码、scale/zero-point 布局和推理算子，额外推理参数、路由分支与 token 延迟均为零。代价主要发生在离线阶段：需要生成第二个候选检查点，并对短名单执行完整模型验证前向。
