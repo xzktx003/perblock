@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DPRQ 局部优化与部署行为错位现象</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; background: #f7f7f9; color: #1d1d1f; }
+    body { font-family: "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .figure { width: min(1280px, 100vw); margin: 0 auto; }
+    svg { display: block; width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+<main class="figure">
+<svg viewBox="0 0 1280 720" role="img" aria-labelledby="phenomenon-title phenomenon-desc">
+  <title id="phenomenon-title">逐块优化的完整候选没有一个同时支配强量化锚点</title>
+  <desc id="phenomenon-desc">五个 W3A16 模型的完整候选相对 AutoRound 的 PPL 和六任务宏平均变化。五个候选均不在双指标改善象限，Qwen3-32B 出现明显部署退化；右侧显示有益块稀疏且依赖完整模型上下文。</desc>
+  <rect width="1280" height="720" fill="#f7f7f9"/>
+
+  <text x="48" y="44" fill="#666666" font-family="'Geist Mono',monospace" font-size="8" font-weight="600" letter-spacing="1.6">FIGURE 1 · FALSIFIABLE OBSERVATION</text>
+  <text x="48" y="78" fill="#1d1d1f" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="28" font-weight="700">逐块优化得到的完整候选，没有一个同时支配强锚点</text>
+  <text x="48" y="106" fill="#666666" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12">整数 W3A16/G128；坐标相对完整预算 AutoRound。局部更新可以有价值，但不能被无条件累加。</text>
+
+  <!-- plot frame and desirable quadrant -->
+  <rect x="112" y="150" width="708" height="450" rx="4" fill="#ffffff" stroke="rgba(29,29,31,0.10)"/>
+  <rect x="112" y="150" width="148" height="200" fill="rgba(210,163,108,0.10)"/>
+  <text x="128" y="174" fill="#9c6b50" font-family="'Geist Mono',monospace" font-size="8" font-weight="600" letter-spacing="1.0">DOUBLE IMPROVEMENT · 0 / 5</text>
+
+  <!-- grid -->
+  <line x1="120" y1="150" x2="120" y2="600" stroke="rgba(29,29,31,0.08)"/>
+  <line x1="260" y1="150" x2="260" y2="600" stroke="#1d1d1f" stroke-width="1.2"/>
+  <line x1="400" y1="150" x2="400" y2="600" stroke="rgba(29,29,31,0.08)"/>
+  <line x1="540" y1="150" x2="540" y2="600" stroke="rgba(29,29,31,0.08)"/>
+  <line x1="680" y1="150" x2="680" y2="600" stroke="rgba(29,29,31,0.08)"/>
+  <line x1="820" y1="150" x2="820" y2="600" stroke="rgba(29,29,31,0.08)"/>
+  <line x1="112" y1="150" x2="820" y2="150" stroke="rgba(29,29,31,0.08)"/>
+  <line x1="112" y1="250" x2="820" y2="250" stroke="rgba(29,29,31,0.08)"/>
+  <line x1="112" y1="350" x2="820" y2="350" stroke="#1d1d1f" stroke-width="1.2"/>
+  <line x1="112" y1="450" x2="820" y2="450" stroke="rgba(29,29,31,0.08)"/>
+  <line x1="112" y1="550" x2="820" y2="550" stroke="rgba(29,29,31,0.08)"/>
+  <line x1="112" y1="600" x2="820" y2="600" stroke="rgba(29,29,31,0.08)"/>
+
+  <!-- axis ticks -->
+  <text x="120" y="620" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">−5</text>
+  <text x="260" y="620" text-anchor="middle" fill="#1d1d1f" font-family="'Geist Mono',monospace" font-size="8">0</text>
+  <text x="400" y="620" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">+5</text>
+  <text x="540" y="620" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">+10</text>
+  <text x="680" y="620" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">+15</text>
+  <text x="820" y="620" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">+20%</text>
+  <text x="466" y="646" text-anchor="middle" fill="#666666" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="10">完整候选的 PPL 相对变化（左侧更好）</text>
+  <text x="96" y="154" text-anchor="end" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">+4 pp</text>
+  <text x="96" y="254" text-anchor="end" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">+2 pp</text>
+  <text x="96" y="354" text-anchor="end" fill="#1d1d1f" font-family="'Geist Mono',monospace" font-size="8">0</text>
+  <text x="96" y="454" text-anchor="end" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">−2 pp</text>
+  <text x="96" y="554" text-anchor="end" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">−4 pp</text>
+  <text x="96" y="604" text-anchor="end" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">−5 pp</text>
+  <text x="42" y="378" text-anchor="middle" transform="rotate(-90 42 378)" fill="#666666" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="10">六任务宏平均变化（上方更好）</text>
+
+  <!-- five complete candidates -->
+  <circle cx="389" cy="391" r="8" fill="#ffffff" stroke="#1d1d1f" stroke-width="1.6"/>
+  <text x="401" y="384" fill="#1d1d1f" font-family="'Geist Mono',monospace" font-size="9">QWEN3-4B</text>
+  <rect x="343" y="382" width="16" height="16" fill="#ffffff" stroke="#1d1d1f" stroke-width="1.6"/>
+  <text x="363" y="414" fill="#1d1d1f" font-family="'Geist Mono',monospace" font-size="9">QWEN3-8B</text>
+  <path d="M 296 350 L 304 358 L 296 366 L 288 358 Z" fill="#ffffff" stroke="#1d1d1f" stroke-width="1.6"/>
+  <text x="310" y="344" fill="#1d1d1f" font-family="'Geist Mono',monospace" font-size="9">QWEN3-14B</text>
+  <path d="M 788 579 L 799 598 L 777 598 Z" fill="#d2a36c" stroke="#9c6b50" stroke-width="1.8"/>
+  <text x="644" y="582" fill="#9c6b50" font-family="'Geist Mono',monospace" font-size="9" font-weight="600">QWEN3-32B · +18.87% / −4.78 pp</text>
+  <path d="M 274 172 L 283 177 L 283 187 L 274 192 L 265 187 L 265 177 Z" fill="#ffffff" stroke="#1d1d1f" stroke-width="1.6"/>
+  <text x="291" y="190" fill="#1d1d1f" font-family="'Geist Mono',monospace" font-size="9">LLAMA-3.1-8B</text>
+
+  <!-- evidence cards -->
+  <rect x="856" y="150" width="376" height="124" rx="6" fill="#ffffff" stroke="rgba(29,29,31,0.10)"/>
+  <text x="880" y="180" fill="#d2a36c" font-family="'Geist Mono',monospace" font-size="10" font-weight="600">OBSERVATION 01</text>
+  <text x="880" y="210" fill="#1d1d1f" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="18" font-weight="700">完整候选的双指标胜率为 0 / 5</text>
+  <text x="880" y="238" fill="#666666" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11">更充分的局部优化，不等于更好的部署模型。</text>
+
+  <rect x="856" y="292" width="376" height="124" rx="6" fill="#ffffff" stroke="rgba(29,29,31,0.10)"/>
+  <text x="880" y="322" fill="#d2a36c" font-family="'Geist Mono',monospace" font-size="10" font-weight="600">OBSERVATION 02</text>
+  <text x="880" y="352" fill="#1d1d1f" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="18" font-weight="700">深度放大无条件组合风险</text>
+  <text x="880" y="380" fill="#666666" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="11">32B 的全块候选形成 PPL 与能力双重悬崖。</text>
+
+  <rect x="856" y="434" width="376" height="124" rx="6" fill="#ffffff" stroke="rgba(29,29,31,0.10)"/>
+  <text x="880" y="464" fill="#d2a36c" font-family="'Geist Mono',monospace" font-size="10" font-weight="600">OBSERVATION 03</text>
+  <text x="880" y="494" fill="#1d1d1f" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="18" font-weight="700">有益块稀疏，而且依赖上下文</text>
+  <text x="880" y="522" fill="#666666" font-family="'Geist Mono',monospace" font-size="10">14B: 40 → 1     32B: 64 → 7 → 1</text>
+
+  <!-- implication -->
+  <line x1="856" y1="594" x2="1232" y2="594" stroke="rgba(29,29,31,0.12)"/>
+  <text x="856" y="626" fill="#666666" font-family="'Geist Mono',monospace" font-size="8" font-weight="600" letter-spacing="1.2">NATURAL IMPLICATION</text>
+  <text x="856" y="654" fill="#1d1d1f" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="600">优化对象应是完整模型中的条件块价值，</text>
+  <text x="856" y="678" fill="#1d1d1f" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="600">而不是再叠加一次统一的局部更新。</text>
+</svg>
+</main>
+</body>
+</html>
