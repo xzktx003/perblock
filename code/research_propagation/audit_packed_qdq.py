@@ -43,6 +43,7 @@ def _unpack_gptq(
     bits: int,
     group_size: int,
     shape: tuple[int, int],
+    zero_point_offset: int = 1,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Return unpacked unsigned codes and dequantized [out, in] weights."""
 
@@ -113,8 +114,9 @@ def _unpack_gptq(
             mask,
         )
         zeros = zeros.reshape(qzeros.shape[0], -1)[:, :out_features]
-    # auto_round:auto_gptq stores GPTQ-v1 zero points offset by minus one.
-    zeros = zeros + 1
+    # auto_round:auto_gptq stores GPTQ-v1 zero points offset by minus one,
+    # whereas the native auto_round format stores the zero points verbatim.
+    zeros = zeros + zero_point_offset
     groups = torch.div(
         torch.arange(in_features, dtype=torch.long), group_size, rounding_mode="floor"
     )
