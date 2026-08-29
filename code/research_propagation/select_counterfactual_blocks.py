@@ -24,6 +24,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--candidate", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--selection-output", required=True)
+    parser.add_argument(
+        "--skip-save-model",
+        action="store_true",
+        help=(
+            "Write only the certification decision. Use this when anchor and "
+            "candidate have different packed module formats and a later exporter "
+            "will project accepted blocks into one legal deployment format."
+        ),
+    )
     parser.add_argument("--seqlen", type=int, default=2048)
     parser.add_argument("--selection-segments", type=int, default=32)
     parser.add_argument("--selection-segment-offset", type=int, default=0)
@@ -513,9 +522,10 @@ def main() -> None:
             candidate_block_indices=candidate_block_indices,
         )
     output_dir = Path(args.output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    anchor.save_pretrained(output_dir, safe_serialization=True)
-    tokenizer.save_pretrained(output_dir)
+    if not args.skip_save_model:
+        output_dir.mkdir(parents=True, exist_ok=True)
+        anchor.save_pretrained(output_dir, safe_serialization=True)
+        tokenizer.save_pretrained(output_dir)
     summary.update(
         {
             "anchor": args.anchor,
@@ -530,6 +540,12 @@ def main() -> None:
             "min_nll_improvement": args.min_nll_improvement,
             "trainable_parameters": 0,
             "extra_inference_parameters": 0,
+            "model_saved": not args.skip_save_model,
+            "model_save_policy": (
+                "same-format checkpoint saved"
+                if not args.skip_save_model
+                else "decision only; heterogeneous in-memory modules were not serialized"
+            ),
             "elapsed_seconds": time.time() - started,
         }
     )
@@ -538,9 +554,10 @@ def main() -> None:
     selection_output.write_text(
         json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    (output_dir / "counterfactual_selection.json").write_text(
-        json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    if not args.skip_save_model:
+        (output_dir / "counterfactual_selection.json").write_text(
+            json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
     print(json.dumps(summary, indent=2, ensure_ascii=False))
 
 
