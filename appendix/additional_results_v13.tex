@@ -1,0 +1,33 @@
+\section{补充实验与可复现性记录}
+
+\subsection{正式评测任务}
+
+六项零样本任务固定为 ARC-Challenge、ARC-Easy、HellaSwag、LAMBADA、PIQA 与 WinoGrande。所有 PPL 使用 sequence length 2048。主结果均来自保存后的量化检查点重新加载，而不是训练过程中的伪量化前向。运行脚本、模型身份记录、配置、PPL JSON、六任务 JSON、有效位宽 JSON 和日志均保存在 \texttt{code/}，逐次实验报告保存在 \texttt{report/}。
+
+\subsection{模型身份门禁}
+
+每个大模型运行器在量化前读取 config 与 safetensors 元数据，检查模型家族、层数、隐藏维度和参数量是否匹配目标标签。该门禁曾识别出一个名称为 Qwen3-4B、实际约 0.6B 参数的错误目录，避免将其结果写入 4B 表格。正式 Qwen3-4B-Instruct-2507、8B、14B、32B、Llama-3.1-8B 和 Llama-3-70B 的参数规模均已预检。
+
+\subsection{Qwen3-14B 的认证细节}
+
+完整候选相对 AutoRound 的 PPL 与宏平均分别恶化 1.2659\% 和 0.1612 个百分点。前向与反向条件扫描均只接受第 10 块。validation NLL 从 2.215540 降至 2.214982，高置信翻转从 2957 降至 2909，margin 违例从 0.539067 降至 0.538386。冻结后 test PPL 从 9.673591 降至 9.663620，六任务平均从 72.1452\% 升至 72.2729\%。
+
+\subsection{Qwen3-14B OmniQuant 强基线}
+
+LightCompress OmniQuant 使用非对称 W3A16/G128、WikiText-2 $128\times2048$ 校准序列和 20 epochs LWC 优化。保存后 fake-dequantized 检查点得到 9.926679 PPL 与 71.3284\% 六任务平均，等价平均位宽为 4.502705 bit/parameter。DPRQ 在相同平均位宽下将 PPL 降低 2.6500\%，宏平均提高 0.9446 个百分点。量化与保存耗时 36,601.88 秒；正式指标和 provenance 落盘后，约 28GB fake checkpoint 已删除。
+
+\subsection{Qwen3-14B TesseraQ 强基线}
+
+LightCompress TesseraQ 使用 C4 $256\times2048$ 校准序列、10 个硬化阈值阶段与每阶段 250 次更新。当前 Qwen3 block 需要显式透传父模型预计算的 rotary embeddings，并直接返回 tensor；兼容补丁只修复这两项接口，不改变算法。正式结果为 9.564251 PPL 与 72.5423\% 六任务平均，等价平均位宽为 4.502705 bit/parameter。相对 DPRQ，PPL 降低 1.0283\%，宏平均提高 0.2694 个百分点；量化与保存耗时 14,453.04 秒。该结果说明原 DPRQ 在 14B 上不是当前最优方法。
+
+\subsection{Qwen3-32B 的筛选与认证细节}
+
+独立筛选从 64 个块得到 $\{7,14,18,23,31,35,42\}$。前向认证选择第 35 块，反向认证选择第 42 块；反向方向的认证 NLL 更低，因而在测试前冻结。相对锚点，认证集 NLL 从 2.164959 降至 2.162848，高置信翻转从 2652 降至 2645，margin 违例从 0.633878 降至 0.633025。测试结果仍有极小回退，说明有限认证集上的微弱改进不足以保证测试分布单调性。
+
+\subsection{Qwen3-32B OmniQuant 强基线}
+
+LightCompress OmniQuant 在同一非对称 W3A16/G128 逻辑格式下得到 8.222210 PPL 和 73.4863\% 六任务平均，等价平均位宽为 3.759005 bit/parameter。其 PPL 相对 AutoRound 和 DPRQ 分别低 4.0579\% 与 4.0827\%，但宏平均分别低 0.2311 与 0.2033 个百分点。六任务为 ARC-C 58.7031\%、ARC-E 81.4815\%、HellaSwag 79.4165\%、LAMBADA 69.3577\%、PIQA 79.9782\% 和 WinoGrande 71.9811\%。量化与保存耗时 72,933.30 秒；正式结果与 provenance 落盘后，约 61.94 GiB fake checkpoint 已删除。
+
+\subsection{平均位宽审计}
+
+Qwen3-4B 的量化 Linear 权重占 90.33\%，算法口径平均位宽为 4.3706 bit/parameter，实际 AutoRound packed payload 为 4.3918。Qwen3-8B、14B、32B 对应 packed 位宽为 5.1018、4.5027 与 3.7590；Llama-3.1-8B 为 4.8304。不同模型的差异主要来自 embedding/lm head 等 BF16 参数占比，而不是改变了 W3 code 位宽。

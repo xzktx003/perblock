@@ -1,0 +1,52 @@
+base:
+    seed: 42
+model:
+    type: Qwen3
+    path: /data01/datasets/Qwen3-14B
+    torch_dtype: auto
+calib:
+    name: c4
+    download: true
+    path: null
+    n_samples: 256
+    bs: 1
+    seq_len: 2048
+    preproc: c4_gptq
+    seed: 42
+eval:
+    # Full evidence is evaluated after saving the frozen fake-quant checkpoint.
+    eval_pos: [pretrain]
+    name: wikitext2
+    download: true
+    path: null
+    bs: 1
+    seq_len: 2048
+    inference_per_block: false
+quant:
+    method: TesseraQ
+    weight:
+        bit: 3
+        symmetric: false
+        granularity: per_group
+        group_size: 128
+        calib_algo: learnable
+        ste: true
+    special:
+        lr: 0.0005
+        iterations: 250
+        wd: 0.0
+        batch_size: 2
+        deactive_amp: false
+        aug_loss: false
+        optimize_scale: true
+        scale_lr: 0.0005
+        thresholds: [0.75, 0.5, 0.375, 0.25, 0.125, 0.09, 0.06, 0.04, 0.02, 0.005]
+        weight_clip: true
+        load_transform: false
+        reduce_memory: true
+        clip_version: v1
+    quant_out: true
+save:
+    save_trans: false
+    save_fake: true
+    save_path: __SET_BY_RUNNER__

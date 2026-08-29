@@ -1,0 +1,48 @@
+diff --git a/llmc/compression/quantization/tesseraq.py b/llmc/compression/quantization/tesseraq.py
+index 76925ae..2f76778 100644
+--- a/llmc/compression/quantization/tesseraq.py
++++ b/llmc/compression/quantization/tesseraq.py
+@@ -34,6 +34,12 @@ class TesseraQ(BaseBlockwiseQuantization):
+             if model_type in ['Llama', 'Mistral', 'Qwen2']
+             else None
+         )
++        # Newer Qwen-family decoder layers require the rotary embeddings
++        # precomputed by the parent model.  The blockwise input catcher already
++        # preserves them; TesseraQ must forward them during reconstruction.
++        self.position_embeddings = self.input['kwargs'][0].get(
++            'position_embeddings'
++        )
+ 
+         if self.deactive_amp:
+             self.batch_mask = self._repeat_attention_mask()
+@@ -130,7 +136,9 @@ class TesseraQ(BaseBlockwiseQuantization):
+                 ].cuda()
+             with torch.no_grad():
+                 with torch.cuda.amp.autocast():
+-                    out = block(input_data[i], **self.input['kwargs'][i])[0]
++                    out = block(input_data[i], **self.input['kwargs'][i])
++                    if isinstance(out, tuple):
++                        out = out[0]
+                     output.append(out)
+         return output
+ 
+@@ -361,12 +369,14 @@ class TesseraQ(BaseBlockwiseQuantization):
+                     )
+ 
+     def get_tesseraq_loss(self, block, x, target, target2=None):
++        block_kwargs = {'attention_mask': self.batch_mask}
+         if self.position_ids is not None:
+-            quant_out = block(
+-                x, attention_mask=self.batch_mask, position_ids=self.position_ids
+-            )[0]
+-        else:
+-            quant_out = block(x, attention_mask=self.batch_mask)[0]
++            block_kwargs['position_ids'] = self.position_ids
++        if self.position_embeddings is not None:
++            block_kwargs['position_embeddings'] = self.position_embeddings
++        quant_out = block(x, **block_kwargs)
++        if isinstance(quant_out, tuple):
++            quant_out = quant_out[0]
+ 
+         loss = self.loss_func(target, quant_out)
+         if target2 is not None:
