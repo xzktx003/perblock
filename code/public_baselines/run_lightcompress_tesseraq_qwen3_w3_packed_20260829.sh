@@ -107,8 +107,9 @@ PY
   --expected-commit "$EXPECTED_COMMIT" \
   2>&1 | tee "$RESULT_ROOT/runner.log"
 
-if [[ ! -f "$FAKE_MODEL/config.json" || ! -f "$FAKE_MODEL/model.safetensors" ]]; then
-  echo "TesseraQ fake checkpoint is missing or not a single safetensors file" >&2
+if [[ ! -f "$FAKE_MODEL/config.json" ]] || \
+  [[ ! -f "$FAKE_MODEL/model.safetensors" && ! -f "$FAKE_MODEL/model.safetensors.index.json" ]]; then
+  echo "TesseraQ fake checkpoint is missing a config or safetensors archive" >&2
   exit 1
 fi
 

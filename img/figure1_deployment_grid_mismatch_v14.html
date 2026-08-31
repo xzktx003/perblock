@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>训练统计量与部署量化网格的系统性失配</title>
+  <style>
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #f7f7f9;
+    }
+    body {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    svg {
+      width: min(1200px, 100%);
+      height: auto;
+      font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="figure-title figure-desc">
+    <title id="figure-title">训练统计量与部署量化网格的系统性失配</title>
+    <desc id="figure-desc">在 Qwen3 4B、8B、14B 和 32B 四个模型上，将直接使用训练统计量造成的额外平方误差归一化为百分之百。把统计量投影到实际部署网格后，残余误差只占百分之三点九七到四点三六，即消除了约百分之九十六的额外误差。</desc>
+    <defs>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&amp;family=Geist:wght@400;500;600;700&amp;display=swap');
+        .ink { fill: #1d1d1f; }
+        .muted { fill: #666666; }
+        .soft { fill: #868689; }
+        .grid { stroke: #dedee3; stroke-width: 1; }
+        .axis { stroke: #868689; stroke-width: 1.5; }
+        .direct { fill: #b7b7bf; }
+        .projected { fill: #7c8f6f; }
+        .mono { font-family: "Geist Mono", "SFMono-Regular", Consolas, monospace; }
+      </style>
+    </defs>
+
+    <rect width="1200" height="640" rx="16" fill="#f7f7f9"/>
+
+    <text x="64" y="52" class="ink" font-size="24" font-weight="700">训练统计量与部署量化网格存在系统性失配</text>
+    <text x="64" y="80" class="muted" font-size="16">固定量化码后，仅将连续统计量投影到真实 FP16 部署网格；纵轴为额外平方误差的相对值</text>
+
+    <rect x="824" y="28" width="312" height="64" rx="8" fill="#f0dfca"/>
+    <text x="844" y="56" fill="#76522d" font-size="16" font-weight="600">95.64%–96.03%</text>
+    <text x="844" y="80" fill="#76522d" font-size="16">额外部署误差被投影消除</text>
+
+    <text x="64" y="116" class="muted" font-size="16" font-weight="500">归一化额外 SSE（%）</text>
+
+    <line x1="96" y1="136" x2="1144" y2="136" class="grid"/>
+    <line x1="96" y1="224" x2="1144" y2="224" class="grid"/>
+    <line x1="96" y1="312" x2="1144" y2="312" class="grid"/>
+    <line x1="96" y1="400" x2="1144" y2="400" class="grid"/>
+    <line x1="96" y1="488" x2="1144" y2="488" class="axis"/>
+
+    <text x="80" y="142" class="soft mono" font-size="12" text-anchor="end">100</text>
+    <text x="80" y="230" class="soft mono" font-size="12" text-anchor="end">75</text>
+    <text x="80" y="318" class="soft mono" font-size="12" text-anchor="end">50</text>
+    <text x="80" y="406" class="soft mono" font-size="12" text-anchor="end">25</text>
+    <text x="80" y="494" class="soft mono" font-size="12" text-anchor="end">0</text>
+
+    <rect x="144" y="136" width="72" height="352" rx="4" class="direct"/>
+    <rect x="228" y="472.7" width="72" height="15.3" rx="4" class="projected"/>
+    <text x="180" y="128" class="soft mono" font-size="12" text-anchor="middle">100</text>
+    <text x="264" y="464" class="ink mono" font-size="12" font-weight="600" text-anchor="middle">4.36</text>
+
+    <rect x="404" y="136" width="72" height="352" rx="4" class="direct"/>
+    <rect x="488" y="474.0" width="72" height="14.0" rx="4" class="projected"/>
+    <text x="440" y="128" class="soft mono" font-size="12" text-anchor="middle">100</text>
+    <text x="524" y="464" class="ink mono" font-size="12" font-weight="600" text-anchor="middle">3.97</text>
+
+    <rect x="664" y="136" width="72" height="352" rx="4" class="direct"/>
+    <rect x="748" y="473.6" width="72" height="14.4" rx="4" class="projected"/>
+    <text x="700" y="128" class="soft mono" font-size="12" text-anchor="middle">100</text>
+    <text x="784" y="464" class="ink mono" font-size="12" font-weight="600" text-anchor="middle">4.09</text>
+
+    <rect x="924" y="136" width="72" height="352" rx="4" class="direct"/>
+    <rect x="1008" y="473.1" width="72" height="14.9" rx="4" class="projected"/>
+    <text x="960" y="128" class="soft mono" font-size="12" text-anchor="middle">100</text>
+    <text x="1044" y="464" class="ink mono" font-size="12" font-weight="600" text-anchor="middle">4.22</text>
+
+    <text x="224" y="520" class="ink" font-size="16" font-weight="600" text-anchor="middle">Qwen3-4B</text>
+    <text x="224" y="544" class="soft mono" font-size="12" text-anchor="middle">32.23 → 1.40</text>
+    <text x="484" y="520" class="ink" font-size="16" font-weight="600" text-anchor="middle">Qwen3-8B</text>
+    <text x="484" y="544" class="soft mono" font-size="12" text-anchor="middle">84.53 → 3.35</text>
+    <text x="744" y="520" class="ink" font-size="16" font-weight="600" text-anchor="middle">Qwen3-14B</text>
+    <text x="744" y="544" class="soft mono" font-size="12" text-anchor="middle">131.69 → 5.38</text>
+    <text x="1004" y="520" class="ink" font-size="16" font-weight="600" text-anchor="middle">Qwen3-32B</text>
+    <text x="1004" y="544" class="soft mono" font-size="12" text-anchor="middle">284.91 → 12.03</text>
+
+    <line x1="64" y1="568" x2="1136" y2="568" class="grid"/>
+    <rect x="316" y="592" width="16" height="16" rx="2" class="direct"/>
+    <text x="344" y="606" class="muted" font-size="16">直接部署训练统计量</text>
+    <rect x="648" y="592" width="16" height="16" rx="2" class="projected"/>
+    <text x="676" y="606" class="muted" font-size="16">固定量化码后的网格投影</text>
+  </svg>
+</body>
+</html>
