@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import json
+
+from safetensors.torch import save_file
 import torch
 from torch import nn
 
 from auto_round_extension.torch.qlinear_torch import QuantLinear
 from research_propagation.audit_packed_qdq import _unpack_gptq
 from research_propagation.pack_tesseraq_asym import (
+    SafetensorArchive,
     recover_tessera_qparams,
     rectified_sigmoid,
 )
@@ -72,3 +76,46 @@ def test_native_w3_pack_roundtrip_represents_zero_endpoints() -> None:
 
     assert unpacked_codes.t().equal(codes.to(torch.int32))
     torch.testing.assert_close(dequantized, weight, atol=7e-5, rtol=2e-3)
+
+
+def test_safetensor_archive_reads_single_file(tmp_path) -> None:
+    tensors = {
+        "layer.buf_scales": torch.tensor([1.25]),
+        "layer.buf_zeros": torch.tensor([3]),
+    }
+    save_file(tensors, tmp_path / "model.safetensors")
+
+    with SafetensorArchive(tmp_path) as archive:
+        assert archive.keys() == set(tensors)
+        assert torch.equal(
+            archive.get_tensor("layer.buf_scales"), tensors["layer.buf_scales"]
+        )
+        assert torch.equal(
+            archive.get_tensor("layer.buf_zeros"), tensors["layer.buf_zeros"]
+        )
+
+
+def test_safetensor_archive_reads_hf_shards(tmp_path) -> None:
+    first = {"layer0.buf_scales": torch.tensor([0.5])}
+    second = {"layer0.buf_zeros": torch.tensor([7])}
+    save_file(first, tmp_path / "model-00001-of-00002.safetensors")
+    save_file(second, tmp_path / "model-00002-of-00002.safetensors")
+    index = {
+        "metadata": {"total_size": 16},
+        "weight_map": {
+            "layer0.buf_scales": "model-00001-of-00002.safetensors",
+            "layer0.buf_zeros": "model-00002-of-00002.safetensors",
+        },
+    }
+    (tmp_path / "model.safetensors.index.json").write_text(
+        json.dumps(index), encoding="utf-8"
+    )
+
+    with SafetensorArchive(tmp_path) as archive:
+        assert archive.keys() == {"layer0.buf_scales", "layer0.buf_zeros"}
+        assert torch.equal(
+            archive.get_tensor("layer0.buf_scales"), first["layer0.buf_scales"]
+        )
+        assert torch.equal(
+            archive.get_tensor("layer0.buf_zeros"), second["layer0.buf_zeros"]
+        )

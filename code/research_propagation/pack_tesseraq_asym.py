@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 import json
 import math
 from pathlib import Path
@@ -17,6 +18,66 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from auto_round_extension.torch.qlinear_torch import QuantLinear
 from research_propagation.audit_packed_qdq import _unpack_gptq
+
+
+class SafetensorArchive:
+    """Read tensors from one safetensors file or a Hugging Face shard index."""
+
+    def __init__(self, model_dir: Path) -> None:
+        self.model_dir = model_dir
+        self._stack = ExitStack()
+        self._handles: dict[str, Any] = {}
+        self._weight_map: dict[str, str] = {}
+
+    def __enter__(self) -> "SafetensorArchive":
+        single = self.model_dir / "model.safetensors"
+        index_path = self.model_dir / "model.safetensors.index.json"
+        if single.is_file():
+            handle = self._stack.enter_context(
+                safe_open(single, framework="pt", device="cpu")
+            )
+            self._handles[single.name] = handle
+            self._weight_map = {key: single.name for key in handle.keys()}
+            return self
+        if not index_path.is_file():
+            raise FileNotFoundError(
+                "TesseraQ packer requires model.safetensors or "
+                "model.safetensors.index.json"
+            )
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+        weight_map = index.get("weight_map")
+        if not isinstance(weight_map, dict) or not weight_map:
+            raise ValueError(f"invalid or empty weight_map: {index_path}")
+        self._weight_map = {str(key): str(value) for key, value in weight_map.items()}
+        for shard_name in sorted(set(self._weight_map.values())):
+            shard_path = self.model_dir / shard_name
+            if not shard_path.is_file():
+                raise FileNotFoundError(
+                    f"safetensors index references missing shard: {shard_path}"
+                )
+            self._handles[shard_name] = self._stack.enter_context(
+                safe_open(shard_path, framework="pt", device="cpu")
+            )
+        for key, shard_name in self._weight_map.items():
+            if key not in self._handles[shard_name].keys():
+                raise ValueError(
+                    f"safetensors index maps {key!r} to {shard_name!r}, "
+                    "but the tensor is absent"
+                )
+        return self
+
+    def __exit__(self, *exc_info: object) -> None:
+        self._stack.__exit__(*exc_info)
+
+    def keys(self) -> set[str]:
+        return set(self._weight_map)
+
+    def get_tensor(self, key: str) -> torch.Tensor:
+        try:
+            shard_name = self._weight_map[key]
+        except KeyError as exc:
+            raise KeyError(f"tensor not found in safetensors archive: {key}") from exc
+        return self._handles[shard_name].get_tensor(key)
 
 
 def parse_args() -> argparse.Namespace:
@@ -191,12 +252,6 @@ def pack_checkpoint(args: argparse.Namespace) -> dict[str, Any]:
     output_root = Path(args.output_dir)
     if output_root.exists():
         raise FileExistsError(f"refusing to overwrite output directory: {output_root}")
-    tensor_file = fake_root / "model.safetensors"
-    if not tensor_file.is_file():
-        raise FileNotFoundError(
-            "TesseraQ packer currently requires a single model.safetensors file"
-        )
-
     dtype = {
         "float16": torch.float16,
         "bfloat16": torch.bfloat16,
@@ -218,10 +273,11 @@ def pack_checkpoint(args: argparse.Namespace) -> dict[str, Any]:
     total_metadata_sse = 0.0
     total_deployed_sse = 0.0
     global_max_abs = 0.0
-    with safe_open(tensor_file, framework="pt", device="cpu") as archive:
+    with SafetensorArchive(fake_root) as archive:
+        archive_keys = archive.keys()
         prefixes = sorted(
             key.removesuffix(".buf_scales")
-            for key in archive.keys()
+            for key in archive_keys
             if key.endswith(".buf_scales")
         )
         if not prefixes:
@@ -232,7 +288,7 @@ def pack_checkpoint(args: argparse.Namespace) -> dict[str, Any]:
             if not isinstance(module, nn.Linear):
                 raise TypeError(f"expected nn.Linear at {prefix}, found {type(module).__name__}")
             factor_key = prefix + ".buf_output_scale_factor"
-            factor = archive.get_tensor(factor_key) if factor_key in archive.keys() else None
+            factor = archive.get_tensor(factor_key) if factor_key in archive_keys else None
             scales, zeros, deploy_weight, diagnostics = recover_tessera_qparams(
                 module.weight,
                 archive.get_tensor(prefix + ".buf_scales"),
