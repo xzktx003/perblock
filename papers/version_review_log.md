@@ -113,6 +113,18 @@
 - [ ] 不做种子消融；如需区间，对固定预测做 paired bootstrap。
 - [ ] 保持 QDQ-Trust 为主贡献，Bi-HCBA 为目标条件化扩展。
 
+## V13 到 V14
+
+- 按 `research_taste.md` 重新固定“现象优先”叙事：Figure 1 保留五模型局部候选整体失效，不以复杂 pipeline 开场。
+- 补齐 Qwen3-4B/8B 的完整预算 GPTQModel-v7；四个 Qwen3 尺度现均包含 GPTQ、OmniQuant、AutoRound、DPRQ 与 TesseraQ 邻域比较。
+- 完成 Qwen3-32B TesseraQ native packed 评测，并按实际平均位宽构建四尺度 Pareto 图。
+- 完成 Qwen3-14B 严格固定码配对：部署 SSE 降低 95.924%，PPL 基本不变、宏平均仅提高 0.0878 个百分点。
+- 基于该反证，不再把固定码 scale 投影包装为主要质量创新；将其定位为部署正确性步骤与“局部误差不等于完整行为”的机制证据。
+- 将主方法重写为条件边际价值问题，补充传播近似、部署位移界、完整模型风险向量和认证集经验单调性。
+- 主表改用实际或等价端到端平均位宽，诚实保留 8B/32B 轻微回退、14B/Llama-8B TesseraQ 优势与 32B 多点 Pareto。
+- 新增完整中文 V14、分章 LaTeX、V14 附录、两张可编辑矢量图及静态源文件审计报告。
+- 当前机器仍无 TeX 引擎；Llama-3.1-70B、真实 W3 kernel、VQRound/D²Quant 统一复现仍是未完成门禁。
+
 ## 对应文件
 
 - V1：`papers/paper_zh_v1.md`
@@ -124,6 +136,13 @@
 - V7：`papers/paper_zh_v7.md`
 - V8：`papers/paper_zh_v8.md`
 - V9：`papers/paper_zh_v9.md`
+- V10：`papers/paper_zh_v10.md`
+- V11：`papers/paper_zh_v11.md`
+- V12：`papers/paper_zh_v12.md`
+- V13：`papers/paper_zh_v13.md`
+- V14：`papers/paper_zh_v14.md`
+- V14 中文 LaTeX 主文件：`qdq_trust_v14.tex`
+- V14 复现附录：`appendix/additional_results_v14.tex`
 - V9 中文 LaTeX 主文件：`qdq_trust_v9.tex`
 - V9 复现附录：`appendix/additional_results_v9.tex`
 - V1 回顾性审稿：`reviews/iclr_review_v1_retrospective_20260825.md`

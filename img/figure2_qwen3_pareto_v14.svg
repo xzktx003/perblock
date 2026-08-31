@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="figure-title figure-desc">
-    <title id="figure-title">Qwen3 四规模同位宽质量 Pareto 前沿</title>
-    <desc id="figure-desc">四个小图分别比较 Qwen3 4B、8B、14B 和 32B 上五种 W3 方法的 WikiText-2 困惑度与六任务宏平均。越靠左上越好。4B 的 DPRQ、14B 的 TesseraQ，8B 的 DPRQ与AutoRound，以及32B的OmniQuant、TesseraQ与AutoRound位于各自的Pareto前沿。</desc>
+    <title id="figure-title">Quality Pareto Fronts at Matched Effective Bit Width</title>
+    <desc id="figure-desc">Four panels compare five W3 methods on WikiText-2 perplexity and six-task macro accuracy for Qwen3 4B, 8B, 14B, and 32B. Upper left is better. The frontier changes with model scale.</desc>
     <defs>
       <style>
         @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&amp;family=Geist:wght@400;500;600;700&amp;display=swap');
@@ -17,15 +17,15 @@
     </defs>
 
     <rect width="1200" height="760" rx="16" fill="#f7f7f9"/>
-    <text x="64" y="52" class="ink" font-size="24" font-weight="700">同平均位宽邻域内，最优方法随模型规模改变</text>
-    <text x="64" y="80" class="muted" font-size="16">横轴 PPL（越左越好），纵轴六任务宏平均（越上越好）；每个面板使用局部坐标，几何距离不可跨面板比较</text>
+    <text x="64" y="52" class="ink" font-size="24" font-weight="700">The quality frontier changes with model scale</text>
+    <text x="64" y="80" class="muted" font-size="16">PPL decreases left; six-task macro accuracy increases upward; each panel uses local axes</text>
 
     <!-- Qwen3-4B -->
     <g aria-label="Qwen3-4B panel">
       <rect x="64" y="112" width="520" height="252" rx="12" class="panel"/>
       <text x="88" y="140" class="ink" font-size="16" font-weight="700">Qwen3-4B</text>
       <text x="560" y="140" class="soft mono" font-size="12" text-anchor="end">4.392–4.399 bit</text>
-      <text x="88" y="164" class="muted" font-size="12">Pareto：DPRQ</text>
+      <text x="88" y="164" class="muted" font-size="12">Frontier: DPRQ</text>
 
       <line x1="128" y1="184" x2="564" y2="184" class="grid"/>
       <line x1="128" y1="244" x2="564" y2="244" class="grid"/>
@@ -52,7 +52,7 @@
       <rect x="616" y="112" width="520" height="252" rx="12" class="panel"/>
       <text x="640" y="140" class="ink" font-size="16" font-weight="700">Qwen3-8B</text>
       <text x="1112" y="140" class="soft mono" font-size="12" text-anchor="end">5.102–5.107 bit</text>
-      <text x="640" y="164" class="muted" font-size="12">Pareto：DPRQ / AutoRound</text>
+      <text x="640" y="164" class="muted" font-size="12">Frontier: DPRQ / AutoRound</text>
 
       <line x1="680" y1="184" x2="1116" y2="184" class="grid"/>
       <line x1="680" y1="244" x2="1116" y2="244" class="grid"/>
@@ -81,7 +81,7 @@
       <rect x="64" y="392" width="520" height="252" rx="12" class="panel"/>
       <text x="88" y="420" class="ink" font-size="16" font-weight="700">Qwen3-14B</text>
       <text x="560" y="420" class="soft mono" font-size="12" text-anchor="end">4.503–4.507 bit</text>
-      <text x="88" y="444" class="muted" font-size="12">Pareto：TesseraQ</text>
+      <text x="88" y="444" class="muted" font-size="12">Frontier: TesseraQ</text>
 
       <line x1="128" y1="464" x2="564" y2="464" class="grid"/>
       <line x1="128" y1="524" x2="564" y2="524" class="grid"/>
@@ -108,7 +108,7 @@
       <rect x="616" y="392" width="520" height="252" rx="12" class="panel"/>
       <text x="640" y="420" class="ink" font-size="16" font-weight="700">Qwen3-32B</text>
       <text x="1112" y="420" class="soft mono" font-size="12" text-anchor="end">3.759–3.763 bit</text>
-      <text x="640" y="444" class="muted" font-size="12">Pareto：OmniQuant / TesseraQ / AutoRound</text>
+      <text x="640" y="444" class="muted" font-size="12">Frontier: OmniQuant / TesseraQ / AutoRound</text>
 
       <line x1="680" y1="464" x2="1116" y2="464" class="grid"/>
       <line x1="680" y1="524" x2="1116" y2="524" class="grid"/>
@@ -143,8 +143,8 @@
     <polygon points="524,700 532,715 516,715" fill="#7c8f6f"/>
     <text x="544" y="712" class="muted" font-size="12">DPRQ</text>
     <circle cx="648" cy="708" r="8" fill="#d2a36c" stroke="#76522d"/>
-    <text x="668" y="712" class="muted" font-size="12">TesseraQ + 部署投影</text>
+    <text x="668" y="712" class="muted" font-size="12">TesseraQ + projection</text>
     <circle cx="900" cy="708" r="12" class="frontier"/>
-    <text x="920" y="712" class="muted" font-size="12">Pareto 点 / 连线</text>
-    <text x="1136" y="740" class="soft" font-size="12" text-anchor="end">所有数值均来自冻结 packed checkpoint 的统一评测</text>
+    <text x="920" y="712" class="muted" font-size="12">Pareto point / frontier</text>
+    <text x="1136" y="740" class="soft" font-size="12" text-anchor="end">All scores use frozen packed checkpoints and one evaluation protocol</text>
   </svg>
