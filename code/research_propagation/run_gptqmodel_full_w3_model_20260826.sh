@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -lt 3 || $# -gt 4 ]]; then
-  echo "usage: $0 MODEL_PATH MODEL_TAG PHYSICAL_GPU_ID [QUANT_BATCH_SIZE]" >&2
+if [[ $# -lt 3 || $# -gt 5 ]]; then
+  echo "usage: $0 MODEL_PATH MODEL_TAG PHYSICAL_GPU_ID [QUANT_BATCH_SIZE] [EVAL_BATCH_SIZE]" >&2
   exit 2
 fi
 
@@ -10,6 +10,7 @@ MODEL=$1
 MODEL_TAG=$2
 GPU_ID=$3
 QUANT_BATCH_SIZE=${4:-2}
+EVAL_BATCH_SIZE=${5:-8}
 RUN_STAMP=${PERBLOCK_RUN_STAMP:-20260826}
 DELETE_CHECKPOINT=${PERBLOCK_DELETE_CHECKPOINT_AFTER_EVAL:-0}
 if [[ ! "$MODEL_TAG" =~ ^[a-z0-9_]+$ ]]; then
@@ -24,12 +25,21 @@ if [[ "$DELETE_CHECKPOINT" != 0 && "$DELETE_CHECKPOINT" != 1 ]]; then
   echo "PERBLOCK_DELETE_CHECKPOINT_AFTER_EVAL must be 0 or 1" >&2
   exit 2
 fi
+if [[ ! "$QUANT_BATCH_SIZE" =~ ^[1-9][0-9]*$ ]]; then
+  echo "QUANT_BATCH_SIZE must be a positive integer" >&2
+  exit 2
+fi
+if [[ ! "$EVAL_BATCH_SIZE" =~ ^[1-9][0-9]*$ ]]; then
+  echo "EVAL_BATCH_SIZE must be a positive integer" >&2
+  exit 2
+fi
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO_ROOT=$(cd "$SCRIPT_DIR/../.." && pwd)
 RESULT_ROOT="$SCRIPT_DIR/results/${MODEL_TAG}_w3_gptqmodel_full_128x2048_${RUN_STAMP}"
 MODEL_DIR="$RESULT_ROOT/model"
 CALIBRATION="$RESULT_ROOT/pile_128x2048_s42.jsonl"
+OFFLOAD_DIR="$RESULT_ROOT/gptq_offload"
 EXTERNAL_MODEL_DIR=""
 if [[ -n "${PERBLOCK_CHECKPOINT_ROOT:-}" ]]; then
   if [[ "$PERBLOCK_CHECKPOINT_ROOT" != /* ]]; then
@@ -63,18 +73,47 @@ python "$SCRIPT_DIR/model_identity.py" \
   --require-size-tag \
   2>&1 | tee "$RESULT_ROOT/model_identity.log"
 
+python - "$MODEL" "$RESULT_ROOT" "$RESULT_ROOT/storage_gate.json" <<'PY'
+import json
+from pathlib import Path
+import shutil
+import sys
+
+model = Path(sys.argv[1]).resolve()
+result_root = Path(sys.argv[2]).resolve()
+output = Path(sys.argv[3])
+checkpoint_bytes = sum(
+    path.stat().st_size for path in model.glob("*.safetensors") if path.is_file()
+)
+if checkpoint_bytes <= 0:
+    raise SystemExit(f"no safetensors payload under {model}")
+free_bytes = shutil.disk_usage(result_root).free
+required_free_bytes = 2 * checkpoint_bytes + 32 * 1024**3
+payload = {
+    "checkpoint_bytes": checkpoint_bytes,
+    "free_bytes": free_bytes,
+    "required_free_bytes": required_free_bytes,
+    "passed": free_bytes >= required_free_bytes,
+    "rationale": "reserve two source-payload equivalents plus 32 GiB for offload, packed output, and logs",
+}
+output.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+print(json.dumps(payload, indent=2))
+if not payload["passed"]:
+    raise SystemExit("insufficient disk for checkpoint-backed GPTQ quantization")
+PY
+
 export CUDA_VISIBLE_DEVICES="$GPU_ID"
 export PYTHONPATH="$REPO_ROOT/code"
 export TOKENIZERS_PARALLELISM=false
 
-python - "$RESULT_ROOT/run_protocol.json" "$MODEL" "$MODEL_TAG" "$GPU_ID" "$QUANT_BATCH_SIZE" <<'PY'
+python - "$RESULT_ROOT/run_protocol.json" "$MODEL" "$MODEL_TAG" "$GPU_ID" "$QUANT_BATCH_SIZE" "$EVAL_BATCH_SIZE" <<'PY'
 import importlib.metadata
 import json
 import sys
 import time
 from pathlib import Path
 
-output, model, model_tag, gpu, quant_batch = sys.argv[1:]
+output, model, model_tag, gpu, quant_batch, eval_batch = sys.argv[1:]
 payload = {
     "purpose": "paired_full_budget_gptqmodel_v7_w3_baseline",
     "model": model,
@@ -97,7 +136,7 @@ payload = {
     "evaluation": {
         "ppl_dataset": "wikitext-2-raw-v1:test",
         "ppl_sequence_length": 2048,
-        "task_batch_size": 8,
+        "task_batch_size": int(eval_batch),
         "loader": "gptqmodel",
         "backend": "torch",
     },
@@ -129,6 +168,7 @@ python "$SCRIPT_DIR/export_autoround_calibration.py" \
     --group-size 128 \
     --batch-size "$QUANT_BATCH_SIZE" \
     --device cuda:0 \
+    --offload-dir "$OFFLOAD_DIR" \
     --seed 42
 } 2>&1 | tee "$RESULT_ROOT/quantize.log"
 
@@ -149,7 +189,7 @@ python "$SCRIPT_DIR/evaluate_six_tasks.py" \
   --output "$RESULT_ROOT/six_tasks_full.json" \
   --device cuda:0 \
   --dtype bfloat16 \
-  --batch-size 8 \
+  --batch-size "$EVAL_BATCH_SIZE" \
   --loader gptqmodel \
   --gptq-backend torch \
   2>&1 | tee "$RESULT_ROOT/six_tasks.log"
