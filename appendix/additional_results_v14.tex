@@ -1,0 +1,39 @@
+\section{补充实验与可复现性记录}
+
+\subsection{正式评测协议}
+
+六项零样本任务固定为 ARC-Challenge、ARC-Easy、HellaSwag、LAMBADA、PIQA 与 WinoGrande。所有 PPL 使用 sequence length 2048。主结果均来自保存后的量化 checkpoint 重新加载，而不是训练过程中的伪量化前向。运行脚本、模型身份、配置、PPL JSON、六任务 JSON、有效位宽 JSON 与日志保存在 \texttt{code/}，逐次实验报告保存在 \texttt{report/}。
+
+\subsection{模型身份门禁}
+
+每个大模型运行器在量化前读取 config 与 safetensors 元数据，检查模型家族、层数、隐藏维度和参数量是否匹配目标标签。该门禁曾识别出一个名称为 Qwen3-4B、实际约 0.6B 参数的错误目录，避免将其结果写入 4B 表格。正式 Qwen3-4B-Instruct-2507、8B、14B、32B 与 Llama-3.1-8B 的参数规模均已预检。
+
+\subsection{Qwen3-4B/8B 完整预算 GPTQ}
+
+Qwen3-4B 完整预算 GPTQModel-v7 使用 Pile-10k $128\times2048$、activation order、true sequential 与 static groups，得到 12.456693 PPL、63.8044\% 六任务宏平均与 4.399382 实际平均 bit。相对旧 $16\times512$ GPTQ，PPL 降低 3.9751\%，宏平均提高 2.8844 个百分点。Qwen3-8B 对应结果为 11.631895 PPL、64.8856\% 与 5.107022 实际平均 bit。两份 checkpoint 在完整评测和物理位宽审计后删除，日志与 JSON 保留。
+
+\subsection{Qwen3-14B 的认证细节}
+
+完整候选相对 AutoRound 的 PPL 与宏平均分别恶化 1.2659\% 与 0.1612 个百分点。前向与反向条件扫描均只接受第 10 块。validation NLL 从 2.215540 降至 2.214982，高置信翻转从 2957 降至 2909，margin 违例从 0.539067 降至 0.538386。冻结后 test PPL 从 9.673591 降至 9.663620，六任务平均从 72.1452\% 升至 72.2729\%。
+
+\subsection{Qwen3-14B TesseraQ 与固定码配对}
+
+LightCompress TesseraQ 使用 C4 $256\times2048$、10 个硬化阈值阶段与每阶段 250 次更新。native packed 最小二乘部署闭合结果为 9.563826 PPL、72.4493\% 六任务平均与 4.502705 实际平均 bit。
+
+固定码消融另打包 direct-metadata 对照。两份 checkpoint 的 560 个 \texttt{qweight/qzeros} tensor、1,248,307,200 个元素逐元素完全相同；95,124,302 个 scale 元素发生变化。闭式投影把部署 QDQ SSE 从 132.025562 降至 5.381178，PPL 从 9.563720 变为 9.563826，宏平均从 72.3615\% 变为 72.4493\%。direct checkpoint 与 BF16 fake checkpoint 在门禁后删除，共释放 38,491,527,566 bytes。
+
+\subsection{Qwen3-32B TesseraQ}
+
+Qwen3-32B TesseraQ 使用 C4 $256\times2048$、10 个阶段、每阶段 250 次更新。native packed checkpoint 的 PPL 为 8.314903，六任务宏平均为 73.5947\%，实际平均位宽为 3.759005 bit/parameter。相对 AutoRound，PPL 降低 2.9762\%，宏平均低 0.1226 个百分点；相对 OmniQuant，PPL 高 1.1273\%，宏平均高 0.1084 个百分点，因此三者形成质量 Pareto。训练耗时 33,392.46 秒；正式评测后删除 66,999,143,259 bytes BF16 fake checkpoint。
+
+\subsection{Qwen3-32B 的筛选与认证细节}
+
+独立筛选从 64 个块得到 $\{7,14,18,23,31,35,42\}$。前向认证选择第 35 块，反向认证选择第 42 块；反向方向认证 NLL 更低，因而在测试前冻结。相对参考模型，认证集 NLL 从 2.164959 降至 2.162848，高置信翻转从 2652 降至 2645，margin 违例从 0.633878 降至 0.633025。测试仍有极小回退，说明有限认证集上的微弱改善不足以保证测试分布单调性。
+
+\subsection{平均位宽审计}
+
+Qwen3-4B 的量化 Linear 权重占 90.33\%，算法平均位宽为 4.3706 bit/parameter，实际 AutoRound/TesseraQ/DPRQ payload 为 4.3918。Qwen3-8B、14B、32B 对应主方法 packed 位宽为 5.1018、4.5027 与 3.7590；Llama-3.1-8B 为 4.8304。GPTQ 的 I32 格式与 \texttt{g\_idx} 使实际 payload 略高，但四尺度差异均处于近邻范围。
+
+\subsection{已删除 checkpoint}
+
+已完成评测的 Qwen3-14B/32B 与 Llama-3.1-8B GPTQ checkpoint 共删除 28,624,110,119 bytes；Qwen3-4B/8B 新 GPTQ checkpoint 分别删除 2,223,707,511 与 5,240,540,407 bytes；Qwen3-32B TesseraQ BF16 fake checkpoint 删除 66,999,143,259 bytes；14B 固定码配对删除 direct 与 fake 共 38,491,527,566 bytes。所有删除均发生在 PPL、六任务和位宽门禁通过之后，且不可恢复；最终论文数字与 provenance 已保存在仓库规定目录。

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>训练统计量与部署量化网格的系统性失配</title>
+  <title>Optimization Metadata Does Not Match the Deployment Grid</title>
   <style>
     html, body {
       margin: 0;
@@ -25,8 +25,8 @@
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="figure-title figure-desc">
-    <title id="figure-title">训练统计量与部署量化网格的系统性失配</title>
-    <desc id="figure-desc">在 Qwen3 4B、8B、14B 和 32B 四个模型上，将直接使用训练统计量造成的额外平方误差归一化为百分之百。把统计量投影到实际部署网格后，残余误差只占百分之三点九七到四点三六，即消除了约百分之九十六的额外误差。</desc>
+    <title id="figure-title">Optimization Metadata Does Not Match the Deployment Grid</title>
+    <desc id="figure-desc">Across four Qwen3 scales, direct deployment of optimization metadata is normalized to one hundred percent extra squared error. Fixed-code projection onto the FP16 deployment grid leaves only 3.97 to 4.36 percent.</desc>
     <defs>
       <style>
         @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&amp;family=Geist:wght@400;500;600;700&amp;display=swap');
@@ -43,14 +43,14 @@
 
     <rect width="1200" height="640" rx="16" fill="#f7f7f9"/>
 
-    <text x="64" y="52" class="ink" font-size="24" font-weight="700">训练统计量与部署量化网格存在系统性失配</text>
-    <text x="64" y="80" class="muted" font-size="16">固定量化码后，仅将连续统计量投影到真实 FP16 部署网格；纵轴为额外平方误差的相对值</text>
+    <text x="64" y="52" class="ink" font-size="20" font-weight="700">Optimization metadata does not match the deployment grid</text>
+    <text x="64" y="80" class="muted" font-size="16">Codes fixed; continuous scales are projected onto the runtime FP16 grid</text>
 
-    <rect x="824" y="28" width="312" height="64" rx="8" fill="#f0dfca"/>
-    <text x="844" y="56" fill="#76522d" font-size="16" font-weight="600">95.64%–96.03%</text>
-    <text x="844" y="80" fill="#76522d" font-size="16">额外部署误差被投影消除</text>
+    <rect x="896" y="28" width="240" height="64" rx="8" fill="#f0dfca"/>
+    <text x="916" y="56" fill="#76522d" font-size="16" font-weight="600">95.64%–96.03%</text>
+    <text x="916" y="80" fill="#76522d" font-size="12">extra deployment error removed</text>
 
-    <text x="64" y="116" class="muted" font-size="16" font-weight="500">归一化额外 SSE（%）</text>
+    <text x="64" y="116" class="muted" font-size="16" font-weight="500">Normalized extra SSE (%)</text>
 
     <line x1="96" y1="136" x2="1144" y2="136" class="grid"/>
     <line x1="96" y1="224" x2="1144" y2="224" class="grid"/>
@@ -95,9 +95,9 @@
 
     <line x1="64" y1="568" x2="1136" y2="568" class="grid"/>
     <rect x="316" y="592" width="16" height="16" rx="2" class="direct"/>
-    <text x="344" y="606" class="muted" font-size="16">直接部署训练统计量</text>
+    <text x="344" y="606" class="muted" font-size="16">Direct metadata scale</text>
     <rect x="648" y="592" width="16" height="16" rx="2" class="projected"/>
-    <text x="676" y="606" class="muted" font-size="16">固定量化码后的网格投影</text>
+    <text x="676" y="606" class="muted" font-size="16">Fixed-code grid projection</text>
   </svg>
 </body>
 </html>
