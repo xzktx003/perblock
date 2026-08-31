@@ -10,14 +10,24 @@ MODEL=$1
 MODEL_TAG=$2
 GPU_ID=$3
 QUANT_BATCH_SIZE=${4:-2}
+RUN_STAMP=${PERBLOCK_RUN_STAMP:-20260826}
+DELETE_CHECKPOINT=${PERBLOCK_DELETE_CHECKPOINT_AFTER_EVAL:-0}
 if [[ ! "$MODEL_TAG" =~ ^[a-z0-9_]+$ ]]; then
   echo "MODEL_TAG must contain only lowercase letters, digits, and underscores" >&2
+  exit 2
+fi
+if [[ ! "$RUN_STAMP" =~ ^[0-9]{8}(-[0-9]{6})?$ ]]; then
+  echo "PERBLOCK_RUN_STAMP must be YYYYMMDD or YYYYMMDD-HHMMSS" >&2
+  exit 2
+fi
+if [[ "$DELETE_CHECKPOINT" != 0 && "$DELETE_CHECKPOINT" != 1 ]]; then
+  echo "PERBLOCK_DELETE_CHECKPOINT_AFTER_EVAL must be 0 or 1" >&2
   exit 2
 fi
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO_ROOT=$(cd "$SCRIPT_DIR/../.." && pwd)
-RESULT_ROOT="$SCRIPT_DIR/results/${MODEL_TAG}_w3_gptqmodel_full_128x2048_20260826"
+RESULT_ROOT="$SCRIPT_DIR/results/${MODEL_TAG}_w3_gptqmodel_full_128x2048_${RUN_STAMP}"
 MODEL_DIR="$RESULT_ROOT/model"
 CALIBRATION="$RESULT_ROOT/pile_128x2048_s42.jsonl"
 EXTERNAL_MODEL_DIR=""
@@ -26,7 +36,7 @@ if [[ -n "${PERBLOCK_CHECKPOINT_ROOT:-}" ]]; then
     echo "PERBLOCK_CHECKPOINT_ROOT must be an absolute path" >&2
     exit 2
   fi
-  EXTERNAL_MODEL_DIR="$PERBLOCK_CHECKPOINT_ROOT/${MODEL_TAG}_w3_gptqmodel_full_128x2048_20260826/model"
+  EXTERNAL_MODEL_DIR="$PERBLOCK_CHECKPOINT_ROOT/${MODEL_TAG}_w3_gptqmodel_full_128x2048_${RUN_STAMP}/model"
 fi
 
 if [[ -e "$RESULT_ROOT" ]]; then
@@ -144,14 +154,108 @@ python "$SCRIPT_DIR/evaluate_six_tasks.py" \
   --gptq-backend torch \
   2>&1 | tee "$RESULT_ROOT/six_tasks.log"
 
-python - "$RESULT_ROOT/run_protocol.json" <<'PY'
+python "$REPO_ROOT/code/public_baselines/audit_effective_bitwidth.py" \
+  --reference-model "$MODEL" \
+  --method GPTQModel-v7-W3A16-G128-symmetric \
+  --bits 3 --group-size 128 --scale-bits 16 --zero-bits 0 --residual-bits 16 \
+  --packed-model "$MODEL_DIR" \
+  --output "$RESULT_ROOT/effective_bitwidth.json" \
+  2>&1 | tee "$RESULT_ROOT/effective_bitwidth.log"
+
+python - \
+  "$RESULT_ROOT/wikitext2_ppl_full.json" \
+  "$RESULT_ROOT/six_tasks_full.json" \
+  "$RESULT_ROOT/effective_bitwidth.json" \
+  "$RESULT_ROOT/quality_gate.json" <<'PY'
+import json
+import math
+import sys
+from pathlib import Path
+
+ppl_path, tasks_path, bits_path, output_path = map(Path, sys.argv[1:])
+ppl_payload = json.loads(ppl_path.read_text(encoding="utf-8"))
+ppl = float(ppl_payload["perplexity"])
+if not math.isfinite(ppl):
+    raise SystemExit(f"non-finite PPL: {ppl}")
+tasks = json.loads(tasks_path.read_text(encoding="utf-8"))
+if not tasks.get("complete") or int(tasks.get("completed_tasks", 0)) != 6:
+    raise SystemExit("six-task evaluation did not complete")
+bits = json.loads(bits_path.read_text(encoding="utf-8"))
+algorithmic = float(bits["algorithmic"]["effective_average_bits"])
+packed = float(bits["packed_checkpoint"]["effective_average_bits"])
+if packed < algorithmic or packed - algorithmic > 0.1:
+    raise SystemExit(
+        f"unexpected GPTQ packed-bit overhead: algorithmic={algorithmic}, packed={packed}"
+    )
+payload = {
+    "passed": True,
+    "perplexity": ppl,
+    "six_tasks_complete": True,
+    "algorithmic_average_bits": algorithmic,
+    "packed_average_bits": packed,
+    "packed_bit_overhead": packed - algorithmic,
+}
+output_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+print(json.dumps(payload, indent=2))
+PY
+
+if [[ "$DELETE_CHECKPOINT" == 1 ]]; then
+  python - "$MODEL_DIR" "$RESULT_ROOT/checkpoint_cleanup.json" "$RESULT_ROOT" "$EXTERNAL_MODEL_DIR" <<'PY'
+import json
+from pathlib import Path
+import shutil
+import sys
+
+model_path = Path(sys.argv[1])
+output_path = Path(sys.argv[2])
+result_root = Path(sys.argv[3]).resolve()
+external_model = sys.argv[4]
+if not model_path.exists():
+    raise SystemExit(f"checkpoint is missing before cleanup: {model_path}")
+resolved = model_path.resolve()
+allowed = {(result_root / "model").resolve()}
+if external_model:
+    allowed.add(Path(external_model).resolve())
+if resolved not in allowed:
+    raise SystemExit(f"refusing unexpected checkpoint cleanup target: {resolved}")
+for required in ("config.json", "quantize_config.json"):
+    if not (resolved / required).is_file():
+        raise SystemExit(f"refusing incomplete GPTQ checkpoint cleanup: {required}")
+if not list(resolved.glob("*.safetensors")):
+    raise SystemExit("refusing checkpoint cleanup without safetensors payload")
+removed_bytes = sum(
+    entry.stat().st_size for entry in resolved.rglob("*") if entry.is_file()
+)
+was_symlink = model_path.is_symlink()
+shutil.rmtree(resolved)
+if was_symlink:
+    model_path.unlink()
+payload = {
+    "removed_path": str(resolved),
+    "removed_symlink": str(model_path) if was_symlink else None,
+    "removed_bytes": removed_bytes,
+    "recoverable": False,
+    "reason": "formal PPL, six-task evaluation, and packed-bit audit passed",
+}
+output_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+print(json.dumps(payload, indent=2))
+PY
+fi
+
+python - "$RESULT_ROOT/run_protocol.json" "$RESULT_ROOT/quality_gate.json" "$RESULT_ROOT/checkpoint_cleanup.json" <<'PY'
 import json
 import sys
 import time
 from pathlib import Path
 
-path = Path(sys.argv[1])
+path, gate_path, cleanup_path = map(Path, sys.argv[1:])
 payload = json.loads(path.read_text(encoding="utf-8"))
+payload["quality_gate"] = json.loads(gate_path.read_text(encoding="utf-8"))
+payload["checkpoint_cleanup"] = (
+    json.loads(cleanup_path.read_text(encoding="utf-8"))
+    if cleanup_path.is_file()
+    else None
+)
 payload["completed_at_unix"] = time.time()
 payload["completed"] = True
 path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
