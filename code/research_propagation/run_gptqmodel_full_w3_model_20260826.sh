@@ -172,6 +172,12 @@ python "$SCRIPT_DIR/export_autoround_calibration.py" \
     --seed 42
 } 2>&1 | tee "$RESULT_ROOT/quantize.log"
 
+if [[ ! -f "$MODEL_DIR/gptqmodel_v7_metadata.json" ]]; then
+  echo "missing GPTQModel metadata after quantization" >&2
+  exit 1
+fi
+cp "$MODEL_DIR/gptqmodel_v7_metadata.json" "$RESULT_ROOT/gptqmodel_v7_metadata.json"
+
 python "$SCRIPT_DIR/evaluate_ppl.py" \
   --model "$MODEL_DIR" \
   --output "$RESULT_ROOT/wikitext2_ppl_full.json" \
