@@ -174,6 +174,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--trust-remote-code", action="store_true")
     parser.add_argument("--force-llm-mode", action="store_true")
     parser.add_argument(
+        "--export-format",
+        choices=("auto_round", "auto_gptq"),
+        default="auto_round",
+        help="Packed checkpoint format; auto_gptq is the standard W3 evaluation path.",
+    )
+    parser.add_argument(
         "--deterministic",
         action=argparse.BooleanOptionalAction,
         default=True,
@@ -1010,7 +1016,7 @@ def main() -> None:
         output_distribution_abnormal_peak_regularization=0.0,
     )
     install_patch(autoround, args, stats)
-    autoround.quantize_and_save(output_dir=str(output_dir), format="auto_round")
+    autoround.quantize_and_save(output_dir=str(output_dir), format=args.export_format)
 
     if int(stats["last_blocks_entered"]) != 1:
         raise RuntimeError(

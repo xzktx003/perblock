@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import torch
@@ -532,26 +533,47 @@ def project_symmetric_qdq_displacement_budget(
     )
     maxq = 2 ** (bits - 1)
 
-    def qdq(alpha: float) -> torch.Tensor:
-        coefficient = 1.0 + alpha * (scale_selected - 1.0)
+    invalid_ratio = float(torch.finfo(torch.float32).max)
+
+    def qdq(alpha: float) -> torch.Tensor | None:
+        # Build the reference independently of the learned candidate.  This is
+        # algebraically identical for finite values and prevents 0 * NaN from
+        # contaminating the always-feasible alpha=0 point.
+        coefficient = (
+            torch.ones_like(scale_selected)
+            if alpha == 0.0
+            else 1.0 + alpha * (scale_selected - 1.0)
+        )
         effective_scale = init_selected * coefficient
-        if torch.any(effective_scale.abs() <= torch.finfo(torch.float32).tiny):
-            raise ValueError("candidate effective scale contains zero")
+        if (
+            not torch.isfinite(effective_scale).all()
+            or torch.any(effective_scale.abs() <= torch.finfo(torch.float32).tiny)
+        ):
+            return None
         codes = torch.round(
             weight_selected / effective_scale + alpha * rounding_selected
         ).clamp(-maxq, maxq - 1)
-        return codes * effective_scale
+        deployed = codes * effective_scale
+        return deployed if torch.isfinite(deployed).all() else None
 
     anchor = qdq(0.0)
+    if anchor is None:
+        raise ValueError("RTN anchor contains a zero or non-finite effective scale")
     anchor_error = (
         importance_selected * (weight_selected - anchor).square()
     ).mean().clamp_min(eps)
 
     def displacement_ratio(alpha: float) -> float:
+        deployed = qdq(alpha)
+        if deployed is None:
+            # Invalid candidate states lie outside every finite trust region;
+            # the grid search can still recover a legal interpolation.
+            return invalid_ratio
         displacement = (
-            importance_selected * (qdq(alpha) - anchor).square()
+            importance_selected * (deployed - anchor).square()
         ).mean()
-        return float((displacement / anchor_error).cpu())
+        ratio = float((displacement / anchor_error).cpu())
+        return ratio if math.isfinite(ratio) else invalid_ratio
 
     candidate_ratio = displacement_ratio(1.0)
     chosen_alpha = 1.0
@@ -565,8 +587,12 @@ def project_symmetric_qdq_displacement_budget(
             if ratio <= max_displacement_ratio and alpha >= chosen_alpha:
                 chosen_alpha = alpha
                 chosen_ratio = ratio
-        rounding.mul_(chosen_alpha)
-        scale.copy_(1.0 + chosen_alpha * (scale - 1.0))
+        if chosen_alpha == 0.0:
+            rounding.zero_()
+            scale.fill_(1.0)
+        else:
+            rounding.mul_(chosen_alpha)
+            scale.copy_(1.0 + chosen_alpha * (scale - 1.0))
 
     return QdqDisplacementProjectionOutput(
         alpha=chosen_alpha,
