@@ -48,7 +48,6 @@ import torch.nn as nn
 import transformers
 from tqdm import tqdm
 
-import auto_round.export.export_to_autogptq.qlinear_triton
 from auto_round.export.utils import (
     filter_quantization_config,
     get_autogptq_packing_qlinear,
@@ -163,7 +162,13 @@ def pack_layer(name, model, backend, device=None):
     bias = layer.bias is not None
     ##bias = True  ## if using the above, llama3 lambada RTN will be NAN , TODO why?
     qlayer = QuantLinear(  ##pylint: disable=E1123
-        bits, group_size, in_features, out_features, bias, weight_dtype=layer.weight.dtype
+        bits,
+        group_size,
+        in_features,
+        out_features,
+        bias,
+        g_idx=True,
+        weight_dtype=layer.weight.dtype,
     )
 
     qlayer.device = orig_device
@@ -174,8 +179,7 @@ def pack_layer(name, model, backend, device=None):
     ##force to float32 to be compatible with torch 2.0
     if sym and isinstance(zero, torch.Tensor):
         layer, scale, zero = layer.to("cpu"), scale.to("cpu"), zero.to("cpu")
-        if isinstance(qlayer, auto_round.export.export_to_autogptq.qlinear_triton.QuantLinear):
-            zero = int(zero.flatten()[0])
+        zero = int(zero.flatten()[0])
     else:
         layer, scale, zero = layer.to("cpu"), scale.to("cpu"), zero
     sig = inspect.signature(qlayer.pack)

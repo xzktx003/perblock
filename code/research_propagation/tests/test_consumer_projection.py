@@ -367,6 +367,30 @@ def test_qdq_projection_rejects_negative_budget(budget):
         )
 
 
+def test_qdq_projection_recovers_from_zero_candidate_scale():
+    weight = torch.tensor([[0.25, -0.75, 1.25, -1.75]], dtype=torch.float32)
+    rounding = torch.full_like(weight, 0.25)
+    scale = torch.zeros(1, 1)
+
+    result = project_symmetric_qdq_displacement_budget(
+        weight,
+        rounding,
+        scale,
+        init_scale=torch.tensor([[0.5]], dtype=torch.float32),
+        bits=3,
+        max_displacement_ratio=0.0,
+        sample_count=4,
+        grid_steps=16,
+    )
+
+    assert result.projected is True
+    assert result.alpha == 0.0
+    assert result.candidate_ratio == torch.finfo(torch.float32).max
+    assert result.projected_ratio == 0.0
+    torch.testing.assert_close(rounding, torch.zeros_like(rounding))
+    torch.testing.assert_close(scale, torch.ones_like(scale))
+
+
 def test_response_diagonal_qdq_metric_changes_projection_geometry():
     weight = torch.full((1, 4), 0.49)
     unweighted_rounding = torch.tensor([[0.6, 0.0, 0.0, 0.0]])
