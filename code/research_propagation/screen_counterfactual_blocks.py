@@ -17,6 +17,7 @@ from research_propagation.select_counterfactual_blocks import (
     _decoder_layers,
     accept_counterfactual_risk,
     mean_nll_teacher_risk,
+    load_checkpoint,
     normalize_candidate_block_indices,
     precompute_teacher_targets,
 )
@@ -26,7 +27,15 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--anchor", required=True)
     parser.add_argument("--candidate", required=True)
-    parser.add_argument("--teacher", required=True)
+    parser.add_argument("--teacher")
+    parser.add_argument("--anchor-as-teacher", action="store_true")
+    parser.add_argument(
+        "--anchor-loader", choices=("transformers", "gptqmodel"), default="transformers"
+    )
+    parser.add_argument(
+        "--candidate-loader", choices=("transformers", "gptqmodel"), default="transformers"
+    )
+    parser.add_argument("--gptq-backend", default="torch")
     parser.add_argument("--output", required=True)
     parser.add_argument("--seqlen", type=int, default=2048)
     parser.add_argument("--screen-segments", type=int, default=8)
@@ -125,6 +134,8 @@ def main() -> None:
         raise ValueError("--max-margin-violation-regression must be non-negative")
     if args.max_confident_flip_increase < 0:
         raise ValueError("--max-confident-flip-increase must be non-negative")
+    if bool(args.teacher) == bool(args.anchor_as_teacher):
+        raise ValueError("provide exactly one of --teacher or --anchor-as-teacher")
 
     dtype = {
         "float16": torch.float16,
@@ -150,27 +161,39 @@ def main() -> None:
     ]
 
     started = time.time()
-    teacher = AutoModelForCausalLM.from_pretrained(
-        args.teacher, dtype=dtype, low_cpu_mem_usage=True
-    ).to(device)
-    teacher.eval()
-    if hasattr(teacher.config, "use_cache"):
-        teacher.config.use_cache = False
-    teacher_targets = precompute_teacher_targets(teacher, segments, device)
-    del teacher
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+    if args.teacher:
+        teacher = AutoModelForCausalLM.from_pretrained(
+            args.teacher, dtype=dtype, low_cpu_mem_usage=True
+        ).to(device)
+        teacher.eval()
+        if hasattr(teacher.config, "use_cache"):
+            teacher.config.use_cache = False
+        teacher_targets = precompute_teacher_targets(teacher, segments, device)
+        del teacher
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    else:
+        teacher_targets = None
 
-    anchor = AutoModelForCausalLM.from_pretrained(
-        args.anchor, dtype=dtype, low_cpu_mem_usage=True
-    ).to(device)
-    candidate = AutoModelForCausalLM.from_pretrained(
-        args.candidate, dtype=dtype, low_cpu_mem_usage=True
+    anchor, anchor_wrapper = load_checkpoint(
+        args.anchor,
+        loader=args.anchor_loader,
+        dtype=dtype,
+        device=device,
+        gptq_backend=args.gptq_backend,
     )
-    anchor.eval()
-    candidate.eval()
-    if hasattr(anchor.config, "use_cache"):
-        anchor.config.use_cache = False
+    if args.anchor_as_teacher:
+        teacher_targets = precompute_teacher_targets(anchor, segments, device)
+    if teacher_targets is None:
+        raise RuntimeError("teacher targets were not initialized")
+    candidate, candidate_wrapper = load_checkpoint(
+        args.candidate,
+        loader=args.candidate_loader,
+        dtype=dtype,
+        device=torch.device("cpu"),
+        gptq_backend=args.gptq_backend,
+    )
+    _ = (anchor_wrapper, candidate_wrapper)
 
     summary = screen_blocks_pareto(
         anchor,
@@ -189,7 +212,14 @@ def main() -> None:
         {
             "anchor": args.anchor,
             "candidate": args.candidate,
-            "teacher": args.teacher,
+            "teacher": args.teacher if args.teacher else "frozen_anchor_top2",
+            "anchor_loader": args.anchor_loader,
+            "candidate_loader": args.candidate_loader,
+            "gptq_backend": (
+                args.gptq_backend
+                if "gptqmodel" in (args.anchor_loader, args.candidate_loader)
+                else None
+            ),
             "screen_split": "wikitext-2-raw-v1:validation",
             "screen_segment_offset": args.segment_offset,
             "screen_segments": args.screen_segments,

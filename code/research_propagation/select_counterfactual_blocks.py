@@ -22,6 +22,13 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--anchor", required=True)
     parser.add_argument("--candidate", required=True)
+    parser.add_argument(
+        "--anchor-loader", choices=("transformers", "gptqmodel"), default="transformers"
+    )
+    parser.add_argument(
+        "--candidate-loader", choices=("transformers", "gptqmodel"), default="transformers"
+    )
+    parser.add_argument("--gptq-backend", default="torch")
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--selection-output", required=True)
     parser.add_argument(
@@ -49,6 +56,15 @@ def parse_args() -> argparse.Namespace:
         help=(
             "Optional FP teacher. When supplied, block acceptance additionally "
             "requires non-regression of teacher-margin risk and confident flips."
+        ),
+    )
+    parser.add_argument(
+        "--anchor-as-teacher",
+        action="store_true",
+        help=(
+            "Cache the frozen anchor's top-two decisions before block replacement. "
+            "This provides a feasible decision-preservation reference when the FP "
+            "teacher cannot fit on the experiment's single GPU."
         ),
     )
     parser.add_argument("--max-margin-violation-regression", type=float, default=0.0)
@@ -81,6 +97,34 @@ def _decoder_layers(model: torch.nn.Module) -> torch.nn.ModuleList:
         if isinstance(layers, torch.nn.ModuleList):
             return layers
     raise RuntimeError("could not resolve decoder ModuleList")
+
+
+def load_checkpoint(
+    path: str,
+    *,
+    loader: str,
+    dtype: torch.dtype,
+    device: torch.device,
+    gptq_backend: str,
+) -> tuple[torch.nn.Module, object | None]:
+    """Load a dense or standard GPTQ checkpoint and retain its native wrapper."""
+
+    wrapper = None
+    if loader == "gptqmodel":
+        from gptqmodel import GPTQModel
+
+        wrapper = GPTQModel.load(path, device=str(device), backend=gptq_backend)
+        model = wrapper.model
+    elif loader == "transformers":
+        model = AutoModelForCausalLM.from_pretrained(
+            path, dtype=dtype, low_cpu_mem_usage=True
+        ).to(device)
+    else:
+        raise ValueError(f"unsupported checkpoint loader: {loader}")
+    model.eval()
+    if hasattr(model.config, "use_cache"):
+        model.config.use_cache = False
+    return model, wrapper
 
 
 def normalize_candidate_block_indices(
@@ -430,6 +474,16 @@ def main() -> None:
         raise ValueError("--max-confident-flip-increase must be non-negative")
     if args.teacher and args.selection_mode == "independent_merge":
         raise ValueError("teacher-constrained selection requires a conditional direction")
+    if args.teacher and args.anchor_as_teacher:
+        raise ValueError("--teacher and --anchor-as-teacher are mutually exclusive")
+    if (
+        not args.skip_save_model
+        and (args.anchor_loader != "transformers" or args.candidate_loader != "transformers")
+    ):
+        raise ValueError(
+            "standard packed checkpoints require --skip-save-model; materialize "
+            "accepted blocks with compose_gptq_blocks.py"
+        )
     dtype = {
         "float16": torch.float16,
         "bfloat16": torch.bfloat16,
@@ -484,16 +538,25 @@ def main() -> None:
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
-    anchor = AutoModelForCausalLM.from_pretrained(
-        args.anchor, dtype=dtype, low_cpu_mem_usage=True
-    ).to(device)
-    candidate = AutoModelForCausalLM.from_pretrained(
-        args.candidate, dtype=dtype, low_cpu_mem_usage=True
+    anchor, anchor_wrapper = load_checkpoint(
+        args.anchor,
+        loader=args.anchor_loader,
+        dtype=dtype,
+        device=device,
+        gptq_backend=args.gptq_backend,
     )
-    anchor.eval()
-    candidate.eval()
-    if hasattr(anchor.config, "use_cache"):
-        anchor.config.use_cache = False
+    if args.anchor_as_teacher:
+        teacher_targets = precompute_teacher_targets(anchor, segments, device)
+    candidate, candidate_wrapper = load_checkpoint(
+        args.candidate,
+        loader=args.candidate_loader,
+        dtype=dtype,
+        device=torch.device("cpu"),
+        gptq_backend=args.gptq_backend,
+    )
+    # Native wrappers can own compiled-kernel state; keep them live throughout
+    # all counterfactual module swaps.
+    _ = (anchor_wrapper, candidate_wrapper)
 
     if teacher_targets is None:
         summary = select_blocks(
@@ -530,7 +593,18 @@ def main() -> None:
         {
             "anchor": args.anchor,
             "candidate": args.candidate,
-            "teacher": args.teacher,
+            "teacher": (
+                args.teacher
+                if args.teacher
+                else "frozen_anchor_top2" if args.anchor_as_teacher else None
+            ),
+            "anchor_loader": args.anchor_loader,
+            "candidate_loader": args.candidate_loader,
+            "gptq_backend": (
+                args.gptq_backend
+                if "gptqmodel" in (args.anchor_loader, args.candidate_loader)
+                else None
+            ),
             "selection_split": "wikitext-2-raw-v1:validation",
             "seqlen": args.seqlen,
             "selection_segments": count,
