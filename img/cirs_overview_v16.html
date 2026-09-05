@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CIRS 条件交互风险选择流程</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; background: #f7f7f9; color: #1d1d1f; }
+    body { font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif; }
+    .figure { width: min(1280px, 100vw); margin: 0 auto; }
+    svg { display: block; width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+<main class="figure">
+<svg viewBox="0 0 1280 720" role="img" aria-labelledby="cirs-overview-v16-title cirs-overview-v16-desc">
+  <title id="cirs-overview-v16-title">CIRS 条件交互风险选择流程</title>
+  <desc id="cirs-overview-v16-desc">同格式 W3 锚点和候选先接受单块与块对完整模型反事实测量，再经二阶集合搜索、基数分层精确校验与互斥数据认证；通过则写回候选块，失败则原样返回锚点。</desc>
+  <defs>
+    <style>@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;display=swap');</style>
+    <marker id="cirs-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0,8 3,0 6" fill="#666666"/>
+    </marker>
+    <marker id="cirs-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0,8 3,0 6" fill="#d2a36c"/>
+    </marker>
+    <marker id="cirs-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0,8 3,0 6" fill="#3fc6ff"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="720" fill="#f7f7f9"/>
+  <text x="48" y="48" fill="#666666" font-family="'Geist Mono', monospace" font-size="8" font-weight="600" letter-spacing="1.6">METHOD · COUNTERFACTUAL INTERACTION RISK SELECTION</text>
+  <text x="48" y="80" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="28" font-weight="700">From context-dependent value to one deployable W3 model</text>
+  <text x="48" y="108" fill="#666666" font-family="Arial,sans-serif" font-size="12">Search on D_screen · certify one frozen proposal on D_cert · open test only after freezing</text>
+
+  <!-- Connectors are painted before nodes. -->
+  <line x1="640" y1="196" x2="640" y2="220" stroke="#666666" stroke-width="1.2" marker-end="url(#cirs-arrow)"/>
+  <line x1="640" y1="284" x2="640" y2="308" stroke="#666666" stroke-width="1.2" marker-end="url(#cirs-arrow)"/>
+  <line x1="640" y1="380" x2="640" y2="404" stroke="#666666" stroke-width="1.2" marker-end="url(#cirs-arrow)"/>
+  <line x1="640" y1="476" x2="640" y2="500" stroke="#666666" stroke-width="1.2" marker-end="url(#cirs-arrow)"/>
+  <line x1="560" y1="548" x2="400" y2="548" stroke="#666666" stroke-width="1.2" marker-end="url(#cirs-arrow)"/>
+  <line x1="720" y1="548" x2="880" y2="548" stroke="#666666" stroke-width="1.2" marker-end="url(#cirs-arrow)"/>
+
+  <!-- Branch labels have opaque masks with a clear gap to the connector. -->
+  <rect x="456" y="520" width="48" height="12" rx="4" fill="#f7f7f9"/>
+  <text x="480" y="528" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">FAIL</text>
+  <rect x="776" y="520" width="48" height="12" rx="4" fill="#f7f7f9"/>
+  <text x="800" y="528" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">PASS</text>
+
+  <!-- Step 1 -->
+  <rect x="500" y="132" width="280" height="64" rx="8" fill="#f7f7f9"/>
+  <rect x="500" y="132" width="280" height="64" rx="8" fill="rgba(29,29,31,0.03)" stroke="rgba(29,29,31,0.30)" stroke-width="1"/>
+  <rect x="512" y="144" width="48" height="16" rx="4" fill="rgba(29,29,31,0.08)"/>
+  <text x="536" y="156" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">INPUT</text>
+  <text x="640" y="168" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="12" font-weight="600">Matched-format anchor and candidate</text>
+  <text x="640" y="184" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">packed W3A16/G128 · identical topology</text>
+
+  <!-- Step 2 -->
+  <rect x="500" y="220" width="280" height="64" rx="8" fill="#f7f7f9"/>
+  <rect x="500" y="220" width="280" height="64" rx="8" fill="#ffffff" stroke="#1d1d1f" stroke-width="1"/>
+  <rect x="512" y="232" width="48" height="16" rx="4" fill="rgba(29,29,31,0.08)"/>
+  <text x="536" y="244" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">PROBE</text>
+  <text x="640" y="256" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="12" font-weight="600">Full-model singleton and pair probes</text>
+  <text x="640" y="276" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">R(∅) · R({i}) · R({i,j}) on D_screen</text>
+
+  <!-- Step 3: focal search -->
+  <rect x="492" y="308" width="296" height="72" rx="8" fill="#f7f7f9"/>
+  <rect x="492" y="308" width="296" height="72" rx="8" fill="#1d1d1f" stroke="#1d1d1f" stroke-width="1.2"/>
+  <rect x="504" y="320" width="44" height="16" rx="4" fill="rgba(247,247,249,0.12)"/>
+  <text x="526" y="332" text-anchor="middle" fill="#d9dce0" font-family="'Geist Mono',monospace" font-size="8">CIRS</text>
+  <text x="640" y="344" text-anchor="middle" fill="#f7f7f9" font-family="Arial,sans-serif" font-size="12" font-weight="700">Discrete quadratic set-risk search</text>
+  <text x="640" y="364" text-anchor="middle" fill="#a7a9ad" font-family="'Geist Mono',monospace" font-size="8">singleton Δ + pair interaction Iᵢⱼ</text>
+
+  <!-- Step 4 -->
+  <rect x="492" y="404" width="296" height="72" rx="8" fill="#f7f7f9"/>
+  <rect x="492" y="404" width="296" height="72" rx="8" fill="#ffffff" stroke="#1d1d1f" stroke-width="1"/>
+  <rect x="504" y="416" width="64" height="16" rx="4" fill="rgba(29,29,31,0.08)"/>
+  <text x="536" y="428" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">VALIDATE</text>
+  <text x="640" y="440" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="12" font-weight="600">Cardinality-stratified exact validation</text>
+  <text x="640" y="460" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">control high-order truncation · freeze one proposal</text>
+
+  <!-- Decision -->
+  <polygon points="640,500 720,548 640,596 560,548" fill="rgba(210,163,108,0.10)" stroke="#d2a36c" stroke-width="1.6"/>
+  <text x="640" y="540" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="12" font-weight="700">Disjoint certification set</text>
+  <text x="640" y="560" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">NLL + finite-resolution margin / flip</text>
+
+  <!-- Terminals -->
+  <rect x="80" y="516" width="320" height="64" rx="32" fill="#f7f7f9"/>
+  <rect x="80" y="516" width="320" height="64" rx="32" fill="rgba(29,29,31,0.03)" stroke="rgba(29,29,31,0.30)" stroke-width="1"/>
+  <text x="240" y="544" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="12" font-weight="600">Return the strong anchor</text>
+  <text x="240" y="564" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">identity fallback · S = ∅</text>
+
+  <rect x="880" y="516" width="320" height="64" rx="32" fill="#f7f7f9"/>
+  <rect x="880" y="516" width="320" height="64" rx="32" fill="#ffffff" stroke="#1d1d1f" stroke-width="1.2"/>
+  <text x="1040" y="544" text-anchor="middle" fill="#1d1d1f" font-family="Arial,sans-serif" font-size="12" font-weight="700">Write accepted blocks and freeze</text>
+  <text x="1040" y="564" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">single packed W3 · zero runtime overhead</text>
+
+  <!-- Legend strip -->
+  <line x1="48" y1="628" x2="1232" y2="628" stroke="rgba(29,29,31,0.12)" stroke-width="1"/>
+  <text x="48" y="656" fill="#868689" font-family="'Geist Mono',monospace" font-size="8" letter-spacing="1.2">LEGEND</text>
+  <rect x="240" y="644" width="40" height="24" rx="8" fill="#ffffff" stroke="#1d1d1f" stroke-width="1"/>
+  <text x="296" y="660" fill="#666666" font-family="Arial,sans-serif" font-size="12">offline action</text>
+  <polygon points="612,644 636,656 612,668 588,656" fill="rgba(210,163,108,0.10)" stroke="#d2a36c" stroke-width="1"/>
+  <text x="652" y="660" fill="#666666" font-family="Arial,sans-serif" font-size="12">risk gate</text>
+  <rect x="920" y="644" width="48" height="24" rx="12" fill="rgba(29,29,31,0.03)" stroke="rgba(29,29,31,0.30)" stroke-width="1"/>
+  <text x="984" y="660" fill="#666666" font-family="Arial,sans-serif" font-size="12">frozen output</text>
+  <text x="48" y="696" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">SEARCH ≠ CERTIFY · TEST REMAINS CLOSED UNTIL THE MODEL IS FROZEN</text>
+</svg>
+</main>
+</body>
+</html>

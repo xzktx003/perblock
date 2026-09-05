@@ -1,0 +1,230 @@
+\section{实验}
+\label{sec:v16-experiment}
+
+\subsection{研究问题}
+
+实验按现象--反证--方法--Pareto--边界的顺序回答五个问题：
+\begin{enumerate}
+  \item 局部优化与完整部署行为错位是否跨模型和规模稳定？
+  \item 大幅降低局部部署误差是否足以改善完整模型质量？
+  \item 完整模型风险向量能否识别并抑制有害块组合？
+  \item 在相同或接近的实际平均位宽下，CIRS/DPRQ 与 GPTQ、OmniQuant、AutoRound、TesseraQ、SliderQuant 形成怎样的质量前沿？
+  \item 高压缩率、大模型、强候选与前置旋转上的失败边界在哪里？
+\end{enumerate}
+
+\subsection{模型、数据与评测协议}
+
+模型包括 Qwen3-4B-Instruct-2507、Qwen3-8B、Qwen3-14B、Qwen3-32B、Llama-3.1-8B-Instruct 与 Meta Llama 3 70B。所有运行在量化前读取 config 与 safetensors 元数据，验证模型家族、层数、隐藏维度和参数规模；70B 检查点实测为 70.5537B 参数、80 个 Transformer 块，而不是 Llama-3.1-70B。
+
+完整预算 GPTQModel-v7 与 AutoRound 使用 Pile-10k 的 $128\times2048$ 校准窗口。GPTQ 启用 activation order、true sequential 与 static groups；AutoRound 每块 200 次更新。Qwen3 OmniQuant 使用公开 LightCompress 配方、$128\times2048$ 校准序列与 20 epochs。TesseraQ 使用 C4 $256\times2048$、10 个硬化阶段、每阶段 250 次更新。公开实现的推荐语料和更新预算并不完全相同，因此本文分别报告最终质量、实际位宽与离线预算，不把“相同位宽”误写成“相同训练成本”。
+
+DPRQ 的候选发现只使用 WikiText-2 validation。4B、8B、14B 使用 32 个长度 2048 的验证片段；32B 与 70B 用前 8 个片段筛选、后 24 个互斥片段认证。CIRS 在 4B 上同样使用 $8+24$ 个互斥片段：前 8 个完成 36 个单块、630 个块对与 36 个分层精确校验，后 24 个只裁决一个冻结提案。70B 使用冻结 GPTQ 锚点的 top-2 决策作为参考，因为单张 A100 无法同时常驻 BF16 70B 教师和两份量化父模型。测试模型冻结后，在 WikiText-2 raw test 上以 sequence length 2048 评测 PPL。六项零样本任务为 ARC-Challenge、ARC-Easy、HellaSwag、LAMBADA、PIQA 与 WinoGrande；前三项报告 acc\_norm，其余报告 acc，宏平均为未加权平均。70B 对 PPL 超过 100 的候选执行预注册熔断，避免再消耗完整六任务计算；只有最终认证模型进入六任务。
+
+本文不做随机种子消融。固定 seed 42 只定义唯一配置；小幅任务差异如实报告，不把低于抽样误差的变化写成显著提升。
+
+\subsection{端到端有效平均位宽}
+
+令 $N_q$ 为 W3 量化参数数，$N_{fp}$ 为保留 BF16 的参数数，$G$ 为 group 数，则算法成本为
+\begin{equation}
+  B=3N_q+16G+b_zG+16N_{fp}+B_{\mathrm{extra}},
+  \label{eq:v16-bit-accounting}
+\end{equation}
+其中对称量化 $b_z=0$，非对称量化 $b_z=3$。实际 packed 位宽进一步枚举 safetensors 中 BF16/F16/I32 tensor，包含 \texttt{qzeros}、\texttt{g\_idx} 与物理对齐。有效平均位宽为 $B/(N_q+N_{fp})$。
+
+GPTQ 在 4B/8B 的实际平均位宽分别为 4.3994 与 5.1070，只比其他主方法高 0.1736\% 与 0.1016\%；14B/32B 的差异也低于 0.1\%，属于同一实际部署位宽邻域。70B 的 GPTQ/DPRQ 为 3.534268 bit/parameter，AutoRound/RTN 为 3.531444，差异仅 0.0799\%。Qwen3-8B 的整模位宽高于其他尺度，是因为其 embedding 与 lm head 等 BF16 参数占比更高，而不是量化矩阵使用了高于 W3 的 code。
+
+\subsection{同实际平均位宽主结果}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{整数 W3A16/G128 主结果。``实际''表示直接审计 packed safetensors payload，``等价''表示按相同逻辑格式折算。粗体标出各模型分组内已运行方法的最优值，不代表跨数值格式或跨训练预算的普适 SOTA。}
+\label{tab:v16-main}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccl}
+\toprule
+模型 & 方法 & 平均 bit & WikiText-2 PPL$\downarrow$ & 六任务平均$\uparrow$ & 位宽口径 \\
+\midrule
+\multirow{7}{*}{Qwen3-4B}
+ & GPTQModel-v7 & 4.3994 & 12.4567 & 63.8044 & 实际 \\
+ & OmniQuant & 4.3918 & 12.3398 & 63.4865 & 等价 \\
+ & AutoRound & 4.3918 & 12.0977 & 65.1302 & 实际 \\
+ & TesseraQ+部署闭合 & 4.3918 & 12.1110 & 65.4357 & 实际 \\
+ & SliderQuant & 4.3918 & 12.4423 & 63.9054 & 等价 \\
+ & \textbf{DPRQ} & 4.3918 & \textbf{11.6873} & 65.4501 & 实际 \\
+ & \textbf{CIRS} & 4.3918 & 11.7515 & \textbf{66.1725} & 实际 \\
+\midrule
+\multirow{5}{*}{Qwen3-8B}
+ & GPTQModel-v7 & 5.1070 & 11.6319 & 64.8856 & 实际 \\
+ & OmniQuant & 5.1018 & 11.5509 & 66.1808 & 等价 \\
+ & AutoRound & 5.1018 & 11.1840 & \textbf{68.9843} & 实际 \\
+ & TesseraQ+部署闭合 & 5.1018 & 11.2908 & 67.8124 & 实际 \\
+ & \textbf{DPRQ} & 5.1018 & \textbf{11.1429} & 68.9333 & 实际 \\
+\midrule
+\multirow{5}{*}{Qwen3-14B}
+ & GPTQModel-v7 & 4.5069 & 9.9896 & 69.2982 & 实际 \\
+ & OmniQuant & 4.5027 & 9.9267 & 71.3284 & 等价 \\
+ & AutoRound & 4.5027 & 9.6736 & 72.1452 & 实际 \\
+ & DPRQ & 4.5027 & 9.6636 & 72.2729 & 实际 \\
+ & \textbf{TesseraQ+部署闭合} & 4.5027 & \textbf{9.5638} & \textbf{72.4493} & 实际 \\
+\midrule
+\multirow{5}{*}{Qwen3-32B}
+ & GPTQModel-v7 & 3.7627 & 8.9821 & 71.0292 & 实际 \\
+ & \textbf{OmniQuant} & 3.7590 & \textbf{8.2222} & 73.4863 & 等价 \\
+ & TesseraQ+部署闭合 & 3.7590 & 8.3149 & 73.5947 & 实际 \\
+ & AutoRound & 3.7590 & 8.5700 & \textbf{73.7174} & 实际 \\
+ & DPRQ & 3.7590 & 8.5722 & 73.6897 & 实际 \\
+\midrule
+\multirow{5}{*}{Llama-3.1-8B}
+ & GPTQModel-v7 & 4.8353 & 13.9899 & 54.5020 & 实际 \\
+ & AWQ & 4.8100 & 10.4617 & 67.2529 & 等价 \\
+ & AutoRound & 4.8304 & 8.6835 & 62.7005 & 实际 \\
+ & DPRQ & 4.8304 & 8.5241 & 65.7535 & 实际 \\
+ & \textbf{TesseraQ} & 4.8304 & \textbf{8.4395} & \textbf{69.8093} & 等价 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{img/figure2_qwen3_pareto_v16.pdf}
+  \caption{Qwen3 四规模在相同实际平均位宽邻域中的质量 Pareto。横轴 PPL 越左越好，纵轴六任务宏平均越上越好；每个面板使用局部坐标。CIRS 将 4B 的单点前沿扩展为与 DPRQ 互补的两点前沿；14B 为 TesseraQ 单点前沿，8B/32B 则体现方法间权衡。}
+  \label{fig:v16-pareto}
+\end{figure*}
+
+表~\ref{tab:v16-main} 与图~\ref{fig:v16-pareto} 揭示的不是一个方法在所有尺度上垄断最优，而是前沿结构随规模改变。
+
+\paragraph{Qwen3-4B。}
+DPRQ 与 CIRS 在实际 4.3918 bit 下构成前沿：DPRQ 的 PPL 最低，CIRS 的六任务宏平均最高。CIRS 相对 AutoRound 将 PPL 降低 2.86\%、宏平均提高 1.04 个百分点；相对 DPRQ 的 PPL 高 0.55\%，宏平均高 0.722 个百分点，不能写成双指标统治。
+
+\subsection{条件交互与有限分辨率认证}
+
+Qwen3-4B 的 630 个块对中有 407 对（64.60\%）呈负 NLL 交互。无基数控制的二阶排序把 32 个精确名额全部分给 12-block 集合且全部违反决策风险；基数分层后 36 个候选中有 14 个同时改善三风险。冻结的 6-block 提案在互斥认证集上把 NLL 降低 0.033117，其 margin 与 flip-rate 回退仅为 0.002441 与 0.000560，低于 95\% 分辨率 0.049018 与 0.014377。测试宏平均最终由 DPRQ 的 65.4501\% 提高到 66.1725\%。
+
+近期基线并未自动带来这一收益：相同 Qwen3-4B W3/G128 下，SliderQuant 训练 4.52 小时得到 12.4423 PPL 与 63.9054\%；D$^2$Quant 的三比特求解即使采用仅对奇异批次启用的 Moore--Penrose 回退，PPL 仍为 $2.61\times10^6$。二者只进入负结果与边界，不是 CIRS 组件。
+
+\paragraph{Qwen3-8B。}
+DPRQ 的 PPL 最低，AutoRound 的宏平均最高，两者构成前沿。DPRQ 相对 AutoRound 的 PPL 降低 0.37\%，宏平均低 0.051 个百分点，不能写成准确率胜出。
+
+\paragraph{Qwen3-14B。}
+native packed TesseraQ 双指标最优；其 PPL 比 DPRQ 低约 1.03\%，宏平均高约 0.18 个百分点。DPRQ 的价值是超过 AutoRound/OmniQuant，而不是该尺度绝对最优。
+
+\paragraph{Qwen3-32B。}
+OmniQuant、TesseraQ 与 AutoRound 分别占据低 PPL、中间折中与高宏平均区域。DPRQ 与 AutoRound 基本重合且略被后者支配，不能宣称 32B 提升。
+
+\paragraph{Llama-3.1-8B。}
+TesseraQ 双指标领先。DPRQ 相对 AutoRound 改善 PPL 1.84\%、宏平均 3.05 个百分点，但仍未达到更高预算候选的前沿。DPRQ 当前支持的是风险控制与安全组合主张，而不是统一最佳候选生成器主张。
+
+\subsection{70B 极端 W3：代理反转、机制排除与安全回退}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Meta Llama 3 70B 的同位宽 W3 压力测试。``--''表示候选触发 PPL 熔断，六任务未运行；DPRQ 候选和认证模型均使用标准 GPTQModel-v7 packed 格式。}
+\label{tab:v16-70b}
+\begin{tabular}{lccccp{5.0cm}}
+\toprule
+方法/反事实 & 更新 & 实际 bit & PPL$\downarrow$ & 六任务$\uparrow$ & 作用 \\
+\midrule
+GPTQModel-v7 & 二阶顺序求解 & 3.534268 & \textbf{7.5619} & 63.2895 & 同预算强锚点 \\
+AutoRound RTN & 0 step & 3.531444 & 9.2621 & -- & 证明 pack/load 链路可用 \\
+AutoRound 原生 API & 200 step & 3.531444 & 6201.4066 & -- & 无仓库 hook 仍崩溃 \\
+DPRQ 可信域候选 & 200 step & 3.534268 & 169.2125 & -- & 相对原生轨迹恢复 97.27\%，仍不可部署 \\
+DPRQ 条件认证 & 0/80 块 & 3.534268 & \textbf{7.5619} & 63.2895 & 空集 identity fallback \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+表~\ref{tab:v16-70b} 把四个容易混淆的命题分开。第一，标准 GPTQ 和纯 RTN 的正常 PPL 说明该模型在 3.53 bit 邻域可量化。第二，四种真实线性层形状的 pack/dequant 相对 $L_2$ 误差为 $3.36\times10^{-4}$--$3.42\times10^{-4}$，说明灾难结果不是 W3 位布局整体损坏。第三，未修改 AutoRound API 仍为 6201.41，排除审计 hook；与此同时其首末块局部 loss 均下降，直接构成代理方向反转。第四，部署态位移约束将 PPL 降至 169.21，证明可信域组件有效，但远未达到可部署质量，故它是必要而非充分条件。
+
+风险筛选进一步解释为什么不能凭 validation NLL 直接选块。80 个块中有 45 个独立替换能降低筛选 NLL；改善最大的 block 1 将 NLL 从 1.652191 降至 1.516466，却造成 465 个高置信翻转、3.9788\% 高置信 flip rate 和 0.482124 平均 margin violation。预注册 margin 门没有放过任何块，因此前向与反向认证的接受集合均为空。最终合成器替换 0 个 tensor，测试 PPL、六任务六个分数、算法位宽和实际位宽与 GPTQ 锚点逐值相同。70B 结果不支持精度 SOTA，而支持“检测伪改善并保证同格式回退”的规模外推主张。
+
+\subsection{完整候选失败与认证恢复}
+
+\begin{table}[t]
+\centering
+\small
+\caption{完整候选与 DPRQ 相对 AutoRound 的变化。PPL 为相对百分比，宏平均为百分点。}
+\label{tab:v16-recovery}
+\begin{tabular}{lrrrr}
+\toprule
+模型 & 候选 PPL & 候选平均 & DPRQ PPL & DPRQ 平均 \\
+\midrule
+Qwen3-4B & +4.61 & -0.81 & \textbf{-3.39} & \textbf{+0.32} \\
+Qwen3-8B & +3.26 & -0.79 & \textbf{-0.37} & -0.05 \\
+Qwen3-14B & +1.27 & -0.16 & \textbf{-0.10} & \textbf{+0.13} \\
+Qwen3-32B & +18.87 & -4.78 & +0.03 & -0.03 \\
+Llama-3.1-8B & +0.51 & +3.39 & \textbf{-1.84} & \textbf{+3.05} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{img/dprq_scaling_v10.pdf}
+  \caption{完整候选到风险认证模型的跨尺度迁移。左上象限表示 PPL 和宏平均同时改善。32B 的完整候选严重退化，认证后返回参考模型邻域。}
+  \label{fig:v16-recovery}
+\end{figure*}
+
+完整候选在五个模型上双指标胜率为 $0/5$。风险认证后，4B、14B 与 Llama-8B 获得双指标改善；8B 保留 PPL 收益并把宏平均回退压缩到 0.05 个百分点；32B 将宏平均损失从 4.78 个百分点压缩到 0.03。收益不能归因于候选整体更强，而来自条件有益块的稀疏组合。
+
+\subsection{三目标风险的作用}
+
+Qwen3-8B 上，只按 validation NLL 选择得到 10.9489 PPL 与 68.8008\% 宏平均；加入教师 margin 和高置信 flip 约束后，PPL 为 11.1429，宏平均为 68.9333\%。三目标版本牺牲部分 PPL 收益，却把相对 AutoRound 的宏平均回退从 0.184 压缩到 0.051 个百分点，恢复约 72.3\% 的能力损失。这说明教师风险不是另一种压低 NLL 的技巧，而是为平均似然之外的离散行为提供保守边界。
+
+Qwen3-32B 的全块候选为 10.1874 PPL、68.9358\% 宏平均，远差于 AutoRound 的 8.5700 与 73.7174。筛选从 64 个块得到 7 个，严格认证最终选择单块，得到 8.5722 PPL 与 73.6897\%。测试集仍有极小回退，说明认证集单调性不是分布外泛化保证。
+
+\subsection{固定码部署闭合的因果消融}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Qwen3-14B 固定码配对消融。两份 checkpoint 的 560 个 \texttt{qweight/qzeros} tensor 逐元素完全相同，唯一处理变量是 FP16 scale。}
+\label{tab:v16-fixed-code}
+\begin{tabular}{lrrrr}
+\toprule
+方法 & 平均 bit & QDQ SSE$\downarrow$ & PPL$\downarrow$ & 六任务$\uparrow$ \\
+\midrule
+直接 metadata & 4.502705 & 132.0256 & \textbf{9.563720} & 72.3615 \\
+固定码投影 & 4.502705 & \textbf{5.3812} & 9.563826 & \textbf{72.4493} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Qwen3 四个规模中，固定码 scale 投影均消除约 96\% 的 metadata-to-FP16 部署 SSE。14B 严格配对中，560 个离散 tensor、1,248,307,200 个元素逐元素一致，只有 95,124,302 个 FP16 scale 元素发生变化。投影将 SSE 降低 95.924\%，但 PPL 轻微恶化 0.0011\%，宏平均只提高 0.0878 个百分点，逐任务三升三降。该受控干预证明，即使几乎消除局部部署误差，终端 PPL 也不会相应改善；完整模型条件风险不可省略。
+
+\subsection{完整预算 GPTQ 的影响}
+
+旧 Qwen3-4B GPTQ 只使用 $16\times512$ 校准 token。改为与 AutoRound 相同的 $128\times2048$ 预算后，PPL 从 12.9724 降至 12.4567，宏平均从 60.92\% 提高到 63.80\%，证明旧基线确实偏弱。即便如此，完整预算 GPTQ 在 4B 仍被 AutoRound、TesseraQ 与 DPRQ 双指标支配，在 8B 被 OmniQuant、AutoRound、TesseraQ 与 DPRQ 全部双指标支配。论文因此保留 GPTQ 作为经典二阶基线，但主要性能结论面对更强的可学习 PTQ。
+
+\subsection{离线预算与真实部署对象}
+
+\begin{table}[t]
+\centering
+\small
+\caption{主要方法的离线优化预算。公开方法按实际运行配置记录。}
+\label{tab:v16-budget}
+\begin{tabular}{lccc}
+\toprule
+方法 & 校准序列 & 每块更新/求解 & 检查点 \\
+\midrule
+GPTQModel-v7 & $128\times2048$ & 二阶顺序求解 & 1 \\
+AutoRound & $128\times2048$ & 200 & 1 \\
+OmniQuant & $128\times2048$ & 20 epochs & 1 \\
+DPRQ & $2\times(128\times2048)$ & $2\times200$+认证 & $2\rightarrow1$ \\
+TesseraQ & $256\times2048$ & 2500 & 1 \\
+SliderQuant & $128\times2048$ & 20 epochs/37 windows & $1\rightarrow0$ \\
+CIRS & $8+24$ validation segments & 36 singles+630 pairs+认证 & $2\rightarrow1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+DPRQ 离线成本高于一次 AutoRound，因为需要锚点与候选两个父 checkpoint，并执行完整模型验证前向。TesseraQ 使用更大优化预算并取得更好的 14B/Llama-8B 质量。本文不以预算差异抹去其结果，而是同时披露质量、位宽与成本。最终所有方法都只保留单一量化 checkpoint，DPRQ 不增加推理开销。
+
+Qwen3-14B OmniQuant 的量化与保存耗时 36,601.88 秒，32B 为 72,933.30 秒；14B TesseraQ 为 14,453.04 秒，32B TesseraQ 为 33,392.46 秒。70B GPTQ 锚点重建耗时 4 h 21 min；筛选、认证与最终六任务共耗时约 15 h 43 min。当前历史运行没有为全部方法统一记录端到端 GPU-hours，因此不使用不完整时间宣称训练效率 SOTA。最终模型通过 PPL、六任务和位宽门后，70B GPTQ 中间锚点与失败候选共删除约 58.09 GiB，仅保留最终 packed checkpoint 与审计记录。
+
+\subsection{QuaRot 前置变换的负结果}
+
+按照“先做 QuaRot，再训练/重构”的顺序，我们在 Llama-3.1-8B 上生成旋转模型后运行 TesseraQ。QuaRot--TesseraQ 的 WikiText-2 PPL 为 9.7905，明显差于未旋转 TesseraQ 的 8.4395。当前在线旋转加载路径尚未完成六任务部署验证，因此该结果不进入主表；它至少证明旋转不是可以无条件叠加的增益模块，也支持“局部或单模块改善不能脱离完整部署验证”的总体结论。

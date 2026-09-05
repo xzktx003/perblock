@@ -104,6 +104,65 @@ def _v15_evidence(repo_root: Path) -> dict[str, str]:
     }
 
 
+def _v16_evidence(repo_root: Path) -> dict[str, str]:
+    """Resolve the V16 CIRS and recent-baseline claims from saved artifacts."""
+
+    cirs_root = (
+        repo_root
+        / "code/research_propagation/results/qwen3_4b_w3_finite_resolution_cirs_20260906"
+    )
+    quality = json.loads((cirs_root / "quality_gate.json").read_text(encoding="utf-8"))
+    selection = json.loads(
+        (cirs_root / "finite_resolution_selection.json").read_text(encoding="utf-8")
+    )
+    interaction = json.loads(
+        (
+            repo_root
+            / "code/research_propagation/results/qwen3_4b_w3_interaction_risk_stratified_8x24_20260905/interaction_risk_selection.json"
+        ).read_text(encoding="utf-8")
+    )
+    slider = json.loads(
+        (
+            repo_root
+            / "code/public_baselines/results/sliderquant_qwen3_4b_w3_128x2048_e20_20260905/final_summary.json"
+        ).read_text(encoding="utf-8")
+    )
+    d2quant = json.loads(
+        (
+            repo_root
+            / "code/public_baselines/results/d2quant_qwen3_4b_w3_128x2048_i15_retry1_20260905/final_summary.json"
+        ).read_text(encoding="utf-8")
+    )
+    gate = selection["gate"]
+    screen_safe = sum(
+        bool(item["exact_screen_gate"]["accepted"])
+        for item in interaction["exact_screen_results"]
+    )
+    evidence = _v15_evidence(repo_root)
+    evidence.update(
+        {
+            "cirs_ppl": f'{quality["ppl"]:.4f}',
+            "cirs_macro_percent": f'{100.0 * quality["six_task_macro"]:.4f}',
+            "cirs_actual_bpw": f'{quality["actual_average_bits"]:.6f}',
+            "cirs_dprq_ppl": f'{quality["dprq_ppl"]:.4f}',
+            "cirs_dprq_macro_percent": f'{100.0 * quality["dprq_macro"]:.4f}',
+            "cirs_nll_improvement": f'{gate["deltas"]["nll_improvement"]:.6f}',
+            "cirs_margin_regression": f'{gate["deltas"]["mean_margin_violation"]:.6f}',
+            "cirs_flip_regression": f'{gate["deltas"]["confident_flip_rate"]:.6f}',
+            "cirs_margin_radius": f'{gate["resolution"]["margin_radius"]:.6f}',
+            "cirs_flip_radius": f'{gate["resolution"]["flip_rate_radius"]:.6f}',
+            "cirs_pair_count": str(interaction["measured_pair_count"]),
+            "cirs_negative_pair_count": str(interaction["negative_nll_interactions"]),
+            "cirs_exact_safe": f'{screen_safe}/{len(interaction["exact_screen_results"])}',
+            "cirs_not_dual_dominance": "不能写成双指标统治",
+            "slider_ppl": f'{slider["ppl"]:.4f}',
+            "slider_macro_percent": f'{100.0 * slider["six_task_macro"]:.4f}',
+            "d2quant_failed_ppl_scientific_prefix": f'{d2quant["ppl"]:.2e}'[:4],
+        }
+    )
+    return evidence
+
+
 def audit(main_tex: Path, repo_root: Path) -> dict[str, object]:
     sources = collect_tex_sources(main_tex)
     source_text = "\n".join(path.read_text(encoding="utf-8") for path in sources)
@@ -150,6 +209,8 @@ def audit(main_tex: Path, repo_root: Path) -> dict[str, object]:
         }
     elif source_version == 15:
         expected_literals = _v15_evidence(repo_root)
+    elif source_version == 16:
+        expected_literals = _v16_evidence(repo_root)
     else:
         expected_literals = {}
     missing_evidence_literals = {

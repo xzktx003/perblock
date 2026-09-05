@@ -279,6 +279,7 @@ def mean_nll_teacher_risk(
         "top1_agreement": float(totals["agreements"]) / tokens,
         "fragile_top1_agreement": float(totals["fragile_agreements"])
         / fragile_tokens,
+        "confident_tokens": confident_tokens,
         "confident_flips": int(totals["confident_flips"]),
         "confident_flip_rate": float(totals["confident_flips"])
         / confident_tokens,
@@ -593,11 +594,8 @@ def main() -> None:
         {
             "anchor": args.anchor,
             "candidate": args.candidate,
-            "teacher": (
-                args.teacher
-                if args.teacher
-                else "frozen_anchor_top2" if args.anchor_as_teacher else None
-            ),
+            "teacher": args.teacher
+            or ("frozen_anchor_top2" if args.anchor_as_teacher else None),
             "anchor_loader": args.anchor_loader,
             "candidate_loader": args.candidate_loader,
             "gptq_backend": (

@@ -5,6 +5,7 @@ import pytest
 from research_propagation.audit_paper_sources import (
     _brace_balance,
     _source_version,
+    _v16_evidence,
     collect_tex_sources,
 )
 
@@ -33,3 +34,12 @@ def test_brace_balance_ignores_comments_and_escaped_braces() -> None:
 def test_source_version_uses_versioned_main_stem() -> None:
     assert _source_version(Path("qdq_trust_v15.tex")) == 15
     assert _source_version(Path("paper.tex")) is None
+
+
+def test_v16_evidence_is_resolved_from_machine_artifacts() -> None:
+    repo_root = Path(__file__).resolve().parents[3]
+    evidence = _v16_evidence(repo_root)
+    assert evidence["cirs_ppl"] == "11.7515"
+    assert evidence["cirs_exact_safe"] == "14/36"
+    assert evidence["slider_ppl"] == "12.4423"
+    assert evidence["d2quant_failed_ppl_scientific_prefix"] == "2.61"

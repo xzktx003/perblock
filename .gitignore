@@ -66,6 +66,10 @@ artifacts/
 data/
 datasets/
 third_party/
+!code/figures/data/
+!code/figures/data/*.csv
+code/public_baselines/d2quant_data/
+code/public_baselines/sliderquant_cache/
 *.npy
 *.npz
 *.parquet

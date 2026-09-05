@@ -1,0 +1,54 @@
+\section{引言}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.93\textwidth]{img/conditional_value_reversal_v16.pdf}
+  \caption{核心观察：量化块没有与上下文无关的固有价值。横纵轴是同一块在正向与反向组合中的 NLL 改善；红点表示符号翻转，菱形表示完整风险门的决定也改变。}
+  \label{fig:v16-conditional-value}
+\end{figure*}
+
+大语言模型自回归生成时需要反复从显存读取权重。对于小 batch 解码，模型容量与权重带宽往往比峰值算力更早成为资源墙。权重量化把 BF16/FP16 权重映射到低比特表示，在不改变网络深度和宽度的前提下减少存储与权重搬运。GPTQ、AWQ、OmniQuant、AutoRound 与 TesseraQ 分别通过二阶补偿、显著通道保护、等价变换、舍入优化和块重构推进后训练量化（PTQ）~\citep{frantar2022gptq,lin2023awq,shao2023omniquant,cheng2023autoround,li2024tesseraq}。
+
+这些方法虽优化细节不同，却常共享一个决策假设：若某一层或块在校准激活上的重构误差更小，就应把该更新写入最终模型。这个假设把优化代理与部署决策视为同一问题。设冻结权重为 $W$，量化器参数为 $\phi$，真实部署权重为
+\begin{equation}
+  \widehat W(\phi)=Q_{\phi}(W),
+  \label{eq:v16-deployment-weight}
+\end{equation}
+其中 $Q_{\phi}$ 同时包含截断、尺度、整数映射、舍入、序列化与反量化。连续参数的小变化可能跨越离散码边界；前层扰动还会改变后续所有块看到的输入分布。一个块的价值因而不仅由自身重构误差决定，还取决于其深度、当前模型已经接受的其他块，以及误差如何经过下游 Jacobian 放大、抵消或改变决策边界。
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{img/figure1_llama70b_proxy_failure_v15.pdf}
+  \caption{Llama 3 70B W3 上的代理--部署反转。左：200-step 优化显著降低局部重构损失，完整模型 PPL 却比相同打包链路的 RTN 高三个数量级；可信域投影能抑制而不能消除退化。右：80 个候选块中有 45 个单独改善筛选 NLL，但它们全部违反预注册的锚点 margin 风险门。更好的局部代理值并不等价于更安全的部署动作。}
+  \label{fig:v16-70b-proxy-failure}
+\end{figure*}
+
+图~\ref{fig:v16-70b-proxy-failure} 给出本文最强的失效实例。在 Meta Llama 3 70B、对称 W3/G128 和 Pile $128\times2048$ 下，未修改 AutoRound API 把第 0 块重构损失从 0.000512 降至 0.000001、第 79 块从 0.063772 降至 0.034379，完整 WikiText-2 PPL 却达到 6201.41。相同 pack/load 链路的纯 RTN 为 9.26，完整预算 GPTQModel-v7 为 7.56；四种真实线性层形状的 pack/dequant 相对 $L_2$ 误差仅为 $3.36\times10^{-4}$--$3.42\times10^{-4}$。因此模型固有不可量化、W3 位布局损坏和仓库审计 hook 均不能解释该现象，剩余证据指向：局部学习轨迹跨过了完整模型的部署悬崖。
+
+这并非单模型异常。我们在较小尺度还观察到一种更温和但稳定的组合失效：
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{img/dprq_failure_phenomenon_v13.pdf}
+  \caption{跨模型的局部组合失效。五个较小模型的完整逐块优化候选均未同时改善强 AutoRound 参考，但少量候选块仍能在完整模型上下文中通过认证。局部动作的价值是稀疏、条件化且不可无条件累加的。}
+  \label{fig:v16-phenomenon}
+\end{figure*}
+
+图~\ref{fig:v16-phenomenon} 显示，逐块优化产生的完整候选在 Qwen3-4B/8B/14B/32B 与 Llama-3.1-8B 上双指标胜率为 $0/5$。Qwen3-14B 的完整候选使 PPL 恶化 1.27\%、宏平均下降 0.16 个百分点，但其中第 10 块单独写回参考模型时反而同时改善两项指标。Qwen3-32B 更极端：完整候选使 PPL 恶化 18.87\%、宏平均下降 4.78 个百分点；64 个候选块中只有 7 个进入独立短名单，最终仅 1 个通过严格认证。候选生成器并非完全无效；错误的是把所有局部更新当作同质、独立、可加的收益。
+
+我们还检验了一个更直接的替代解释：也许失败只来自训练态量化参数没有被精确写入部署格式。固定全部 W3 code 和 zero-point 后，我们把 Qwen3-14B 每组 scale 替换为其在 FP16 部署网格上的精确最小二乘点。该操作将部署 QDQ SSE 从 132.03 降至 5.38，但 PPL 从 9.563720 变为 9.563826，六任务宏平均仅从 72.3615\% 变为 72.4493\%。部署数值闭合是正确实现的必要条件，却不是完整模型质量的充分条件。继续增加局部损失复杂度，无法回答局部动作能否安全组成最终模型。
+
+图~\ref{fig:v16-conditional-value} 将上述失效推进一步：4B/8B/14B/32B 分别有 3/36、2/36、4/40 与 2/7 个块在两种已接受集合下改变 NLL 边际值符号。固定层分数甚至无法稳定判断一个块是有益还是有害。我们保留已经很强的同拓扑量化锚点，并先由 DPRQ 在真实 QDQ 权重空间控制候选位移。随后 CIRS 用单块和成对反事实构造离散二阶集合风险，以 $O(L^2)$ 查询近似指数组合；按集合基数分层精确校验以控制高阶截断偏差；最终用随有效 token 数收缩的有限样本分辨率认证冻结提案。该扩展直接回答条件价值翻转，而不是增加新的局部 loss。
+
+DPRQ 改善的资源对象是相同部署负载下的质量--存储 Pareto，而不是未经测量的 kernel 加速。最终只保留一个标准 packed W3 checkpoint，与参考模型使用相同整数码、group scale/zero-point 布局和推理算子；额外推理参数、动态分支与 token 级计算均为零。本文没有 native W3 kernel 吞吐数据，因此不把平均位宽相同自动解释为端到端延迟相同。
+
+公平比较建立在端到端平均位宽而非名义 W3 上。embedding、lm head、norm、group scale、zero-point、\texttt{g\_idx} 与 INT32 打包对齐都会进入最终 payload。Qwen3-4B/8B/14B/32B 主方法的实际平均位宽分别为 4.3918、5.1018、4.5027 和 3.7590 bit/parameter；Llama 3 70B 的 GPTQ/DPRQ 为 3.5343 bit/parameter。差异来自未量化 BF16 参数占比与标准打包元数据，而不是把 W3 矩阵换成更高位宽。
+
+本文贡献如下：
+\begin{itemize}
+  \item 揭示并跨两个模型族、4B--70B 验证“局部代理--完整部署行为错位”：70B 上局部重构 loss 下降而 PPL 恶化三个数量级；五个较小模型的完整候选双指标胜率为 $0/5$，但条件有益块稀疏存在。
+  \item 通过 pack/dequant、纯 RTN、未修改 API 与固定码配对四类反事实排除实现损坏和部署网格误差；即使 14B 局部部署 SSE 降低 95.92\%，PPL 仍基本不变。
+  \item 提出 DPRQ：同拓扑强锚点、真实部署权重位移约束、完整模型三目标条件认证、互斥筛选--认证和空集回退共同组成零推理开销的离线模型选择方法。
+  \item 揭示条件价值符号翻转，提出 CIRS 的离散二阶交互、基数分层精确校验与有限分辨率风险门；三者分别对应不可加性、高阶截断偏差与有限样本误判。
+  \item 在六个模型上报告 PPL-2048、六任务与实际平均位宽；4B CIRS 在 4.3918 实际 bit 下取得 66.1725\% 宏平均，与 PPL 最优的 DPRQ 构成 Pareto 前沿，并补充 D$^2$Quant 与 SliderQuant 的同协议负结果。
+\end{itemize}
