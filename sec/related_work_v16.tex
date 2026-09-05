@@ -1,0 +1,18 @@
+\section{相关工作}
+
+SliderQuant 用跨层滑动窗口与渐进量化比例联合恢复相邻块，代表近期训练型 PTQ 的强候选生成路线~\citep{wang2026sliderquant}；D$^2$Quant 则按投影类型分解权重量化难度~\citep{yan2026d2quant}。二者仍以产生更好的量化候选为目标。CIRS 研究与候选优化正交的集合决策问题：同一候选块的终端价值为何随已接受集合改变，以及如何在冻结部署格式下认证组合。第~\ref{sec:v16-experiment} 节在统一 Qwen3-4B W3 协议下复现二者，不把其模块拼接成本文创新。
+
+\paragraph{标量权重后训练量化。}
+GPTQ 使用近似 Hessian 在顺序量化权重列时补偿未量化列~\citep{frantar2022gptq}；AWQ 根据激活统计保护显著通道~\citep{lin2023awq}；OmniQuant 联合学习截断范围与等价变换~\citep{shao2023omniquant}；AutoRound 用符号梯度优化舍入与截断~\citep{cheng2023autoround}。这些方法代表经典二阶、显著性和可学习舍入路线。本文不把 GPTQ 当作唯一强对手：四个 Qwen3 尺度都用 $128\times2048$ 完整校准预算重新运行 GPTQModel-v7，并同时比较公开 OmniQuant、完整预算 AutoRound 与更高预算 TesseraQ。
+
+\paragraph{块重构与轻量训练。}
+TesseraQ 通过渐进硬化的自适应舍入与 scale 优化提高 INT2/3/4 块重构质量~\citep{li2024tesseraq}。VQRound 以向量化重参数对舍入状态进行轻量端到端优化~\citep{zhou2026vqround}。它们说明更充分的候选训练可以提高质量上限。DPRQ 研究一个正交问题：给定两份同格式量化解，局部候选块是否能安全进入当前完整模型。14B 与 Llama-8B 上 TesseraQ 仍优于 DPRQ，说明候选质量与条件认证是两个互补维度，而不是用认证替代更强优化器。
+
+\paragraph{等价变换、旋转与激活修正。}
+QuaRot 用函数等价旋转分散离群值，SpinQuant 进一步学习旋转~\citep{ashkboos2024quarot,liu2025spinquant}。D$^2$Quant、FOCUS、BATQuant 与 CAT-Q 分别针对 down-projection、FP4 block scale、MXFP4 变换和三值量化空间设计表示修正~\citep{yan2026d2quant,yan2026focus,li2026batquant,wang2026catq}。这些方法改变“什么表示更容易量化”；DPRQ 保持整数 W3 拓扑与运行时格式不变，关注“一个已经生成的局部解是否应写入完整部署模型”。
+
+\paragraph{训练型低比特方法。}
+ReQAT 与 QUASAR 使用更多数据、更多可训练权重或量化感知训练降低极低位宽损失下界~\citep{lee2026reqat,counathe2026quasar}。其训练 token、可训练参数和数值格式与本文 quantizer-only W3 PTQ 不同。本文将它们作为邻近方向讨论，不把原论文数字直接混入同协议主表，也不声称跨训练预算或跨数值格式 SOTA。
+
+\paragraph{模型组合与验证选择。}
+层替换、模型融合和动态路由常使用独立层分数，或在推理时保留多个分支。DPRQ 每次替换都在当前完整量化模型中重新评估，因此同一块可随已接受集合改变价值；最终只输出单一 checkpoint。筛选集只发现候选，互斥认证集决定最终组合，测试集始终在模型冻结后打开。

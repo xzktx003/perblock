@@ -1,0 +1,61 @@
+diff --git a/datautils.py b/datautils.py
+--- a/datautils.py
++++ b/datautils.py
+@@ -1,9 +1,10 @@
+ import pdb
+ from transformers import AutoTokenizer
+-from datasets import load_dataset
++from datasets import load_dataset, load_from_disk
+ import numpy as np
+ import torch
+ import random
++import os
+
+ c4_path = "/SliderQuant/datasets_local/c4"
+
+@@ -14,8 +15,13 @@ def set_seed(seed):
+
+ def get_wikitext2(nsamples, seed, seqlen, model):
+     print(f"get_wikitext2 from_start:False")
+-    traindata = load_dataset('Salesforce/wikitext', 'wikitext-2-raw-v1', split='train')
+-    testdata = load_dataset('Salesforce/wikitext', 'wikitext-2-raw-v1', split='test')
++    local_root = os.environ.get("SLIDERQUANT_DATA_ROOT")
++    if local_root:
++        traindata = load_from_disk(os.path.join(local_root, "wikitext/traindata"))
++        testdata = load_from_disk(os.path.join(local_root, "wikitext/testdata"))
++    else:
++        traindata = load_dataset('Salesforce/wikitext', 'wikitext-2-raw-v1', split='train')
++        testdata = load_dataset('Salesforce/wikitext', 'wikitext-2-raw-v1', split='test')
+
+     tokenizer = AutoTokenizer.from_pretrained(model, use_fast=False)
+     trainenc = tokenizer("\n\n".join(traindata['text']), return_tensors='pt')
+diff --git a/models/LMClass.py b/models/LMClass.py
+--- a/models/LMClass.py
++++ b/models/LMClass.py
+@@ -25,6 +25,10 @@ class LMClass(BaseLM):
+         config = AutoConfig.from_pretrained(
+             self.model_name, attn_implementation=args.attn_implementation,trust_remote_code=True
+         )
++        # Transformers 4.52 exposes Qwen3's TP plan while torch<2.5 has no TP registry.
++        # This experiment is single-GPU, so the unused plan must be disabled at load time.
++        if config.model_type in {"qwen3", "qwen3_moe"}:
++            config.base_model_tp_plan = None
+
+         self.tokenizer = AutoTokenizer.from_pretrained(self.model_name, use_fast=False,legacy=False)
+         torch_dtype = torch.bfloat16 if args.use_bfloat16 is True else torch.float16
+diff --git a/utils.py b/utils.py
+--- a/utils.py
++++ b/utils.py
+@@ -2,7 +2,11 @@ import torch
+ # from torch._six import inf
+ from math import inf
+ import logging
+-from termcolor import colored
++try:
++    from termcolor import colored
++except ImportError:
++    def colored(text, *_args, **_kwargs):
++        return text
+ import sys
+ import os
+ import time

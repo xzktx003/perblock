@@ -1,0 +1,64 @@
+diff --git a/d2quant/model_utils.py b/d2quant/model_utils.py
+--- a/d2quant/model_utils.py
++++ b/d2quant/model_utils.py
+@@ -60,7 +60,7 @@ def get_llama(model_name, hf_token):
+     torch.nn.init.uniform_ = skip
+     torch.nn.init.normal_ = skip
+     model = transformers.LlamaForCausalLM.from_pretrained(
+-        model_name, dtype="auto", token=hf_token, low_cpu_mem_usage=True
++        model_name, torch_dtype="auto", token=hf_token, low_cpu_mem_usage=True
+     )
+     model.seqlen = 2048
+     logging.info(
+@@ -74,7 +74,10 @@ def get_qwen(model_name, hf_token):
+     torch.nn.init.uniform_ = skip
+     torch.nn.init.normal_ = skip
++    model_config = transformers.AutoConfig.from_pretrained(model_name, token=hf_token)
++    # Transformers 4.52 exposes Qwen3's TP plan while torch<2.5 has no TP registry.
++    model_config.base_model_tp_plan = None
+     model = transformers.AutoModelForCausalLM.from_pretrained(
+-        model_name, dtype="auto", token=hf_token, low_cpu_mem_usage=True
++        model_name, config=model_config, torch_dtype="auto", token=hf_token, low_cpu_mem_usage=True
+     )
+     model.seqlen = 2048
+     logging.info(
+@@ -88,7 +88,7 @@ def get_opt(model_name):
+     torch.nn.init.uniform_ = skip
+     torch.nn.init.normal_ = skip
+     model = transformers.OPTForCausalLM.from_pretrained(
+-        model_name, dtype="auto", low_cpu_mem_usage=True
++        model_name, torch_dtype="auto", low_cpu_mem_usage=True
+     )
+     model.seqlen = model.config.max_position_embeddings
+     logging.info(
+diff --git a/d2quant/quantization/pipeline.py b/d2quant/quantization/pipeline.py
+--- a/d2quant/quantization/pipeline.py
++++ b/d2quant/quantization/pipeline.py
+@@ -205,7 +205,7 @@ def quantize_model(model, dataloader, dev, args, logger):
+             raise ValueError
+
+     if "qwen" in args.model.lower():
+-        attention_type = layers[0].attention_type
++        attention_type = getattr(layers[0], "attention_type", None)
+     else:
+         attention_type = None
+
+diff --git a/d2quant/quantization/dsq_3bit.py b/d2quant/quantization/dsq_3bit.py
+--- a/d2quant/quantization/dsq_3bit.py
++++ b/d2quant/quantization/dsq_3bit.py
+@@ -78,7 +78,14 @@ def fit_dual_scale_3bit(
+
+         # Solve G * r = rhs (batched)
+         # torch.linalg.solve expects [m,3,3] and [m,3] -> [m,3]
+-        r_raw = torch.linalg.solve(G, rhs)
++        r_raw, info = torch.linalg.solve_ex(G, rhs, check_errors=False)
++        singular = info.ne(0)
++        if singular.any():
++            # Preserve the unregularized least-squares objective: only rank-deficient
++            # 3x3 systems use the Moore-Penrose minimum-norm solution.
++            r_raw[singular] = torch.matmul(
++                torch.linalg.pinv(G[singular]), rhs[singular].unsqueeze(-1)
++            ).squeeze(-1)
+
+         r0_raw = r_raw[:, 0]
+         r1_raw = r_raw[:, 1]
