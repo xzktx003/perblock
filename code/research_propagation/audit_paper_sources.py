@@ -13,6 +13,13 @@ from pathlib import Path
 INPUT_RE = re.compile(r"\\input\{([^}]+)\}")
 CITE_RE = re.compile(r"\\cite[pt]?\{([^}]+)\}")
 BIB_KEY_RE = re.compile(r"^@\w+\{([^,]+),", re.MULTILINE)
+GRAPHICS_RE = re.compile(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}")
+LABEL_RE = re.compile(r"\\label\{([^}]+)\}")
+REF_RE = re.compile(r"\\(?:eqref|ref)\{([^}]+)\}")
+BEGIN_RE = re.compile(r"\\begin\{([^}]+)\}")
+END_RE = re.compile(r"\\end\{([^}]+)\}")
+VERSION_RE = re.compile(r"_v(\d+)$")
+MARKDOWN_IMAGE_RE = re.compile(r"!\[[^]]*\]\(([^)]+)\)")
 
 
 def _resolve_tex_path(root: Path, raw: str) -> Path:
@@ -56,9 +63,51 @@ def _round_percent(value: float) -> str:
     return f"{100.0 * value:.2f}"
 
 
+def _source_version(main_tex: Path) -> int | None:
+    match = VERSION_RE.search(main_tex.stem)
+    return int(match.group(1)) if match else None
+
+
+def _v15_evidence(repo_root: Path) -> dict[str, str]:
+    """Resolve the V15 70B claims from formal machine-readable artifacts."""
+
+    result_root = (
+        repo_root
+        / "code/research_propagation/results/llama3_70b_w3_dprq_gptq_anchor_certified_20260904-222500"
+    )
+    quality = json.loads((result_root / "quality_gate.json").read_text(encoding="utf-8"))
+    screen = json.loads((result_root / "screen.json").read_text(encoding="utf-8"))
+    candidate = json.loads(
+        (
+            repo_root
+            / "code/research_propagation/results/llama3_70b_w3_dprq_candidate_128x2048_i200_20260904-124200/wikitext2_ppl_full.json"
+        ).read_text(encoding="utf-8")
+    )
+    autoround = json.loads(
+        (
+            repo_root
+            / "code/research_propagation/results/llama3_70b_w3_autoround_reference_i200_auto_round_20260904-085841/wikitext2_ppl_full.json"
+        ).read_text(encoding="utf-8")
+    )
+    positive_blocks = sum(
+        float(item["deltas"]["nll_improvement"]) >= 1e-5
+        for item in screen["decisions"]
+    )
+    return {
+        "llama70b_final_ppl": f'{quality["ppl"]:.4f}',
+        "llama70b_macro_percent": f'{100.0 * quality["six_task_macro"]:.4f}',
+        "llama70b_packed_bpw": f'{quality["packed_average_bits"]:.6f}',
+        "llama70b_candidate_ppl": f'{candidate["perplexity"]:.4f}',
+        "llama70b_autoround_ppl": f'{autoround["perplexity"]:.4f}',
+        "llama70b_positive_screen_blocks": f"{positive_blocks} 个",
+        "llama70b_empty_fallback": "0/80",
+    }
+
+
 def audit(main_tex: Path, repo_root: Path) -> dict[str, object]:
     sources = collect_tex_sources(main_tex)
     source_text = "\n".join(path.read_text(encoding="utf-8") for path in sources)
+    source_version = _source_version(main_tex)
     unbalanced = [
         str(path.relative_to(repo_root))
         for path in sources
@@ -75,43 +124,49 @@ def audit(main_tex: Path, repo_root: Path) -> dict[str, object]:
     }
     missing_citations = sorted(cited_keys - bib_keys)
 
-    generation = json.loads(
-        (
-            repo_root
-            / "code/research_propagation/results/generation_qwen3_4b_w3_s42_20260822/paired_summary.json"
-        ).read_text(encoding="utf-8")
-    )
-    w2 = json.loads(
-        (
-            repo_root
-            / "code/research_propagation/results/qwen3_4b_instruct_w2_s42_best_20260822-1938/ppl_summary.json"
-        ).read_text(encoding="utf-8")
-    )
-    expected_literals = {
-        "gsm8k_baseline_flexible": _round_percent(
-            generation["baseline"]["flexible_exact_match"]
-        ),
-        "gsm8k_candidate_flexible": _round_percent(
-            generation["candidate"]["flexible_exact_match"]
-        ),
-        "gsm8k_flexible_gain": f'{100.0 * generation["difference_candidate_minus_baseline"]["flexible_exact_match"]:.2f}',
-        "w2_baseline_test_ppl": f'{w2["baseline_test_ppl"]:.2f}',
-        "w2_candidate_test_ppl": f'{w2["candidate_test_ppl"]:.2f}',
-    }
+    if source_version == 2:
+        generation = json.loads(
+            (
+                repo_root
+                / "code/research_propagation/results/generation_qwen3_4b_w3_s42_20260822/paired_summary.json"
+            ).read_text(encoding="utf-8")
+        )
+        w2 = json.loads(
+            (
+                repo_root
+                / "code/research_propagation/results/qwen3_4b_instruct_w2_s42_best_20260822-1938/ppl_summary.json"
+            ).read_text(encoding="utf-8")
+        )
+        expected_literals = {
+            "gsm8k_baseline_flexible": _round_percent(
+                generation["baseline"]["flexible_exact_match"]
+            ),
+            "gsm8k_candidate_flexible": _round_percent(
+                generation["candidate"]["flexible_exact_match"]
+            ),
+            "gsm8k_flexible_gain": f'{100.0 * generation["difference_candidate_minus_baseline"]["flexible_exact_match"]:.2f}',
+            "w2_baseline_test_ppl": f'{w2["baseline_test_ppl"]:.2f}',
+            "w2_candidate_test_ppl": f'{w2["candidate_test_ppl"]:.2f}',
+        }
+    elif source_version == 15:
+        expected_literals = _v15_evidence(repo_root)
+    else:
+        expected_literals = {}
     missing_evidence_literals = {
         name: literal
         for name, literal in expected_literals.items()
         if literal not in source_text
     }
 
+    suffix = f"_v{source_version}" if source_version is not None else ""
     required_inputs = {
-        "sec/abstract_v2.tex",
-        "sec/introduction_v2.tex",
-        "sec/related_work_v2.tex",
-        "sec/method_v2.tex",
-        "sec/experiment_v2.tex",
-        "sec/conclusion_v2.tex",
-        "appendix/additional_results_v2.tex",
+        f"sec/abstract{suffix}.tex",
+        f"sec/introduction{suffix}.tex",
+        f"sec/related_work{suffix}.tex",
+        f"sec/method{suffix}.tex",
+        f"sec/experiment{suffix}.tex",
+        f"sec/conclusion{suffix}.tex",
+        f"appendix/additional_results{suffix}.tex",
     }
     source_relpaths = {str(path.relative_to(repo_root)) for path in sources}
     missing_required_inputs = sorted(required_inputs - source_relpaths)
@@ -125,7 +180,7 @@ def audit(main_tex: Path, repo_root: Path) -> dict[str, object]:
         "appendix",
         "template",
         "papers",
-        "papers/paper_zh_v2.md",
+        f"papers/paper_zh{suffix}.md",
         "references.bib",
         "template/iclr2026_conference.sty",
         "template/iclr2026_conference.bst",
@@ -135,6 +190,57 @@ def audit(main_tex: Path, repo_root: Path) -> dict[str, object]:
         for artifact in required_artifacts
         if not (repo_root / artifact).exists()
     )
+    markdown_path = repo_root / f"papers/paper_zh{suffix}.md"
+    markdown_text = markdown_path.read_text(encoding="utf-8") if markdown_path.is_file() else ""
+    required_markdown_sections = {
+        "abstract": "## 摘要",
+        "introduction": "## 1. 引言",
+        "related_work": "## 2. 相关工作",
+        "method": "## 3. 方法",
+        "experiment": "## 5. 实验结果",
+        "conclusion": "## 7. 结论",
+        "references": "## 参考文献",
+    }
+    missing_markdown_sections = sorted(
+        name
+        for name, heading in required_markdown_sections.items()
+        if heading not in markdown_text
+    )
+    missing_markdown_evidence_literals = {
+        name: literal
+        for name, literal in expected_literals.items()
+        if literal not in markdown_text
+    }
+    markdown_images = sorted(set(MARKDOWN_IMAGE_RE.findall(markdown_text)))
+    missing_markdown_images = sorted(
+        raw
+        for raw in markdown_images
+        if not (markdown_path.parent / raw).resolve().is_file()
+    )
+    graphics = sorted(set(GRAPHICS_RE.findall(source_text)))
+    missing_graphics = sorted(
+        raw for raw in graphics if not (repo_root / raw).is_file()
+    )
+    labels = LABEL_RE.findall(source_text)
+    duplicate_labels = sorted({label for label in labels if labels.count(label) > 1})
+    references = {ref for ref in REF_RE.findall(source_text) if not ref.startswith("#")}
+    missing_label_references = sorted(references - set(labels))
+    environment_mismatches = []
+    for path in sources:
+        text = path.read_text(encoding="utf-8")
+        begins = BEGIN_RE.findall(text)
+        ends = END_RE.findall(text)
+        names = sorted(set(begins) | set(ends))
+        for name in names:
+            if begins.count(name) != ends.count(name):
+                environment_mismatches.append(
+                    {
+                        "file": str(path.relative_to(repo_root)),
+                        "environment": name,
+                        "begin": begins.count(name),
+                        "end": ends.count(name),
+                    }
+                )
     compiler = next(
         (
             name
@@ -150,9 +256,17 @@ def audit(main_tex: Path, repo_root: Path) -> dict[str, object]:
         or missing_evidence_literals
         or missing_required_inputs
         or missing_required_artifacts
+        or missing_graphics
+        or duplicate_labels
+        or missing_label_references
+        or environment_mismatches
+        or missing_markdown_sections
+        or missing_markdown_evidence_literals
+        or missing_markdown_images
     )
     return {
         "main_tex": str(main_tex.relative_to(repo_root)),
+        "source_version": source_version,
         "passed": passed,
         "source_files": sorted(source_relpaths),
         "unbalanced_braces": unbalanced,
@@ -160,6 +274,16 @@ def audit(main_tex: Path, repo_root: Path) -> dict[str, object]:
         "missing_evidence_literals": missing_evidence_literals,
         "missing_required_inputs": missing_required_inputs,
         "missing_required_artifacts": missing_required_artifacts,
+        "markdown_source": str(markdown_path.relative_to(repo_root)),
+        "missing_markdown_sections": missing_markdown_sections,
+        "missing_markdown_evidence_literals": missing_markdown_evidence_literals,
+        "markdown_images": markdown_images,
+        "missing_markdown_images": missing_markdown_images,
+        "graphics": graphics,
+        "missing_graphics": missing_graphics,
+        "duplicate_labels": duplicate_labels,
+        "missing_label_references": missing_label_references,
+        "environment_mismatches": environment_mismatches,
         "expected_evidence_literals": expected_literals,
         "latex_compiler_available": compiler is not None,
         "latex_compiler": compiler,
