@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="dprq-overview-title dprq-overview-desc">
+  <title id="dprq-overview-title">DPRQ 部署投影与风险认证量化流程</title>
+  <desc id="dprq-overview-desc">模型与校准数据生成同格式强 PTQ 锚点和部署投影候选，固定决策参考可以是全精度教师或冻结锚点；候选经过互斥数据上的筛选与三目标认证，最后冻结为单一 packed W3 检查点。</desc>
+  <defs>
+    <style>@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap');</style>
+    <marker id="dprq-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0 0,8 4,0 8" fill="#666666"/>
+    </marker>
+    <marker id="dprq-arrow-accent" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0 0,8 4,0 8" fill="#d2a36c"/>
+    </marker>
+    <marker id="dprq-arrow-link" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0 0,8 4,0 8" fill="#3fc6ff"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="720" fill="#f7f7f9"/>
+  <text x="48" y="48" fill="#666666" font-family="'Geist Mono', monospace" font-size="8" font-weight="600" letter-spacing="1.6">METHOD OVERVIEW · W3A16/G128</text>
+  <text x="48" y="80" fill="#1d1d1f" font-family="'FandolSong', 'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="28" font-weight="700">从局部量化更新到可认证的部署决策</text>
+  <text x="48" y="108" fill="#666666" font-family="'FandolSong', 'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12">候选生成负责探索；完整模型风险门禁决定哪些离散块真正进入最终检查点</text>
+
+  <!-- stage guides -->
+  <line x1="48" y1="144" x2="1232" y2="144" stroke="rgba(29,29,31,0.12)" stroke-width="1"/>
+  <text x="128" y="164" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8" letter-spacing="1.2">01 INPUT</text>
+  <text x="380" y="164" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8" letter-spacing="1.2">02 TWO PARENTS</text>
+  <text x="620" y="164" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8" letter-spacing="1.2">03 SCREEN</text>
+  <text x="844" y="164" text-anchor="middle" fill="#d2a36c" font-family="'Geist Mono',monospace" font-size="8" font-weight="600" letter-spacing="1.2">04 CERTIFY</text>
+  <text x="1080" y="164" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8" letter-spacing="1.2">05 FREEZE</text>
+
+  <!-- connectors: drawn before nodes -->
+  <path d="M 232 328 H 264 Q 272 328 272 320 V 252 Q 272 244 280 244 H 304" fill="none" stroke="#666666" stroke-width="1.2" marker-end="url(#dprq-arrow)"/>
+  <path d="M 232 352 H 280 Q 288 352 288 360 V 436 Q 288 444 296 444 H 304" fill="none" stroke="#666666" stroke-width="1.2" marker-end="url(#dprq-arrow)"/>
+  <path d="M 464 228 H 492 Q 500 228 500 236 V 308 Q 500 316 508 316 H 536" fill="none" stroke="#666666" stroke-width="1.2" marker-end="url(#dprq-arrow)"/>
+  <path d="M 464 444 H 492 Q 500 444 500 436 V 364 Q 500 356 508 356 H 536" fill="none" stroke="#666666" stroke-width="1.2" marker-end="url(#dprq-arrow)"/>
+  <line x1="696" y1="336" x2="760" y2="336" stroke="#d2a36c" stroke-width="1.6" marker-end="url(#dprq-arrow-accent)"/>
+  <line x1="928" y1="336" x2="984" y2="336" stroke="#d2a36c" stroke-width="1.6" marker-end="url(#dprq-arrow-accent)"/>
+  <line x1="1072" y1="384" x2="1072" y2="492" stroke="#666666" stroke-width="1.2" marker-end="url(#dprq-arrow)"/>
+  <path d="M 464 260 H 480 Q 488 260 488 252 V 192 Q 488 184 496 184 H 1056 Q 1064 184 1064 192 V 280" fill="none" stroke="#666666" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dprq-arrow)"/>
+
+  <!-- connector labels with masks and clear gaps -->
+  <rect x="472" y="276" width="88" height="16" rx="4" fill="#f7f7f9"/>
+  <text x="516" y="288" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">同格式 W3</text>
+  <rect x="704" y="304" width="48" height="16" rx="4" fill="#f7f7f9"/>
+  <text x="728" y="316" text-anchor="middle" fill="#d2a36c" font-family="'Geist Mono',monospace" font-size="8">短名单</text>
+  <rect x="932" y="304" width="48" height="16" rx="4" fill="#f7f7f9"/>
+  <text x="956" y="316" text-anchor="middle" fill="#d2a36c" font-family="'Geist Mono',monospace" font-size="8">通过</text>
+  <rect x="744" y="192" width="96" height="16" rx="4" fill="#f7f7f9"/>
+  <text x="792" y="204" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">空集 / 不通过</text>
+
+  <!-- input node -->
+  <rect x="72" y="300" width="160" height="80" rx="8" fill="#f7f7f9"/>
+  <rect x="72" y="300" width="160" height="80" rx="8" fill="rgba(29,29,31,0.03)" stroke="rgba(29,29,31,0.30)" stroke-width="1"/>
+  <rect x="84" y="312" width="36" height="16" rx="4" fill="rgba(29,29,31,0.08)"/>
+  <text x="102" y="324" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">INPUT</text>
+  <text x="152" y="344" text-anchor="middle" fill="#1d1d1f" font-family="'FandolSong', 'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600">模型与校准数据</text>
+  <text x="152" y="364" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">FP / anchor reference</text>
+
+  <!-- anchor node -->
+  <rect x="304" y="204" width="160" height="80" rx="8" fill="#f7f7f9"/>
+  <rect x="304" y="204" width="160" height="80" rx="8" fill="#ffffff" stroke="#1d1d1f" stroke-width="1"/>
+  <rect x="316" y="216" width="44" height="16" rx="4" fill="rgba(29,29,31,0.08)"/>
+  <text x="338" y="228" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">ANCHOR</text>
+  <text x="384" y="248" text-anchor="middle" fill="#1d1d1f" font-family="'FandolSong', 'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600">强量化锚点</text>
+  <text x="384" y="268" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">strong PTQ · packed W3</text>
+
+  <!-- candidate node -->
+  <rect x="304" y="404" width="160" height="80" rx="8" fill="#f7f7f9"/>
+  <rect x="304" y="404" width="160" height="80" rx="8" fill="#ffffff" stroke="#1d1d1f" stroke-width="1"/>
+  <rect x="316" y="416" width="60" height="16" rx="4" fill="rgba(29,29,31,0.08)"/>
+  <text x="346" y="428" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">CANDIDATE</text>
+  <text x="384" y="448" text-anchor="middle" fill="#1d1d1f" font-family="'FandolSong', 'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600">部署投影候选</text>
+  <text x="384" y="468" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">round · clip · scale only</text>
+
+  <!-- screening node -->
+  <rect x="536" y="296" width="160" height="80" rx="8" fill="#f7f7f9"/>
+  <rect x="536" y="296" width="160" height="80" rx="8" fill="#ffffff" stroke="#1d1d1f" stroke-width="1"/>
+  <rect x="548" y="308" width="48" height="16" rx="4" fill="rgba(29,29,31,0.08)"/>
+  <text x="572" y="320" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">SCREEN</text>
+  <text x="616" y="340" text-anchor="middle" fill="#1d1d1f" font-family="'FandolSong', 'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600">独立反事实筛选</text>
+  <text x="616" y="360" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">D_screen · block-wise</text>
+
+  <!-- certification node focal -->
+  <rect x="760" y="288" width="168" height="96" rx="8" fill="#f7f7f9"/>
+  <rect x="760" y="288" width="168" height="96" rx="8" fill="rgba(210,163,108,0.10)" stroke="#d2a36c" stroke-width="1.6"/>
+  <rect x="772" y="300" width="48" height="16" rx="4" fill="rgba(210,163,108,0.20)"/>
+  <text x="796" y="312" text-anchor="middle" fill="#9c6b50" font-family="'Geist Mono',monospace" font-size="8">CERTIFY</text>
+  <text x="844" y="336" text-anchor="middle" fill="#1d1d1f" font-family="'FandolSong', 'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700">三目标条件认证</text>
+  <text x="844" y="356" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">NLL · MARGIN · FLIP</text>
+  <text x="844" y="372" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">D_cert · forward / reverse</text>
+
+  <!-- freeze gate -->
+  <rect x="984" y="288" width="176" height="96" rx="8" fill="#f7f7f9"/>
+  <rect x="984" y="288" width="176" height="96" rx="8" fill="#ffffff" stroke="#1d1d1f" stroke-width="1"/>
+  <rect x="996" y="300" width="36" height="16" rx="4" fill="rgba(29,29,31,0.08)"/>
+  <text x="1014" y="312" text-anchor="middle" fill="#666666" font-family="'Geist Mono',monospace" font-size="8">GATE</text>
+  <text x="1072" y="336" text-anchor="middle" fill="#1d1d1f" font-family="'FandolSong', 'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600">方向冻结 / 锚点回退</text>
+  <text x="1072" y="356" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">test remains closed</text>
+  <text x="1072" y="372" text-anchor="middle" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">empty set → anchor</text>
+
+  <!-- final node -->
+  <rect x="984" y="492" width="176" height="88" rx="8" fill="#f7f7f9"/>
+  <rect x="984" y="492" width="176" height="88" rx="8" fill="#1d1d1f" stroke="#1d1d1f" stroke-width="1"/>
+  <rect x="996" y="504" width="40" height="16" rx="4" fill="rgba(247,247,249,0.12)"/>
+  <text x="1016" y="516" text-anchor="middle" fill="#d9dce0" font-family="'Geist Mono',monospace" font-size="8">OUTPUT</text>
+  <text x="1072" y="540" text-anchor="middle" fill="#f7f7f9" font-family="'FandolSong', 'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700">单一 packed W3</text>
+  <text x="1072" y="560" text-anchor="middle" fill="#a7a9ad" font-family="'Geist Mono',monospace" font-size="8">0 extra inference params</text>
+
+  <!-- bottom evidence strip -->
+  <line x1="48" y1="628" x2="1232" y2="628" stroke="rgba(29,29,31,0.12)" stroke-width="1"/>
+  <text x="48" y="652" fill="#868689" font-family="'Geist Mono',monospace" font-size="8" letter-spacing="1.2">GUARANTEES</text>
+  <text x="160" y="652" fill="#1d1d1f" font-family="'FandolSong', 'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="10">部署位移有界</text>
+  <text x="320" y="652" fill="#1d1d1f" font-family="'FandolSong', 'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="10">认证集三风险单调</text>
+  <text x="520" y="652" fill="#1d1d1f" font-family="'FandolSong', 'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="10">筛选与认证数据互斥</text>
+  <text x="752" y="652" fill="#1d1d1f" font-family="'FandolSong', 'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="10">测试集只在冻结后打开</text>
+  <text x="1008" y="652" fill="#1d1d1f" font-family="'FandolSong', 'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="10">部署格式与锚点一致</text>
+  <text x="48" y="688" fill="#868689" font-family="'Geist Mono',monospace" font-size="8">DPRQ · DEPLOYMENT-PROJECTED RISK-CERTIFIED QUANTIZATION</text>
+</svg>
