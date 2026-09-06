@@ -1,0 +1,73 @@
+\section{补充实验与可复现性记录}
+
+\subsection{CIRS 交互与认证明细}
+
+Qwen3-4B 的条件价值图由 119 个冻结逐块记录生成；四个尺度分别出现 3、2、4、2 次符号翻转。CIRS 测量 36 个单块与 630 个块对，其中 407 对为负 NLL 交互。首轮全局 top-32 全部落在 12-block 并失败；基数分层受控修正得到 14/36 个精确安全集合。最终 6-block 模型替换同格式 packed tensor，实际平均位宽 4.391757，与算法核算完全一致。认证集上的经验 margin/flip-rate 回退为 0.002441/0.000560；加一倍对应半径后，命题~\ref{eq:v19-resolution-proposition} 的条件期望上界为 0.051459/0.014937。该数值也展示了保证的保守性，不能解释成总体零回退。
+
+Qwen3-8B CIRS 测量 36 个单块与 630 个块对，其中 413 对为负 NLL 交互；15/36 个精确候选安全，冻结提案与最终接受集合均为 $\{8,19,28,32\}$。认证 NLL 改善为 0.013582，margin/flip-rate 回退为 0.003245/0.001017，低于对应分辨率 0.049018/0.014243。最终实际平均位宽 5.101838，PPL 11.040917，六任务宏平均 68.8252\%。相对 AutoRound，PPL 改善 1.2798\%，宏平均低 0.1591 个百分点。
+
+旧 4B/8B DPRQ 结果最初由 BF16 fake-quant 条件模型评测。我们复用测试前冻结的 $\{3,4,7,9,10,17,30,35\}$ 与 $\{33\}$，重新组合为标准 packed W3 checkpoint：实际位宽分别为 4.391757 与 5.101838 bit，PPL 分别为 11.6873 与 11.1429，六任务逐项结果与旧口径完全一致。只有在 PPL、六任务与位宽三项门禁全部通过后才删除四份旧条件 checkpoint，共释放 13.885 GiB；冻结选择、packed 模型和审计 JSON 均保留。
+
+Qwen3-14B CIRS 测量 40 个单块与 780 个块对，其中 366 对为负 NLL 交互；11/36 个精确候选安全，冻结提案与最终接受集合均为 $\{0,2,32,38\}$。认证 NLL 改善为 0.002530，margin/flip-rate 回退为 $-0.000955$/0.001369，低于分辨率 0.049018/0.014214。格式安全重组后的实际平均位宽 4.502705，PPL 9.541730，六任务宏平均 72.2141\%。相对 TesseraQ，PPL 改善 0.2310\%，宏平均低 0.2352 个百分点。
+
+\subsection{Qwen3-14B 打包格式桥接审计}
+
+首次 14B 屏蔽与认证直接加载原始父模型，得到有效冻结集合；但旧组合器把候选的 \texttt{auto\_round:auto\_gptq} 零点码直接写入使用 \texttt{auto\_round} 加载器的 TesseraQ 锚点，导致真实零点整体错位，错误 checkpoint 的 PPL 为 14.9469。修复后，组合器先解包“真实零点减一”的候选编码，再按锚点原值编码重打包，并对 28 个 \texttt{qzeros} 张量逐一执行真实零点回环等价检查；实际冻结块的零点均为 4。修复只恢复表示等价性，不改变选择、权重码、尺度或测试前承诺。错误 checkpoint 已删除 7.752 GiB，证据与日志保留；恢复模型通过 PPL、六任务和位宽审计。
+
+\subsection{正式评测协议}
+
+六项零样本任务固定为 ARC-Challenge、ARC-Easy、HellaSwag、LAMBADA、PIQA 与 WinoGrande。所有 PPL 使用 sequence length 2048。主结果均来自保存后的量化 checkpoint 重新加载，而不是训练过程中的伪量化前向。运行脚本、模型身份、配置、PPL JSON、六任务 JSON、有效位宽 JSON 与日志保存在 \texttt{code/}，逐次实验报告保存在 \texttt{report/}。
+
+\subsection{模型身份门禁}
+
+每个大模型运行器在量化前读取 config 与 safetensors 元数据，检查模型家族、层数、隐藏维度和参数量是否匹配目标标签。该门禁曾识别出一个名称为 Qwen3-4B、实际约 0.6B 参数的错误目录，避免将其结果写入 4B 表格。正式 Qwen3-4B-Instruct-2507、8B、14B、32B 与 Llama-3.1-8B 的参数规模均已预检。70B 路径进一步确认本地模型为 Meta Llama 3 70B：70.553706496B 参数、80 层、hidden size 8192、intermediate size 28672，而不是 Llama-3.1-70B。
+
+\subsection{Llama 3 70B 失效机制审计}
+
+同一 W3A16/G128 与 Pile $128\times2048$ 协议下，GPTQModel-v7 得到 7.561885 PPL、63.2895\% 六任务宏平均与 3.534268 实际平均 bit；AutoRound 相同打包链路的纯 RTN 得到 9.262097 PPL 与 3.531444 bit。未修改 AutoRound 0.12.0 API 的 200-step 结果为 6201.406592 PPL；带审计 hook 的独立复现为 7213.110404 PPL 与 33.5623\% 六任务宏平均。两条训练轨迹首末块局部重构 loss 均下降。四种真实层形状的 pack/dequant 相对 $L_2$ 误差均约为 $3.4\times10^{-4}$，因此当前证据排除模型不可量化、打包位布局和仓库 hook 三个解释，但不能外推为 AutoRound 在所有版本、模型或位宽下失效。
+
+\subsection{Llama 3 70B 可信域候选}
+
+DPRQ 候选只训练 rounding、clipping 与 scale，冻结原始权重；使用 80 个块、每块 200 次更新和部署 QDQ 相对位移上限 0.10。112,000 次 QDQ 调用中有 83,199 次触发投影，投影率 74.2848\%；候选平均原始位移比为 0.112612，投影后为 0.093610。标准 GPTQModel-v7 打包后实际平均位宽为 3.534268，与锚点逐值相同。完整候选 PPL 为 169.212499，相对未约束 AutoRound 的 6201.406592 恢复约 97.27\%，但仍超过预注册 PPL 100 熔断阈值，故没有运行六任务。这一结果证明可信域明显抑制失稳，但单独不足以获得可部署模型。
+
+\subsection{Llama 3 70B 条件风险认证}
+
+筛选使用 WikiText-2 validation segments 0--7（16,376 个预测 token），认证使用不重叠的 segments 8--31（49,128 token），测试集不参与选择。80 个独立替换中有 45 个将筛选 NLL 至少降低 $10^{-5}$，但没有任何块通过 0.01 的 anchor-margin 增量门；只有 1 个块通过最多 8 个高置信 flip 的门，三项同时通过数为 0。block 1 的 NLL 改善最大（0.135726），同时造成 465 个高置信翻转、3.9788\% flip rate 与 0.482124 margin violation。前向和反向认证短名单均为空，最终合成器替换 0 个 tensor。重载后的 test PPL 为 7.561885，六任务六个逐项分数、63.2895\% 宏平均和 3.534268 实际平均 bit 均与 GPTQ 锚点相同，验证空集回退是物理 checkpoint 层面的 identity，而不是只在某个验证切片上“看起来接近”。
+
+\subsection{Qwen3-4B/8B 完整预算 GPTQ}
+
+Qwen3-4B 完整预算 GPTQModel-v7 使用 Pile-10k $128\times2048$、activation order、true sequential 与 static groups，得到 12.456693 PPL、63.8044\% 六任务宏平均与 4.399382 实际平均 bit。相对旧 $16\times512$ GPTQ，PPL 降低 3.9751\%，宏平均提高 2.8844 个百分点。Qwen3-8B 对应结果为 11.631895 PPL、64.8856\% 与 5.107022 实际平均 bit。两份 checkpoint 在完整评测和物理位宽审计后删除，日志与 JSON 保留。
+
+\subsection{Qwen3-14B 的认证细节}
+
+完整候选相对 AutoRound 的 PPL 与宏平均分别恶化 1.2659\% 与 0.1612 个百分点。前向与反向条件扫描均只接受第 10 块。validation NLL 从 2.215540 降至 2.214982，高置信翻转从 2957 降至 2909，margin 违例从 0.539067 降至 0.538386。冻结后 test PPL 从 9.673591 降至 9.663620，六任务平均从 72.1452\% 升至 72.2729\%。
+
+\subsection{Qwen3-14B TesseraQ 与固定码配对}
+
+LightCompress TesseraQ 使用 C4 $256\times2048$、10 个硬化阈值阶段与每阶段 250 次更新。native packed 最小二乘部署闭合结果为 9.563826 PPL、72.4493\% 六任务平均与 4.502705 实际平均 bit。
+
+固定码消融另打包 direct-metadata 对照。两份 checkpoint 的 560 个 \texttt{qweight/qzeros} tensor、1,248,307,200 个元素逐元素完全相同；95,124,302 个 scale 元素发生变化。闭式投影把部署 QDQ SSE 从 132.025562 降至 5.381178，PPL 从 9.563720 变为 9.563826，宏平均从 72.3615\% 变为 72.4493\%。direct checkpoint 与 BF16 fake checkpoint 在门禁后删除，共释放 38,491,527,566 bytes。
+
+\subsection{Qwen3-32B TesseraQ}
+
+Qwen3-32B TesseraQ 使用 C4 $256\times2048$、10 个阶段、每阶段 250 次更新。native packed checkpoint 的 PPL 为 8.314903，六任务宏平均为 73.5947\%，实际平均位宽为 3.759005 bit/parameter。相对 AutoRound，PPL 降低 2.9762\%，宏平均低 0.1226 个百分点；相对 OmniQuant，PPL 高 1.1273\%，宏平均高 0.1084 个百分点，因此三者形成质量 Pareto。训练耗时 33,392.46 秒；正式评测后删除 66,999,143,259 bytes BF16 fake checkpoint。
+
+\subsection{Qwen3-32B CIRS 的交互搜索与认证细节}
+
+CIRS 在筛选集上先测量全部 64 个单块，再按预承诺风险排序冻结 $K=40$ 短名单；780 个短名单块对中有 379 对负 NLL 交互。36 个基数分层精确候选中有 31 个同时满足三风险门，唯一冻结提案为 $\{3,13,15,30,34,36,37,38,45,46,62\}$。在互斥认证集上，该集合将 NLL 降低 0.008580；margin 回退为 $-0.002462$，flip-rate 回退为 0.000658，均小于 0.049018 与 0.014523 的有限分辨率。组合器把 77 个候选 \texttt{qzeros} 张量无损桥接为锚点编码，并验证反量化零点逐元素不变。重载后的标准 packed checkpoint 为 3.759005 bit/parameter、8.241234 PPL 和 73.7052\% 宏平均。相对同位宽 TesseraQ，PPL 改善 0.8860\%、宏平均提高 0.1104 个百分点；相对 OmniQuant，PPL 高 0.2314\% 而宏平均高 0.2188 个百分点；相对 AutoRound，PPL 低 3.8359\% 而宏平均低 0.0122 个百分点。最终 CIRS packed checkpoint 保留用于复核。
+
+\subsection{Qwen3-32B DPRQ 的筛选与认证细节}
+
+独立筛选从 64 个块得到 $\{7,14,18,23,31,35,42\}$。前向认证选择第 35 块，反向认证选择第 42 块；反向方向认证 NLL 更低，因而在测试前冻结。相对参考模型，认证集 NLL 从 2.164959 降至 2.162848，高置信翻转从 2652 降至 2645，margin 违例从 0.633878 降至 0.633025。测试仍有极小回退，说明有限认证集上的微弱改善不足以保证测试分布单调性。
+
+\subsection{Llama-3.1-8B CIRS 的跨家族负结果}
+
+CIRS 以 4.830352 bit/parameter 的 AutoRound 为锚点、同位宽 QDQ 为候选。32 个单块构成完整短名单，496 个块对中有 346 个负 NLL 交互；36/36 个基数分层精确候选均通过屏蔽风险门。冻结集合 $\{0,1,2,3,7\}$ 在互斥认证集上将 NLL 降低 0.010779，margin 与 flip-rate 分别改善 0.019113 和 0.002728，因此通过有限分辨率认证。测试结果为 8.5404 PPL/65.2424\%，相对 AutoRound 改善 1.6488\% PPL 和 2.5419 个百分点宏平均；但相对只选择 $\{0,1,2,3\}$ 的 DPRQ，PPL 恶化 0.1906\%、宏平均降低 0.5111 个百分点。该结果被 DPRQ 严格支配，不进入性能前沿。完整证据保存后，最终 checkpoint 删除 4,866,001,161 bytes，且不可恢复。
+
+\subsection{平均位宽审计}
+
+Qwen3-4B 的量化 Linear 权重占 90.33\%，算法平均位宽为 4.3706 bit/parameter，实际 AutoRound/TesseraQ/DPRQ payload 为 4.3918。Qwen3-8B、14B、32B 对应主方法 packed 位宽为 5.1018、4.5027 与 3.7590；Llama-3.1-8B 为 4.8304；Llama 3 70B GPTQ/DPRQ 为 3.5343。GPTQ 的 I32 格式与 \texttt{g\_idx} 使实际 payload 略高，但与同模型其他 W3 方法仍处于近邻范围。
+
+\subsection{已删除 checkpoint}
+
+已完成评测的 Qwen3-14B/32B 与 Llama-3.1-8B GPTQ checkpoint 共删除 28,624,110,119 bytes；Qwen3-4B/8B 新 GPTQ checkpoint 分别删除 2,223,707,511 与 5,240,540,407 bytes；4B/8B DPRQ 在真实 packed 复现通过后删除四份旧 fake 条件 checkpoint，共 14,909,595,201 bytes（13.885 GiB）；Qwen3-32B TesseraQ BF16 fake checkpoint 删除 66,999,143,259 bytes；14B 固定码配对删除 direct 与 fake 共 38,491,527,566 bytes；SliderQuant 正式离线恢复参数删除 260,440,354 bytes；14B 错误格式 CIRS checkpoint 删除约 7.752 GiB。70B 最终认证模型通过完整 PPL、六任务和位宽门后，删除 31,187,370,628-byte GPTQ 中间锚点与 31,187,189,471-byte 失败候选，共约 58.09 GiB。所有删除均发生在证据留存之后，且不可恢复；最终数字与 provenance 已保存于仓库规定目录。

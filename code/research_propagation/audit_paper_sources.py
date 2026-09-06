@@ -269,6 +269,51 @@ def _v18_evidence(repo_root: Path) -> dict[str, str]:
     return evidence
 
 
+def _v19_evidence(repo_root: Path) -> dict[str, str]:
+    """Resolve the Llama-3.1-8B CIRS boundary claims from saved artifacts."""
+
+    evidence = _v18_evidence(repo_root)
+    result_root = (
+        repo_root
+        / "code/research_propagation/results/llama31_8b_w3_cirs_finite_8x24_20260906-214518"
+    )
+    quality = json.loads((result_root / "quality_gate.json").read_text(encoding="utf-8"))
+    selection = json.loads(
+        (result_root / "finite_resolution_selection.json").read_text(encoding="utf-8")
+    )
+    interaction = json.loads(
+        (result_root / "interaction_risk_selection.json").read_text(encoding="utf-8")
+    )
+    cleanup = json.loads(
+        (result_root / "checkpoint_cleanup.json").read_text(encoding="utf-8")
+    )
+    safe = sum(
+        bool(item["exact_screen_gate"]["accepted"])
+        for item in interaction["exact_screen_results"]
+    )
+    gate = selection["gate"]
+    evidence.update(
+        {
+            "cirs_llama8b_ppl": f'{quality["ppl"]:.4f}',
+            "cirs_llama8b_macro_percent": f'{100.0 * quality["six_task_macro"]:.4f}',
+            "cirs_llama8b_actual_bpw": f'{quality["actual_average_bits"]:.6f}',
+            "cirs_llama8b_singletons": f'{len(interaction["singleton_risks"])} 个',
+            "cirs_llama8b_pair_count": str(interaction["measured_pair_count"]),
+            "cirs_llama8b_negative_pairs": str(interaction["negative_nll_interactions"]),
+            "cirs_llama8b_exact_safe": f'{safe}/{len(interaction["exact_screen_results"])}',
+            "cirs_llama8b_nll_improvement": f'{gate["deltas"]["nll_improvement"]:.6f}',
+            "cirs_llama8b_margin_improvement": f'{abs(gate["deltas"]["mean_margin_violation"]):.6f}',
+            "cirs_llama8b_flip_improvement": f'{abs(gate["deltas"]["confident_flip_rate"]):.6f}',
+            "cirs_llama8b_autoround_ppl_improvement_percent": f'{100.0 * quality["ppl_relative_improvement_vs_anchor"]:.4f}',
+            "cirs_llama8b_dprq_ppl_regression_percent": f'{-100.0 * quality["ppl_relative_improvement_vs_competitor"]:.4f}',
+            "cirs_llama8b_dprq_macro_gap_pp": f'{abs(quality["macro_change_vs_competitor_percentage_points"]):.4f}',
+            "cirs_llama8b_cleanup_bytes": f'{cleanup["freed_bytes"]:,}',
+            "cirs_llama8b_dominated": "被 DPRQ 严格支配",
+        }
+    )
+    return evidence
+
+
 def audit(main_tex: Path, repo_root: Path) -> dict[str, object]:
     sources = collect_tex_sources(main_tex)
     source_text = "\n".join(path.read_text(encoding="utf-8") for path in sources)
@@ -321,6 +366,8 @@ def audit(main_tex: Path, repo_root: Path) -> dict[str, object]:
         expected_literals = _v17_evidence(repo_root)
     elif source_version == 18:
         expected_literals = _v18_evidence(repo_root)
+    elif source_version == 19:
+        expected_literals = _v19_evidence(repo_root)
     else:
         expected_literals = {}
     missing_evidence_literals = {
