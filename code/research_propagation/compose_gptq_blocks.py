@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import ExitStack
+from dataclasses import dataclass
 import json
 from pathlib import Path
 import shutil
@@ -13,6 +14,23 @@ from typing import Any
 
 from safetensors import safe_open
 from safetensors.torch import save_file
+import torch
+
+
+@dataclass(frozen=True)
+class PackingSpec:
+    """Zero-point convention used by an AutoRound packed checkpoint."""
+
+    bits: int
+    group_size: int
+    packing_format: str
+    zero_point_offset: int
+
+
+_ZERO_POINT_OFFSETS = {
+    "auto_round": 0,
+    "auto_round:auto_gptq": 1,
+}
 
 
 class TensorStore:
@@ -66,6 +84,105 @@ def _accepted_blocks(selection_path: Path) -> tuple[list[int], dict[str, Any]]:
     return sorted(blocks), selection
 
 
+def _packing_spec(root: Path) -> PackingSpec | None:
+    path = root / "quantization_config.json"
+    if not path.is_file():
+        return None
+    config = json.loads(path.read_text(encoding="utf-8"))
+    packing_format = str(config.get("packing_format", ""))
+    if packing_format not in _ZERO_POINT_OFFSETS:
+        raise ValueError(
+            f"unsupported packing format {packing_format!r} in {path}; "
+            f"supported formats are {sorted(_ZERO_POINT_OFFSETS)}"
+        )
+    return PackingSpec(
+        bits=int(config["bits"]),
+        group_size=int(config["group_size"]),
+        packing_format=packing_format,
+        zero_point_offset=_ZERO_POINT_OFFSETS[packing_format],
+    )
+
+
+def _unpack_zero_codes(qzeros: torch.Tensor, *, bits: int, out_features: int) -> torch.Tensor:
+    """Decode little-endian bit-packed zero codes without applying a format offset."""
+
+    if qzeros.ndim != 2 or qzeros.dtype != torch.int32:
+        raise ValueError("qzeros must be a rank-2 int32 tensor")
+    if bits not in {2, 3, 4, 8}:
+        raise ValueError(f"unsupported zero-point width: {bits}")
+    positions = torch.arange(out_features, dtype=torch.int64) * bits
+    word_indices = torch.div(positions, 32, rounding_mode="floor")
+    shifts = positions.remainder(32)
+    if int(word_indices[-1]) >= qzeros.shape[1]:
+        raise ValueError("qzeros tensor is too short for the scale tensor")
+
+    words = qzeros.to(torch.int64).bitwise_and(0xFFFFFFFF)
+    mask = (1 << bits) - 1
+    codes = torch.bitwise_right_shift(words[:, word_indices], shifts).bitwise_and(mask)
+    crosses = shifts + bits > 32
+    if torch.any(crosses):
+        next_indices = word_indices[crosses] + 1
+        if int(next_indices[-1]) >= qzeros.shape[1]:
+            raise ValueError("cross-word zero code exceeds qzeros tensor")
+        high = torch.bitwise_left_shift(
+            words[:, next_indices], 32 - shifts[crosses]
+        )
+        codes[:, crosses] = torch.bitwise_or(codes[:, crosses], high).bitwise_and(mask)
+    return codes
+
+
+def _pack_zero_codes(codes: torch.Tensor, *, bits: int, packed_words: int) -> torch.Tensor:
+    """Encode zero codes using the AutoRound/GPTQ little-endian word layout."""
+
+    if codes.ndim != 2:
+        raise ValueError("zero codes must be rank 2")
+    mask = (1 << bits) - 1
+    codes = codes.to(torch.int64)
+    if torch.any(codes < 0) or torch.any(codes > mask):
+        raise ValueError(f"zero code cannot be represented in {bits} bits")
+
+    positions = torch.arange(codes.shape[1], dtype=torch.int64) * bits
+    word_indices = torch.div(positions, 32, rounding_mode="floor")
+    shifts = positions.remainder(32)
+    if int(word_indices[-1]) >= packed_words:
+        raise ValueError("packed qzeros shape is too short for zero codes")
+
+    packed = torch.zeros((codes.shape[0], packed_words), dtype=torch.int64)
+    low = torch.bitwise_left_shift(codes, shifts).bitwise_and(0xFFFFFFFF)
+    packed.index_add_(1, word_indices, low)
+    crosses = shifts + bits > 32
+    if torch.any(crosses):
+        next_indices = word_indices[crosses] + 1
+        if int(next_indices[-1]) >= packed_words:
+            raise ValueError("cross-word zero code exceeds packed qzeros shape")
+        high = torch.bitwise_right_shift(codes[:, crosses], 32 - shifts[crosses])
+        packed.index_add_(1, next_indices, high)
+    packed = packed.bitwise_and(0xFFFFFFFF)
+    packed = torch.where(packed >= 1 << 31, packed - (1 << 32), packed)
+    return packed.to(torch.int32)
+
+
+def _convert_qzeros(
+    qzeros: torch.Tensor,
+    *,
+    bits: int,
+    out_features: int,
+    source_offset: int,
+    target_offset: int,
+) -> torch.Tensor:
+    """Translate stored codes while preserving the dequantized zero points."""
+
+    codes = _unpack_zero_codes(qzeros, bits=bits, out_features=out_features)
+    target_codes = codes + source_offset - target_offset
+    converted = _pack_zero_codes(
+        target_codes, bits=bits, packed_words=qzeros.shape[1]
+    )
+    recovered = _unpack_zero_codes(converted, bits=bits, out_features=out_features)
+    if not torch.equal(recovered + target_offset, codes + source_offset):
+        raise RuntimeError("zero-point format conversion failed its round-trip audit")
+    return converted
+
+
 def compose_checkpoint(
     *,
     anchor_root: Path,
@@ -98,10 +215,23 @@ def compose_checkpoint(
     replaced_tensors = 0
     replaced_payload_bytes = 0
     total_payload_bytes = 0
+    converted_qzeros = 0
     try:
         with ExitStack() as stack:
             anchor = TensorStore(anchor_root, stack)
             candidate = TensorStore(candidate_root, stack)
+            anchor_packing = _packing_spec(anchor_root)
+            candidate_packing = _packing_spec(candidate_root)
+            if (anchor_packing is None) != (candidate_packing is None):
+                raise ValueError(
+                    "anchor and candidate must either both declare packing metadata or neither"
+                )
+            if anchor_packing and candidate_packing:
+                if (
+                    anchor_packing.bits != candidate_packing.bits
+                    or anchor_packing.group_size != candidate_packing.group_size
+                ):
+                    raise ValueError("anchor and candidate quantization widths differ")
             if anchor.index is None:
                 output_shards = ["model.safetensors"]
             else:
@@ -131,6 +261,27 @@ def compose_checkpoint(
                         anchor_slice = anchor.handle(anchor.weight_map[name]).get_slice(name)
                         if list(tensor.shape) != list(anchor_slice.get_shape()):
                             raise ValueError(f"shape mismatch for replacement tensor {name}")
+                        if (
+                            name.endswith(".qzeros")
+                            and anchor_packing
+                            and candidate_packing
+                            and anchor_packing.zero_point_offset
+                            != candidate_packing.zero_point_offset
+                        ):
+                            scales_name = f"{name[:-len('.qzeros')]}.scales"
+                            scales = candidate.tensor(scales_name)
+                            if scales.ndim != 2 or scales.shape[0] != tensor.shape[0]:
+                                raise ValueError(
+                                    f"incompatible scales tensor for qzeros conversion: {scales_name}"
+                                )
+                            tensor = _convert_qzeros(
+                                tensor,
+                                bits=candidate_packing.bits,
+                                out_features=scales.shape[1],
+                                source_offset=candidate_packing.zero_point_offset,
+                                target_offset=anchor_packing.zero_point_offset,
+                            )
+                            converted_qzeros += 1
                         replaced_tensors += 1
                         replaced_payload_bytes += tensor.numel() * tensor.element_size()
                     tensors[name] = tensor
@@ -161,6 +312,14 @@ def compose_checkpoint(
             "empty_set_fallback": len(accepted) == 0,
             "inference_topology_changed": False,
             "extra_inference_parameters": 0,
+            "packing_bridge": {
+                "source_format": (
+                    candidate_packing.packing_format if candidate_packing else None
+                ),
+                "target_format": anchor_packing.packing_format if anchor_packing else None,
+                "converted_qzeros": converted_qzeros,
+                "dequantized_zero_points_preserved": True,
+            },
         }
         (temp_root / "dprq_composition.json").write_text(
             json.dumps(manifest, indent=2) + "\n", encoding="utf-8"

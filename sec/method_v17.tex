@@ -1,0 +1,181 @@
+\section{方法}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{img/cirs_overview_v17.pdf}
+  \caption{CIRS 总览。逻辑 W3 兼容的强锚点与候选先接受单块和成对完整模型反事实测量；离散二阶集合搜索产生组合，基数分层精确校验控制高阶截断误差。屏蔽集只冻结一个提案，互斥认证集按 NLL、margin 与高置信翻转裁决；失败时原样返回锚点。}
+  \label{fig:v17-overview}
+\end{figure*}
+
+图~\ref{fig:v17-overview} 给出由核心现象自然导出的最小方法链。单块更新不能在离散部署空间任意远离强锚点；块价值又会随已接受集合改变符号，因此既不能由该块自己的训练损失决定，也不能由固定单块分数相加。CIRS 用部署态位移约束控制候选动作幅度，用单块与块对完整模型反事实估计条件交互，再通过精确校验与互斥认证决定唯一部署集合。它不引入新的局部训练损失。
+
+\subsection{问题定义}
+
+考虑由 $L$ 个 Transformer 块组成的模型。一个强 PTQ 配方得到锚点块 $\{B_l^A\}_{l=1}^L$，另一份同拓扑量化运行得到候选块 $\{B_l^C\}_{l=1}^L$。二者具有相同整数位宽与 group size，并可无损转换到锚点的标准推理格式；若不满足该条件则不允许组合。全精度模型只用于候选生成和可选的决策参考，不是最终组合必须常驻的第三份部署模型。对于集合 $S\subseteq\{1,\ldots,L\}$，定义
+\begin{equation}
+  M(S)=\{B_l^C:l\in S\}\cup\{B_l^A:l\notin S\}.
+  \label{eq:v17-composed-model}
+\end{equation}
+CIRS 不假设完整候选 $M(\{1,\ldots,L\})$ 优于锚点 $M(\varnothing)$。它寻找在 held-out 完整模型风险上可接受的集合 $S$；若不存在安全替换，则输出 $S=\varnothing$。DPRQ 是只做顺序一阶条件扫描的特例与强基线。
+
+\subsection{为什么独立块分数不成立}
+
+记第 $l$ 个量化块的局部部署误差为 $e_l$。残差网络在一阶近似下的终端扰动为
+\begin{equation}
+  \Delta h_L\approx\sum_{l=1}^{L}J_{l\rightarrow L}e_l,
+  \label{eq:v17-propagation}
+\end{equation}
+其中 $J_{l\rightarrow L}$ 是从第 $l$ 块输出到模型末端的下游 Jacobian。局部 MSE 控制 $\|e_l\|$，却不控制传播增益 $\|J_{l\rightarrow L}\|$，也不描述不同误差在终端空间中的相消或相长。
+
+进一步定义候选块 $l$ 在已接受集合 $S$ 下的条件边际价值
+\begin{equation}
+  v_l(S)=R(M(S))-R(M(S\cup\{l\})),
+  \label{eq:v17-conditional-value}
+\end{equation}
+其中 $R$ 为完整模型风险。独立层排序隐含 $v_l(S)\approx v_l(\varnothing)$，甚至假设所有正边际价值可以相加。图~\ref{fig:v17-phenomenon} 的 $0/5$ 完整候选胜率和稀疏通过块否定了这一假设；图~\ref{fig:v17-70b-proxy-failure} 进一步表明，即使 $v_l(\varnothing)$ 的 NLL 分量为正，决策风险分量也可能显著为负。CIRS 因而直接建模集合条件交互，而不是预测全局固定块分数。
+
+\subsection{真实部署权重空间的位移约束}
+
+对于冻结全精度权重 $W_l$，参考模型与候选模型的部署态权重分别为
+\begin{equation}
+  \widehat W_l^A=Q_{\phi_l^A}(W_l),\qquad
+  \widehat W_l^C=Q_{\phi_l^C}(W_l).
+\end{equation}
+定义锚点量化误差与候选相对位移
+\begin{equation}
+  E_l^A=\widehat W_l^A-W_l,\qquad
+  D_l=\widehat W_l^C-\widehat W_l^A.
+\end{equation}
+候选更新必须满足
+\begin{equation}
+  r_l=\frac{\|D_l\|_F^2}{\|E_l^A\|_F^2+\epsilon}\leq\delta_l.
+  \label{eq:v17-trust-region}
+\end{equation}
+该约束直接在反量化后的部署权重上计算，因此 code 翻转、截断与 scale 变化被统一计入，而不是只约束 rounding logit 等连续内部变量。由三角不等式可得
+\begin{equation}
+  \|W_l-\widehat W_l^C\|_F
+  \leq(1+\sqrt{\delta_l})\|E_l^A\|_F.
+  \label{eq:v17-weight-bound}
+\end{equation}
+若块输入协方差 $\Sigma_l$ 的最大特征值不超过 $\rho_l$，则候选相对参考模型的局部响应漂移满足
+\begin{equation}
+  \mathbb E\|D_lx_l\|_2^2
+  \leq\rho_l\delta_l\|E_l^A\|_F^2.
+  \label{eq:v17-response-bound}
+\end{equation}
+这些界只防止候选在离散部署空间任意远离锚点，不保证最终 PPL 或任务准确率改善；70B 的 169.21 PPL 正是“可信域必要但不充分”的反例，终端质量仍须由完整模型认证处理。
+
+\subsection{完整模型风险向量}
+
+在 held-out 前缀上，对模型 $M$ 定义三类风险。第一类是平均 token 负对数似然
+\begin{equation}
+  R_{\mathrm{nll}}(M)=-\frac{1}{|\mathcal D|}
+  \sum_{(x,y)\in\mathcal D}\log p_M(y\mid x).
+\end{equation}
+令固定决策参考模型 $M^{\mathrm{d}}$ 在位置 $t$ 的 top-1 token 为 $a_t$，其 top-1 与次优 token 的 margin 为 $m_t^{\mathrm{d}}$，量化模型对同一 token 的 margin 为 $m_t^M$。$M^{\mathrm{d}}$ 可以是全精度教师；在单卡无法同时容纳 70B 全精度模型与两个量化父模型时，也可以是冻结强锚点。第二类风险是截断 margin 违例
+\begin{equation}
+  R_{\mathrm{margin}}(M)=\frac{1}{T}\sum_t
+  \min\{\gamma,\max(0,m_t^{\mathrm{d}}-m_t^M)\}.
+\end{equation}
+第三类统计教师高置信位置上的 top-1 翻转率
+\begin{equation}
+  R_{\mathrm{flip}}(M)=\frac{1}{T_\eta}\sum_t
+  \mathbb I[m_t^{\mathrm{d}}\geq\eta]
+  \mathbb I[\arg\max p_M(\cdot\mid x_{\leq t})\neq a_t].
+\end{equation}
+其中 $T_\eta=\sum_t\mathbb I[m_t^{\mathrm d}\geq\eta]$。在样本规模固定的顺序扫描中，比较翻转数与比较翻转率等价；跨样本规模认证统一使用翻转率。
+NLL 衡量平均语言建模质量；margin 覆盖尚未翻转但已靠近决策边界的位置；flip 保护参考模型高置信位置上的离散决策。全精度参考回答“是否保持原始能力”，锚点参考回答“是否破坏已部署强解”；二者保护对象不同，不能混写。三类风险共同避免把单一连续代理当作全部行为。
+
+\subsection{条件交互风险选择}
+
+令 $R_k(S)$ 表示选择集合 $S$ 后第 $k$ 类完整模型风险，并记单块增量 $\Delta_i^k=R_k(\{i\})-R_k(\varnothing)$。固定层分数隐含 $R_k(S)$ 可加；CIRS 显式测量离散混合差分
+\begin{equation}
+ I^k_{ij}=R_k(\{i,j\})-R_k(\{i\})-R_k(\{j\})+R_k(\varnothing).
+ \label{eq:v17-pair-interaction}
+\end{equation}
+若 $I^{\mathrm{nll}}_{ij}<0$，两个单块动作的联合 NLL 风险低于独立增量之和，表现为互补性。由全部单块与短名单块对拟合二阶离散展开
+\begin{equation}
+ \widehat R_k(S)=R_k(\varnothing)+\sum_{i\in S}\Delta_i^k+
+ \sum_{i<j,\,i,j\in S}I^k_{ij}.
+ \label{eq:v17-quadratic-risk}
+\end{equation}
+CIRS 在三类预测风险可行的集合上执行 beam search。它把指数枚举替换为 $O(L^2)$ 次完整模型测量与受控组合搜索；这里的二阶结构来自可观测的离散混合差分，而不是把连续 Hessian 直接套到块索引上。
+
+\subsection{基数分层精确校验}
+
+式~\eqref{eq:v17-quadratic-risk} 忽略三阶及更高阶交互，其截断误差通常随 $|S|$ 增长。若把所有预测集合全局排序，大集合会因累积负二阶项获得系统性优势。CIRS 因而先在每个集合基数内排序，再按基数轮转分配有限的精确完整模型校验预算。只有精确风险同时满足三目标门的集合才保留；其中 NLL 最低者成为唯一冻结提案。这个步骤不声称消除高阶项，而是阻止二阶模型在最易失真的单一基数上耗尽验证预算。
+
+\subsection{有限样本风险分辨率}
+
+严格要求两个经验决策风险差不大于零不随样本数缩放，也会把统计上不可分辨的微小变化当作确定退化。对同一 token 上的配对 margin 违例差 $Z_m\in[-\gamma,\gamma]$ 和 flip 指示差 $Z_f\in[-1,1]$，条件 Hoeffding--Azuma 界给出单侧分辨率
+\begin{equation}
+ \epsilon(b,n,\delta)=b\sqrt{\frac{2\log(1/\delta)}{n}}.
+ \label{eq:v17-risk-resolution}
+\end{equation}
+该界可作用于沿自回归前缀形成的有界适应过程：令 $\mu_t=\mathbb E[Z_t\mid\mathcal F_{t-1}]$，则以至少 $1-\delta$ 的概率，平均条件期望不超过经验均值加 $\epsilon$。我们把总失败概率 0.05 在 margin 与 flip 两类风险之间作 union bound；只有认证 NLL 改善，且两类经验回退分别不超过 $\epsilon(\gamma,n,0.025)$ 与 $\epsilon(1,n_f,0.025)$ 时接受。该结论只给出当前认证流上的有限分辨率控制，不是任意测试分布上的绝对无回退定理。
+
+\paragraph{命题 1（分辨率有界认证）。}
+对 $j\in\{\mathrm{margin},\mathrm{flip}\}$，令 $\widehat\Delta_j$ 为提案相对锚点的经验回退，$\epsilon_j$ 为式~\eqref{eq:v17-risk-resolution} 的对应半径。若两类配对差构成上述有界适应过程，且 CIRS 接受 $\widehat\Delta_j\leq\epsilon_j$，则以至少 95\% 的联合概率，二者在该认证流上的平均条件期望回退同时满足
+\begin{equation}
+ \Delta_j^{\mathrm{cond}}\leq\widehat\Delta_j+\epsilon_j\leq2\epsilon_j.
+ \label{eq:v17-resolution-proposition}
+\end{equation}
+证明直接由两次单侧条件 Hoeffding--Azuma 界和 union bound 得到。命题允许分辨率内的小回退，因而比“总体无回退”弱，但它明确量化了被接受风险的最坏上界，并随有效样本数按 $O(n^{-1/2})$ 收缩。
+
+\subsection{一阶特例：DPRQ 顺序条件认证}
+
+DPRQ 不显式拟合块对交互，而是沿两个预承诺顺序逐步重新测量条件价值，可视为 CIRS 的一阶贪心特例。给定遍历顺序 $\pi$，从 $M_0=M(\varnothing)$ 开始。第 $t$ 步令 $l=\pi_t$，构造只替换该块的完整模型反事实
+\begin{equation}
+  \widetilde M_t=M_{t-1}\oplus B_l^C.
+\end{equation}
+仅当
+\begin{align}
+  R_{\mathrm{nll}}(\widetilde M_t)
+  &\leq R_{\mathrm{nll}}(M_{t-1})-\tau,\nonumber\\
+  R_{\mathrm{margin}}(\widetilde M_t)
+  &\leq R_{\mathrm{margin}}(M_{t-1}),\nonumber\\
+  R_{\mathrm{flip}}(\widetilde M_t)
+  &\leq R_{\mathrm{flip}}(M_{t-1})
+  \label{eq:v17-risk-gate}
+\end{align}
+同时成立时才接受替换，否则令 $M_t=M_{t-1}$。我们在测试前预先承诺浅到深和深到浅两个方向，并以认证 NLL 选择方向。由于每一步都以当前完整模型为条件，同一块在不同 $S$ 下可以得到不同决策。
+
+对固定认证样本和固定遍历方向，式~\eqref{eq:v17-risk-gate} 立即给出经验风险单调性
+\begin{equation}
+  R_k(M_L)\leq R_k(M_0),
+  \quad k\in\{\mathrm{nll},\mathrm{margin},\mathrm{flip}\},
+  \label{eq:v17-empirical-monotonicity}
+\end{equation}
+且认证 NLL 至少下降 $|S|\tau$。若 $S=\varnothing$，合成器复制锚点全部 packed tensor，因此输出在函数和物理载荷上都与锚点相同；70B 实验的 PPL、六任务和位宽逐值相等验证了这一 identity fallback。上述性质只针对固定认证数据与确定性合成，不是测试泛化定理；8B 与 32B 的轻微测试回退明确展示了该边界。
+
+\subsection{数据隔离与冻结提案}
+
+在深层模型上，反复用同一小验证集发现并确认候选会造成选择偏差。我们将 held-out 数据划分为互斥的 $\mathcal D_{\mathrm{screen}}$ 与 $\mathcal D_{\mathrm{cert}}$：
+\begin{enumerate}
+  \item 在 $\mathcal D_{\mathrm{screen}}$ 上完成单块/块对测量、二阶搜索和基数分层精确校验；
+  \item 从精确安全集合中只冻结一个 CIRS 提案，不再根据 $\mathcal D_{\mathrm{cert}}$ 搜索集合；
+  \item 只在从未参与搜索的 $\mathcal D_{\mathrm{cert}}$ 上应用式~\eqref{eq:v17-risk-resolution}；若提案为空或认证失败，则返回锚点。
+\end{enumerate}
+作为一阶对照，DPRQ 对独立短名单执行两个预承诺顺序并以认证 NLL 选择方向，因此它承担比 CIRS 单提案门更高的认证选择负担。DPRQ 在 Qwen3-32B 中将 64 个块缩减为 7 个并最终只接受 1 个；Llama 3 70B 的 80 个块中虽有 45 个降低筛选 NLL，但没有一个同时满足决策风险门。CIRS 则有意在打开认证集前消除方向或集合选择。
+
+\subsection{实现审计：固定码部署闭合}
+
+学习型量化器可能在 BF16/FP32 中保存连续 scale，而运行时只存 FP16。对固定整数码 $c_i$、zero-point $z$ 与目标权重 $w_i$，部署误差关于 scale 的连续最优解为
+\begin{equation}
+  s^*=\frac{\sum_i(c_i-z)w_i}{\sum_i(c_i-z)^2}.
+  \label{eq:v17-fixed-code-scale}
+\end{equation}
+目标可写成 $A(s-s^*)^2+C$，故将 $s^*$ 映射到最近正 FP16 数即可得到部署网格上的离散最优 scale。Qwen3-4B/8B/14B/32B 上，该步骤稳定消除 95.64\%--96.03\% 的 metadata-to-deployment QDQ SSE。
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{img/figure1_deployment_grid_mismatch_v15.pdf}
+  \caption{优化态 scale 与 FP16 部署网格的跨规模失配。固定 W3 code 和 zero-point 后，闭式 scale 投影在四个 Qwen3 规模上均消除约 96\% 的额外 QDQ SSE。14B 严格配对实验同时表明，该局部修复不会自动转化为 PPL 改善。}
+  \label{fig:v17-grid-mismatch}
+\end{figure*}
+
+但 14B 固定码配对实验显示，这一巨大局部 SSE 修复只带来 $+0.0878$ 个百分点宏平均，PPL 基本不变。因此固定码投影在本文中保证 checkpoint 是固定码解在运行时网格上的最优表示，并构成“局部误差不能替代完整风险”的受控反证；它不是 DPRQ 质量收益的独立来源。
+
+\subsection{部署形式与复杂度}
+
+候选生成需要参考与候选 checkpoint；认证阶段不训练参数，只执行完整模型前向。CIRS 测量全部单块及短名单块对，完整模型查询为 $O(L^2)$；搜索本身不增加模型前向。接受块离线写入参考模型后，未采用候选可以删除。若两个父 checkpoint 的逻辑 W3 相同但 \texttt{qzeros} 存储约定不同，组合器先解包到真实零点，再按锚点格式重打包，并逐张量验证反量化零点不变；否则拒绝组合。最终模型保持原 W3 code、scale/zero-point 拓扑与推理算子，额外推理参数、动态分支和运行时模型数量均为零。离线代价来自第二份候选生成、块对测量与完整模型认证，实验中单独披露。
