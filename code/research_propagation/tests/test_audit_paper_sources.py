@@ -6,6 +6,7 @@ from research_propagation.audit_paper_sources import (
     _brace_balance,
     _source_version,
     _v16_evidence,
+    _v17_evidence,
     collect_tex_sources,
 )
 
@@ -43,3 +44,17 @@ def test_v16_evidence_is_resolved_from_machine_artifacts() -> None:
     assert evidence["cirs_exact_safe"] == "14/36"
     assert evidence["slider_ppl"] == "12.4423"
     assert evidence["d2quant_failed_ppl_scientific_prefix"] == "2.61"
+
+
+def test_v17_evidence_is_resolved_from_machine_artifacts() -> None:
+    repo_root = Path(__file__).resolve().parents[3]
+    evidence = _v17_evidence(repo_root)
+    assert evidence["cirs_8b_ppl"] == "11.0409"
+    assert evidence["cirs_8b_exact_safe"] == "15/36"
+    assert evidence["cirs_14b_ppl"] == "9.5417"
+    assert evidence["cirs_14b_exact_safe"] == "11/36"
+    assert evidence["cirs_14b_converted_qzeros"] == "28 个"
+    assert evidence["dprq_4b_packed_bpw"] == "4.391757"
+    assert evidence["dprq_4b_packed_ppl"] == "11.6873"
+    assert evidence["dprq_8b_packed_bpw"] == "5.101838"
+    assert evidence["dprq_8b_packed_ppl"] == "11.1429"

@@ -4,12 +4,35 @@ import torch
 
 from research_propagation.select_interaction_risk_blocks import (
     discrete_pair_interaction,
+    parse_args,
     predict_subset_risk,
     search_quadratic_subsets,
     stratified_prediction_sample,
     substituted_blocks,
 )
 from research_propagation.select_counterfactual_blocks import _decoder_layers
+
+
+def test_cli_can_skip_intermediate_checkpoint(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "select_interaction_risk_blocks.py",
+            "--anchor",
+            "anchor",
+            "--candidate",
+            "candidate",
+            "--teacher",
+            "teacher",
+            "--output-dir",
+            "unused",
+            "--selection-output",
+            "selection.json",
+            "--skip-save-model",
+        ],
+    )
+
+    assert parse_args().skip_save_model is True
 
 
 def _risk(nll: float, margin: float = 0.2, flips: int = 3) -> dict[str, float | int]:

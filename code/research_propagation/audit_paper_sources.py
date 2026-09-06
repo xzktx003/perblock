@@ -163,6 +163,67 @@ def _v16_evidence(repo_root: Path) -> dict[str, str]:
     return evidence
 
 
+def _v17_evidence(repo_root: Path) -> dict[str, str]:
+    """Resolve cross-scale CIRS claims from formal saved artifacts."""
+
+    evidence = _v16_evidence(repo_root)
+    result_base = repo_root / "code/research_propagation/results"
+    roots = {
+        "8b": result_base / "qwen3_8b_w3_cirs_finite_8x24_20260906-021049",
+        "14b": result_base / "qwen3_14b_w3_cirs_pack_bridge_20260906-083511",
+        "dprq_4b": result_base / "qwen3_4b_w3_dprq_packed_audit_20260906-104828",
+        "dprq_8b": result_base / "qwen3_8b_w3_dprq_packed_audit_20260906-112731",
+    }
+    quality_8b = json.loads((roots["8b"] / "quality_gate.json").read_text(encoding="utf-8"))
+    raw_8b = json.loads(
+        (roots["8b"] / "interaction_risk_selection.json").read_text(encoding="utf-8")
+    )
+    quality_14b = json.loads(
+        (roots["14b"] / "quality_gate.json").read_text(encoding="utf-8")
+    )
+    original_14b = result_base / "qwen3_14b_w3_cirs_finite_8x24_20260906-043858"
+    raw_14b = json.loads(
+        (original_14b / "interaction_risk_selection.json").read_text(encoding="utf-8")
+    )
+    bridge_14b = json.loads(
+        (roots["14b"] / "packing_bridge_audit.json").read_text(encoding="utf-8")
+    )
+    dprq_4b = json.loads(
+        (roots["dprq_4b"] / "quality_gate.json").read_text(encoding="utf-8")
+    )
+    dprq_8b = json.loads(
+        (roots["dprq_8b"] / "quality_gate.json").read_text(encoding="utf-8")
+    )
+    safe_8b = sum(
+        bool(item["exact_screen_gate"]["accepted"])
+        for item in raw_8b["exact_screen_results"]
+    )
+    safe_14b = sum(
+        bool(item["exact_screen_gate"]["accepted"])
+        for item in raw_14b["exact_screen_results"]
+    )
+    evidence.update(
+        {
+            "cirs_8b_ppl": f'{quality_8b["ppl"]:.4f}',
+            "cirs_8b_macro_percent": f'{100.0 * quality_8b["six_task_macro"]:.4f}',
+            "cirs_8b_actual_bpw": f'{quality_8b["actual_average_bits"]:.6f}',
+            "cirs_8b_negative_pairs": str(raw_8b["negative_nll_interactions"]),
+            "cirs_8b_exact_safe": f'{safe_8b}/{len(raw_8b["exact_screen_results"])}',
+            "cirs_14b_ppl": f'{quality_14b["ppl"]:.4f}',
+            "cirs_14b_macro_percent": f'{100.0 * quality_14b["six_task_macro"]:.4f}',
+            "cirs_14b_actual_bpw": f'{quality_14b["actual_average_bits"]:.6f}',
+            "cirs_14b_negative_pairs": str(raw_14b["negative_nll_interactions"]),
+            "cirs_14b_exact_safe": f'{safe_14b}/{len(raw_14b["exact_screen_results"])}',
+            "cirs_14b_converted_qzeros": f'{bridge_14b["converted_qzeros"]} 个',
+            "dprq_4b_packed_bpw": f'{dprq_4b["actual_average_bits"]:.6f}',
+            "dprq_4b_packed_ppl": f'{dprq_4b["ppl"]:.4f}',
+            "dprq_8b_packed_bpw": f'{dprq_8b["actual_average_bits"]:.6f}',
+            "dprq_8b_packed_ppl": f'{dprq_8b["ppl"]:.4f}',
+        }
+    )
+    return evidence
+
+
 def audit(main_tex: Path, repo_root: Path) -> dict[str, object]:
     sources = collect_tex_sources(main_tex)
     source_text = "\n".join(path.read_text(encoding="utf-8") for path in sources)
@@ -211,6 +272,8 @@ def audit(main_tex: Path, repo_root: Path) -> dict[str, object]:
         expected_literals = _v15_evidence(repo_root)
     elif source_version == 16:
         expected_literals = _v16_evidence(repo_root)
+    elif source_version == 17:
+        expected_literals = _v17_evidence(repo_root)
     else:
         expected_literals = {}
     missing_evidence_literals = {

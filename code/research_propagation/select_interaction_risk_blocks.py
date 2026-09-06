@@ -36,6 +36,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--selection-output", required=True)
     parser.add_argument(
+        "--skip-save-model",
+        action="store_true",
+        help=(
+            "Write only the selection artifact. This avoids materializing an "
+            "intermediate strict-gate checkpoint when a later certification gate "
+            "will compose the final model."
+        ),
+    )
+    parser.add_argument(
         "--anchor-loader", choices=("transformers", "gptqmodel"), default="transformers"
     )
     parser.add_argument(
@@ -542,7 +551,7 @@ def main() -> None:
         raise ValueError("CIRS currently saves only same-format Transformers checkpoints")
     output_dir = Path(args.output_dir)
     selection_output = Path(args.selection_output)
-    if output_dir.exists():
+    if output_dir.exists() and not args.skip_save_model:
         raise FileExistsError(f"refusing to overwrite output checkpoint: {output_dir}")
     if selection_output.exists():
         raise FileExistsError(f"refusing to overwrite selection output: {selection_output}")
@@ -651,9 +660,10 @@ def main() -> None:
             anchor_layers[index] = candidate_layers[index].to(device)
             previous.to("cpu")
 
-    output_dir.mkdir(parents=True)
-    anchor.save_pretrained(output_dir, safe_serialization=True)
-    tokenizer.save_pretrained(output_dir)
+    if not args.skip_save_model:
+        output_dir.mkdir(parents=True)
+        anchor.save_pretrained(output_dir, safe_serialization=True)
+        tokenizer.save_pretrained(output_dir)
     summary.update(
         {
             "anchor": args.anchor,
@@ -687,15 +697,17 @@ def main() -> None:
             },
             "trainable_parameters": 0,
             "extra_inference_parameters": 0,
+            "checkpoint_saved": not args.skip_save_model,
             "elapsed_seconds": time.time() - started,
         }
     )
     selection_output.parent.mkdir(parents=True, exist_ok=True)
     encoded_summary = json.dumps(summary, indent=2, ensure_ascii=False) + "\n"
     selection_output.write_text(encoded_summary, encoding="utf-8")
-    (output_dir / "interaction_risk_selection.json").write_text(
-        encoded_summary, encoding="utf-8"
-    )
+    if not args.skip_save_model:
+        (output_dir / "interaction_risk_selection.json").write_text(
+            encoded_summary, encoding="utf-8"
+        )
     print(
         json.dumps(
             {
