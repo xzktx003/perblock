@@ -224,6 +224,51 @@ def _v17_evidence(repo_root: Path) -> dict[str, str]:
     return evidence
 
 
+def _v18_evidence(repo_root: Path) -> dict[str, str]:
+    """Resolve the Qwen3-32B CIRS claims from formal saved artifacts."""
+
+    evidence = _v17_evidence(repo_root)
+    result_root = (
+        repo_root
+        / "code/research_propagation/results/qwen3_32b_w3_cirs_finite_8x24_20260906-124355"
+    )
+    quality = json.loads((result_root / "quality_gate.json").read_text(encoding="utf-8"))
+    selection = json.loads(
+        (result_root / "finite_resolution_selection.json").read_text(encoding="utf-8")
+    )
+    interaction = json.loads(
+        (result_root / "interaction_risk_selection.json").read_text(encoding="utf-8")
+    )
+    composition = json.loads(
+        (result_root / "composition.json").read_text(encoding="utf-8")
+    )
+    safe = sum(
+        bool(item["exact_screen_gate"]["accepted"])
+        for item in interaction["exact_screen_results"]
+    )
+    gate = selection["gate"]
+    evidence.update(
+        {
+            "cirs_32b_ppl": f'{quality["ppl"]:.4f}',
+            "cirs_32b_macro_percent": f'{100.0 * quality["six_task_macro"]:.4f}',
+            "cirs_32b_actual_bpw": f'{quality["actual_average_bits"]:.6f}',
+            "cirs_32b_singletons": f'{len(interaction["singleton_risks"])} 个',
+            "cirs_32b_shortlist": f'K={len(interaction["shortlist"])}',
+            "cirs_32b_pair_count": str(interaction["measured_pair_count"]),
+            "cirs_32b_negative_pairs": str(interaction["negative_nll_interactions"]),
+            "cirs_32b_exact_safe": f'{safe}/{len(interaction["exact_screen_results"])}',
+            "cirs_32b_nll_improvement": f'{gate["deltas"]["nll_improvement"]:.6f}',
+            "cirs_32b_margin_regression_magnitude": f'{abs(gate["deltas"]["mean_margin_violation"]):.6f}',
+            "cirs_32b_flip_regression": f'{gate["deltas"]["confident_flip_rate"]:.6f}',
+            "cirs_32b_converted_qzeros": f'{composition["packing_bridge"]["converted_qzeros"]} 个',
+            "cirs_32b_tessera_ppl_improvement_percent": f'{100.0 * quality["ppl_relative_improvement_vs_anchor"]:.4f}',
+            "cirs_32b_omni_ppl_gap_percent": f'{quality["external_pareto_reference"]["ppl_change_percent"]:.4f}',
+            "cirs_32b_autoround_ppl_improvement_percent": f'{100.0 * quality["ppl_relative_improvement_vs_competitor"]:.4f}',
+        }
+    )
+    return evidence
+
+
 def audit(main_tex: Path, repo_root: Path) -> dict[str, object]:
     sources = collect_tex_sources(main_tex)
     source_text = "\n".join(path.read_text(encoding="utf-8") for path in sources)
@@ -274,6 +319,8 @@ def audit(main_tex: Path, repo_root: Path) -> dict[str, object]:
         expected_literals = _v16_evidence(repo_root)
     elif source_version == 17:
         expected_literals = _v17_evidence(repo_root)
+    elif source_version == 18:
+        expected_literals = _v18_evidence(repo_root)
     else:
         expected_literals = {}
     missing_evidence_literals = {

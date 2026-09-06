@@ -20,7 +20,12 @@ CANDIDATE_ROOT=${CIRS_CANDIDATE_ROOT:-$BASE_ROOT/qwen3_8b_w3_qdq_full_128x2048_i
 COMPETITOR_LABEL=${CIRS_COMPETITOR_LABEL:-DPRQ}
 COMPETITOR_ROOT=${CIRS_COMPETITOR_ROOT:-$BASE_ROOT/qwen3_8b_w3_dprq_packed_audit_20260906-112731}
 LAYER_COUNT=${CIRS_LAYER_COUNT:-36}
-PAIR_COUNT=$((LAYER_COUNT * (LAYER_COUNT - 1) / 2))
+SHORTLIST_SIZE=${CIRS_SHORTLIST_SIZE:-$LAYER_COUNT}
+if (( SHORTLIST_SIZE > LAYER_COUNT )); then
+  echo "CIRS_SHORTLIST_SIZE cannot exceed CIRS_LAYER_COUNT" >&2
+  exit 2
+fi
+PAIR_COUNT=$((SHORTLIST_SIZE * (SHORTLIST_SIZE - 1) / 2))
 ANCHOR="$ANCHOR_ROOT/model"
 CANDIDATE="$CANDIDATE_ROOT/model"
 RUN_STAMP=$(date +%Y%m%d-%H%M%S)
@@ -55,7 +60,7 @@ export TOKENIZERS_PARALLELISM=false
 python - \
   "$RESULT_ROOT/run_protocol.json" "$GPU_ID" "$RUN_STAMP" "$MODEL_NAME" \
   "$ANCHOR_LABEL" "$CANDIDATE_LABEL" "$COMPETITOR_LABEL" "$LAYER_COUNT" \
-  "$PAIR_COUNT" <<'PY'
+  "$SHORTLIST_SIZE" "$PAIR_COUNT" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -69,6 +74,7 @@ from pathlib import Path
     candidate_label,
     competitor_label,
     layer_count,
+    shortlist_size,
     pair_count,
 ) = sys.argv[1:]
 payload = {
@@ -86,7 +92,9 @@ payload = {
     "test": "WikiText-2 raw test at seqlen 2048 plus six zero-shot tasks",
     "test_metrics_used_for_selection": False,
     "search": {
-        "shortlist": int(layer_count),
+        "model_layer_count": int(layer_count),
+        "singleton_measurements": int(layer_count),
+        "shortlist": int(shortlist_size),
         "measured_pairs": int(pair_count),
         "max_set_size": 12,
         "beam_width": 256,
@@ -110,7 +118,7 @@ python "$SCRIPT_DIR/select_interaction_risk_blocks.py" \
   --seqlen 2048 \
   --screen-segments 8 \
   --certification-segments 24 \
-  --shortlist-size "$LAYER_COUNT" \
+  --shortlist-size "$SHORTLIST_SIZE" \
   --max-set-size 12 \
   --beam-width 256 \
   --exact-screen-candidates 36 \
@@ -145,6 +153,45 @@ python "$SCRIPT_DIR/evaluate_ppl.py" \
   --device cuda:0 \
   --dtype bfloat16 \
   >"$RESULT_ROOT/ppl.log" 2>&1
+
+if ! python - \
+  "$RESULT_ROOT/wikitext2_ppl_full.json" \
+  "$ANCHOR_ROOT/wikitext2_ppl_full.json" \
+  "$RESULT_ROOT/ppl_safety_fuse.json" <<'PY'
+import json
+import math
+import sys
+from pathlib import Path
+
+result_path, anchor_path, output_path = map(Path, sys.argv[1:])
+ppl = float(json.loads(result_path.read_text())["perplexity"])
+anchor = float(json.loads(anchor_path.read_text())["perplexity"])
+threshold = 1.05 * anchor
+passed = math.isfinite(ppl) and ppl <= threshold
+output_path.write_text(
+    json.dumps(
+        {"passed": passed, "ppl": ppl, "anchor_ppl": anchor, "threshold": threshold},
+        indent=2,
+    )
+    + "\n",
+    encoding="utf-8",
+)
+raise SystemExit(0 if passed else 1)
+PY
+then
+  python - "$MODEL_DIR" <<'PY'
+import shutil
+import sys
+from pathlib import Path
+
+model = Path(sys.argv[1]).resolve()
+if model.name != "model" or "_w3_cirs_finite_" not in str(model.parent):
+    raise SystemExit(f"refusing unsafe cleanup target: {model}")
+shutil.rmtree(model)
+PY
+  echo "PPL safety fuse failed; failed packed checkpoint deleted" >&2
+  exit 3
+fi
 
 python "$SCRIPT_DIR/evaluate_six_tasks.py" \
   --model "$MODEL_DIR" \
@@ -273,7 +320,7 @@ report = f"""# 有限分辨率 CIRS {model_name} W3 正式实验报告
 
 ## 2. 实验原理
 
-CIRS 在屏蔽集上测量 {protocol['search']['shortlist']} 个单块和 {protocol['search']['measured_pairs']} 个块对的完整模型风险，用离散混合差分拟合二阶集合风险。候选按集合基数分层接受 {protocol['search']['exact_screen_candidates']} 次精确校验，避免大集合因高阶截断误差垄断预算；唯一冻结提案随后在互斥认证集上接受 NLL、教师 margin 与高置信翻转率的 95% 有限分辨率认证。该过程不训练参数，也不读取测试指标。
+CIRS 在屏蔽集上测量 {protocol['search']['singleton_measurements']} 个单块，再对风险排序后的 {protocol['search']['shortlist']}-block shortlist 测量 {protocol['search']['measured_pairs']} 个块对，用离散混合差分拟合二阶集合风险。候选按集合基数分层接受 {protocol['search']['exact_screen_candidates']} 次精确校验，避免大集合因高阶截断误差垄断预算；唯一冻结提案随后在互斥认证集上接受 NLL、教师 margin 与高置信翻转率的 95% 有限分辨率认证。该过程不训练参数，也不读取测试指标。
 
 ## 3. 实验配置
 
@@ -285,7 +332,7 @@ CIRS 在屏蔽集上测量 {protocol['search']['shortlist']} 个单块和 {proto
 | 候选 | {candidate_label}：{raw['candidate']} |
 | 屏蔽集 | WikiText-2 validation，前 8×2048 tokens |
 | 认证集 | WikiText-2 validation，后 24×2048 tokens |
-| 搜索 | shortlist={protocol['search']['shortlist']}，{protocol['search']['measured_pairs']} pairs，max-set-size=12，beam=256 |
+| 搜索 | {protocol['search']['singleton_measurements']} 个单块；shortlist={protocol['search']['shortlist']}；{protocol['search']['measured_pairs']} pairs；max-set-size=12；beam=256 |
 | 精确校验 | {protocol['search']['exact_screen_candidates']} 个候选，按集合基数轮转 |
 | 测试 | WikiText-2 raw test，seqlen=2048；ARC-C/E、HellaSwag、LAMBADA、PIQA、WinoGrande |
 | 设备 | 单张物理 GPU {protocol['physical_gpu']} |
