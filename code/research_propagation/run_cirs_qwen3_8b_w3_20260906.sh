@@ -19,6 +19,8 @@ CANDIDATE_LABEL=${CIRS_CANDIDATE_LABEL:-QDQ}
 CANDIDATE_ROOT=${CIRS_CANDIDATE_ROOT:-$BASE_ROOT/qwen3_8b_w3_qdq_full_128x2048_i200_20260825}
 COMPETITOR_LABEL=${CIRS_COMPETITOR_LABEL:-DPRQ}
 COMPETITOR_ROOT=${CIRS_COMPETITOR_ROOT:-$BASE_ROOT/qwen3_8b_w3_dprq_packed_audit_20260906-112731}
+ANCHOR_BITWIDTH=${CIRS_ANCHOR_BITWIDTH:-$ANCHOR_ROOT/effective_bitwidth.json}
+COMPETITOR_BITWIDTH=${CIRS_COMPETITOR_BITWIDTH:-$COMPETITOR_ROOT/effective_bitwidth.json}
 LAYER_COUNT=${CIRS_LAYER_COUNT:-36}
 SHORTLIST_SIZE=${CIRS_SHORTLIST_SIZE:-$LAYER_COUNT}
 if (( SHORTLIST_SIZE > LAYER_COUNT )); then
@@ -42,10 +44,10 @@ for required in \
   "$CANDIDATE/config.json" \
   "$ANCHOR_ROOT/wikitext2_ppl_full.json" \
   "$ANCHOR_ROOT/six_tasks_full.json" \
-  "$ANCHOR_ROOT/effective_bitwidth.json" \
+  "$ANCHOR_BITWIDTH" \
   "$COMPETITOR_ROOT/wikitext2_ppl_full.json" \
   "$COMPETITOR_ROOT/six_tasks_full.json" \
-  "$COMPETITOR_ROOT/effective_bitwidth.json"; do
+  "$COMPETITOR_BITWIDTH"; do
   if [[ ! -f "$required" ]]; then
     echo "missing prerequisite: $required" >&2
     exit 1
@@ -216,7 +218,8 @@ python "$REPO_ROOT/code/public_baselines/audit_effective_bitwidth.py" \
 
 END_UNIX=$(date +%s)
 python - \
-  "$RESULT_ROOT" "$ANCHOR_ROOT" "$COMPETITOR_ROOT" "$START_UNIX" "$END_UNIX" \
+  "$RESULT_ROOT" "$ANCHOR_ROOT" "$COMPETITOR_ROOT" \
+  "$ANCHOR_BITWIDTH" "$COMPETITOR_BITWIDTH" "$START_UNIX" "$END_UNIX" \
   "$REPORT_PATH" "$MODEL_NAME" "$ANCHOR_LABEL" "$CANDIDATE_LABEL" \
   "$COMPETITOR_LABEL" <<'PY'
 import json
@@ -224,10 +227,12 @@ import math
 import sys
 from pathlib import Path
 
-root, anchor_root, dprq_root = map(Path, sys.argv[1:4])
-start, end = map(int, sys.argv[4:6])
-report_path = Path(sys.argv[6])
-model_name, anchor_label, candidate_label, competitor_label = sys.argv[7:11]
+root, anchor_root, dprq_root, anchor_bits_path, dprq_bits_path = map(
+    Path, sys.argv[1:6]
+)
+start, end = map(int, sys.argv[6:8])
+report_path = Path(sys.argv[8])
+model_name, anchor_label, candidate_label, competitor_label = sys.argv[9:13]
 
 raw = json.loads((root / "interaction_risk_selection.json").read_text())
 selection = json.loads((root / "finite_resolution_selection.json").read_text())
@@ -240,14 +245,14 @@ auto_ppl = float(json.loads((anchor_root / "wikitext2_ppl_full.json").read_text(
 auto_tasks = json.loads((anchor_root / "six_tasks_full.json").read_text())
 auto_macro = float(auto_tasks["macro_average_accuracy"])
 auto_bits = float(
-    json.loads((anchor_root / "effective_bitwidth.json").read_text())
+    json.loads(anchor_bits_path.read_text())
     ["packed_checkpoint"]["effective_average_bits"]
 )
 dprq_ppl = float(json.loads((dprq_root / "wikitext2_ppl_full.json").read_text())["perplexity"])
 dprq_tasks = json.loads((dprq_root / "six_tasks_full.json").read_text())
 dprq_macro = float(dprq_tasks["macro_average_accuracy"])
 dprq_bits = float(
-    json.loads((dprq_root / "effective_bitwidth.json").read_text())
+    json.loads(dprq_bits_path.read_text())
     ["packed_checkpoint"]["effective_average_bits"]
 )
 

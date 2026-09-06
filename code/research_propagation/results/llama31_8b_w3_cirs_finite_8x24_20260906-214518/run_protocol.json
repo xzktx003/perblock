@@ -1,0 +1,123 @@
+{
+  "purpose": "test whether finite-resolution CIRS improves a strong Llama-3.1-8B-Instruct W3 anchor",
+  "run_stamp": "20260906-214518",
+  "physical_gpu": "6",
+  "visible_gpu_count": 1,
+  "model": "Llama-3.1-8B-Instruct",
+  "anchor_method": "AutoRound",
+  "candidate_method": "QDQ",
+  "comparison_method": "DPRQ",
+  "quantization": "integer W3A16/G128 with format-specific packed zero metadata",
+  "screen": "WikiText-2 validation segments 0:8",
+  "certification": "WikiText-2 validation segments 8:32",
+  "test": "WikiText-2 raw test at seqlen 2048 plus six zero-shot tasks",
+  "test_metrics_used_for_selection": false,
+  "search": {
+    "model_layer_count": 32,
+    "singleton_measurements": 32,
+    "shortlist": 32,
+    "measured_pairs": 496,
+    "max_set_size": 12,
+    "beam_width": 256,
+    "exact_screen_candidates": 36
+  },
+  "finite_resolution_confidence": 0.95,
+  "trainable_parameters": 0,
+  "seed_ablation": false,
+  "intermediate_strict_checkpoint_saved": false,
+  "completed": true,
+  "negative_nll_interactions": 346,
+  "measured_pair_count": 496,
+  "exact_screen_safe": 36,
+  "final_selection": {
+    "method": "finite_resolution_counterfactual_interaction_risk",
+    "anchor": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/llama31_8b_w3_autoround_full_128x2048_i200_20260825/model",
+    "candidate": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/llama31_8b_w3_qdq_full_128x2048_i200_20260825/model",
+    "source_selection": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/llama31_8b_w3_cirs_finite_8x24_20260906-214518/interaction_risk_selection.json",
+    "proposed_blocks": [
+      0,
+      1,
+      2,
+      3,
+      7
+    ],
+    "accepted_blocks": [
+      0,
+      1,
+      2,
+      3,
+      7
+    ],
+    "gate": {
+      "accepted": true,
+      "checks": {
+        "nll": true,
+        "margin_within_resolution": true,
+        "flip_rate_within_resolution": true
+      },
+      "deltas": {
+        "nll_improvement": 0.01077907595178651,
+        "mean_margin_violation": -0.019112761372794607,
+        "confident_flip_rate": -0.0027282648235722046
+      },
+      "resolution": {
+        "confidence": 0.95,
+        "union_bound_components": 2,
+        "margin_radius": 0.04901823603522641,
+        "flip_rate_radius": 0.014954924906425606,
+        "tokens": 49128,
+        "confident_tokens": 32988,
+        "conditional_expected_regression_upper_bounds": {
+          "mean_margin_violation": 0.029905474662431805,
+          "confident_flip_rate": 0.012226660082853402
+        },
+        "worst_case_upper_bounds_when_accepted": {
+          "mean_margin_violation": 0.09803647207045282,
+          "confident_flip_rate": 0.029909849812851212
+        }
+      },
+      "interpretation": "for bounded adapted paired differences, the conditional Hoeffding-Azuma upper bound is empirical regression plus one radius; acceptance caps it at two radii and is not an absolute non-regression claim"
+    },
+    "test_metrics_used": false
+  },
+  "quality_gate": {
+    "accepted_blocks": [
+      0,
+      1,
+      2,
+      3,
+      7
+    ],
+    "proposed_blocks": [
+      0,
+      1,
+      2,
+      3,
+      7
+    ],
+    "ppl": 8.540360280632,
+    "six_task_macro": 0.6524239658692215,
+    "actual_average_bits": 4.830352055813963,
+    "anchor": {
+      "method": "AutoRound",
+      "ppl": 8.683537809359045,
+      "six_task_macro": 0.6270049502941952,
+      "actual_average_bits": 4.830352055813963
+    },
+    "competitor": {
+      "method": "DPRQ",
+      "ppl": 8.524114404982344,
+      "six_task_macro": 0.6575352385032661,
+      "actual_average_bits": 4.830352055813963
+    },
+    "ppl_relative_improvement_vs_anchor": 0.016488386631164365,
+    "macro_change_vs_anchor_percentage_points": 2.541901557502624,
+    "ppl_relative_improvement_vs_competitor": -0.001905872549077925,
+    "macro_change_vs_competitor_percentage_points": -0.511127263404465,
+    "strict_dual_metric_win_vs_anchor": true,
+    "strict_dual_metric_win_vs_competitor": false,
+    "elapsed_seconds": 6291
+  },
+  "elapsed_seconds": 6291,
+  "report": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/report/cirs_llama31_8b_w3_finite_20260906-214518.md"
+}

@@ -1,0 +1,51 @@
+{
+  "method": "finite_resolution_counterfactual_interaction_risk",
+  "anchor": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/llama31_8b_w3_autoround_full_128x2048_i200_20260825/model",
+  "candidate": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/llama31_8b_w3_qdq_full_128x2048_i200_20260825/model",
+  "source_selection": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/llama31_8b_w3_cirs_finite_8x24_20260906-214518/interaction_risk_selection.json",
+  "proposed_blocks": [
+    0,
+    1,
+    2,
+    3,
+    7
+  ],
+  "accepted_blocks": [
+    0,
+    1,
+    2,
+    3,
+    7
+  ],
+  "gate": {
+    "accepted": true,
+    "checks": {
+      "nll": true,
+      "margin_within_resolution": true,
+      "flip_rate_within_resolution": true
+    },
+    "deltas": {
+      "nll_improvement": 0.01077907595178651,
+      "mean_margin_violation": -0.019112761372794607,
+      "confident_flip_rate": -0.0027282648235722046
+    },
+    "resolution": {
+      "confidence": 0.95,
+      "union_bound_components": 2,
+      "margin_radius": 0.04901823603522641,
+      "flip_rate_radius": 0.014954924906425606,
+      "tokens": 49128,
+      "confident_tokens": 32988,
+      "conditional_expected_regression_upper_bounds": {
+        "mean_margin_violation": 0.029905474662431805,
+        "confident_flip_rate": 0.012226660082853402
+      },
+      "worst_case_upper_bounds_when_accepted": {
+        "mean_margin_violation": 0.09803647207045282,
+        "confident_flip_rate": 0.029909849812851212
+      }
+    },
+    "interpretation": "for bounded adapted paired differences, the conditional Hoeffding-Azuma upper bound is empirical regression plus one radius; acceptance caps it at two radii and is not an absolute non-regression claim"
+  },
+  "test_metrics_used": false
+}

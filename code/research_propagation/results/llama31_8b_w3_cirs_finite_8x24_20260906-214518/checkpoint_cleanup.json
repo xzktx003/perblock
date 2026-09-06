@@ -1,0 +1,14 @@
+{
+  "deleted": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/llama31_8b_w3_cirs_finite_8x24_20260906-214518/model",
+  "freed_bytes": 4866001161,
+  "recoverable": false,
+  "reason": "formal evaluation complete and result is dominated by retained DPRQ",
+  "evidence_preserved": [
+    "quality_gate.json",
+    "wikitext2_ppl_full.json",
+    "six_tasks_full.json",
+    "effective_bitwidth.json",
+    "composition.json",
+    "finite_resolution_selection.json"
+  ]
+}

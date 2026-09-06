@@ -1,0 +1,38 @@
+{
+  "accepted_blocks": [
+    0,
+    1,
+    2,
+    3,
+    7
+  ],
+  "proposed_blocks": [
+    0,
+    1,
+    2,
+    3,
+    7
+  ],
+  "ppl": 8.540360280632,
+  "six_task_macro": 0.6524239658692215,
+  "actual_average_bits": 4.830352055813963,
+  "anchor": {
+    "method": "AutoRound",
+    "ppl": 8.683537809359045,
+    "six_task_macro": 0.6270049502941952,
+    "actual_average_bits": 4.830352055813963
+  },
+  "competitor": {
+    "method": "DPRQ",
+    "ppl": 8.524114404982344,
+    "six_task_macro": 0.6575352385032661,
+    "actual_average_bits": 4.830352055813963
+  },
+  "ppl_relative_improvement_vs_anchor": 0.016488386631164365,
+  "macro_change_vs_anchor_percentage_points": 2.541901557502624,
+  "ppl_relative_improvement_vs_competitor": -0.001905872549077925,
+  "macro_change_vs_competitor_percentage_points": -0.511127263404465,
+  "strict_dual_metric_win_vs_anchor": true,
+  "strict_dual_metric_win_vs_competitor": false,
+  "elapsed_seconds": 6291
+}

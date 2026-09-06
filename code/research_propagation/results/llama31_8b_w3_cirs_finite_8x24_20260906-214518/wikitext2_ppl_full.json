@@ -1,0 +1,13 @@
+{
+  "model": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/llama31_8b_w3_cirs_finite_8x24_20260906-214518/model",
+  "dataset": "wikitext-2-raw-v1:test",
+  "seqlen": 2048,
+  "segments": 141,
+  "tokens": 288627,
+  "mean_nll": 2.1448031943382486,
+  "perplexity": 8.540360280632,
+  "dtype": "bfloat16",
+  "loader": "transformers",
+  "gptq_backend": null,
+  "elapsed_seconds": 76.9212703704834
+}
