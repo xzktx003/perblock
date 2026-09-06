@@ -1,0 +1,63 @@
+{
+  "method": "finite_resolution_counterfactual_interaction_risk",
+  "anchor": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/../public_baselines/results/lightcompress_tesseraq_qwen3_32b_w3_native_pack_20260829/model",
+  "candidate": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/qwen3_32b_w3_autoround_full_128x2048_i200_20260825/model",
+  "source_selection": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/qwen3_32b_w3_cirs_finite_8x24_20260906-124355/interaction_risk_selection.json",
+  "proposed_blocks": [
+    3,
+    13,
+    15,
+    30,
+    34,
+    36,
+    37,
+    38,
+    45,
+    46,
+    62
+  ],
+  "accepted_blocks": [
+    3,
+    13,
+    15,
+    30,
+    34,
+    36,
+    37,
+    38,
+    45,
+    46,
+    62
+  ],
+  "gate": {
+    "accepted": true,
+    "checks": {
+      "nll": true,
+      "margin_within_resolution": true,
+      "flip_rate_within_resolution": true
+    },
+    "deltas": {
+      "nll_improvement": 0.008580478506083455,
+      "mean_margin_violation": -0.0024617078191313535,
+      "confident_flip_rate": 0.0006575185820468787
+    },
+    "resolution": {
+      "confidence": 0.95,
+      "union_bound_components": 2,
+      "margin_radius": 0.04901823603522641,
+      "flip_rate_radius": 0.014522865892793902,
+      "tokens": 49128,
+      "confident_tokens": 34980,
+      "conditional_expected_regression_upper_bounds": {
+        "mean_margin_violation": 0.04655652821609506,
+        "confident_flip_rate": 0.015180384474840781
+      },
+      "worst_case_upper_bounds_when_accepted": {
+        "mean_margin_violation": 0.09803647207045282,
+        "confident_flip_rate": 0.029045731785587805
+      }
+    },
+    "interpretation": "for bounded adapted paired differences, the conditional Hoeffding-Azuma upper bound is empirical regression plus one radius; acceptance caps it at two radii and is not an absolute non-regression claim"
+  },
+  "test_metrics_used": false
+}

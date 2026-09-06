@@ -1,0 +1,43 @@
+{
+  "method": "FiniteResolution-CIRS-W3A16-G128",
+  "reference_model": "/data01/datasets/Qwen3-32B",
+  "assumptions": {
+    "weight_bits": 3,
+    "group_size": 128,
+    "scale_bits_per_group": 16,
+    "zero_bits_per_group": 3,
+    "unquantized_parameter_bits": 16,
+    "extra_transform_elements": 0,
+    "transform_element_bits": 16,
+    "quantized_weight_pattern": "^model\\.layers\\.\\d+\\.(?:self_attn\\.(?:q|k|v|o)_proj|mlp\\.(?:gate|up|down)_proj)\\.weight$"
+  },
+  "algorithmic": {
+    "total_logical_parameters": 32762123264,
+    "quantized_parameters": 31205621760,
+    "unquantized_parameters": 1556501504,
+    "quantized_parameter_fraction": 0.9524908232760869,
+    "quantized_matrices": 448,
+    "group_count": 243793920,
+    "code_bits": 93616865280,
+    "scale_bits": 3900702720,
+    "zero_point_bits": 731381760,
+    "residual_parameter_bits": 24904024064,
+    "transform_bits": 0,
+    "total_bits": 123152973824,
+    "effective_average_bits": 3.7590046539909143,
+    "theoretical_size_gib": 14.336893081665039,
+    "compression_vs_bf16": 4.2564459139503565
+  },
+  "packed_checkpoint": {
+    "path": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/qwen3_32b_w3_cirs_finite_8x24_20260906-124355/model",
+    "tensor_count": 1603,
+    "payload_bits": 123152973824,
+    "payload_size_gib": 14.336893081665039,
+    "effective_average_bits": 3.7590046539909143,
+    "dtype_bit_breakdown": {
+      "BF16": 24904024064,
+      "I32": 94348247040,
+      "F16": 3900702720
+    }
+  }
+}

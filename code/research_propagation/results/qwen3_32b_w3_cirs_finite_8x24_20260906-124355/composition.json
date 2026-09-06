@@ -1,0 +1,33 @@
+{
+  "purpose": "materialize_conditionally_certified_gptq_blocks",
+  "anchor": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/public_baselines/results/lightcompress_tesseraq_qwen3_32b_w3_native_pack_20260829/model",
+  "candidate": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/qwen3_32b_w3_autoround_full_128x2048_i200_20260825/model",
+  "selection_manifest": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/qwen3_32b_w3_cirs_finite_8x24_20260906-124355/finite_resolution_selection.json",
+  "output": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/qwen3_32b_w3_cirs_finite_8x24_20260906-124355/model",
+  "accepted_blocks": [
+    3,
+    13,
+    15,
+    30,
+    34,
+    36,
+    37,
+    38,
+    45,
+    46,
+    62
+  ],
+  "accepted_block_count": 11,
+  "replaced_tensors": 275,
+  "replaced_payload_bytes": 2111048192,
+  "total_payload_bytes": 15394121728,
+  "empty_set_fallback": false,
+  "inference_topology_changed": false,
+  "extra_inference_parameters": 0,
+  "packing_bridge": {
+    "source_format": "auto_round:auto_gptq",
+    "target_format": "auto_round",
+    "converted_qzeros": 77,
+    "dequantized_zero_points_preserved": true
+  }
+}

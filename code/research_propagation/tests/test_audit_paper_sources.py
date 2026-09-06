@@ -7,6 +7,7 @@ from research_propagation.audit_paper_sources import (
     _source_version,
     _v16_evidence,
     _v17_evidence,
+    _v18_evidence,
     collect_tex_sources,
 )
 
@@ -58,3 +59,20 @@ def test_v17_evidence_is_resolved_from_machine_artifacts() -> None:
     assert evidence["dprq_4b_packed_ppl"] == "11.6873"
     assert evidence["dprq_8b_packed_bpw"] == "5.101838"
     assert evidence["dprq_8b_packed_ppl"] == "11.1429"
+
+
+def test_v18_evidence_is_resolved_from_machine_artifacts() -> None:
+    repo_root = Path(__file__).resolve().parents[3]
+    evidence = _v18_evidence(repo_root)
+    assert evidence["cirs_32b_ppl"] == "8.2412"
+    assert evidence["cirs_32b_macro_percent"] == "73.7052"
+    assert evidence["cirs_32b_actual_bpw"] == "3.759005"
+    assert evidence["cirs_32b_singletons"] == "64 个"
+    assert evidence["cirs_32b_shortlist"] == "K=40"
+    assert evidence["cirs_32b_pair_count"] == "780"
+    assert evidence["cirs_32b_negative_pairs"] == "379"
+    assert evidence["cirs_32b_exact_safe"] == "31/36"
+    assert evidence["cirs_32b_converted_qzeros"] == "77 个"
+    assert evidence["cirs_32b_tessera_ppl_improvement_percent"] == "0.8860"
+    assert evidence["cirs_32b_omni_ppl_gap_percent"] == "0.2314"
+    assert evidence["cirs_32b_autoround_ppl_improvement_percent"] == "3.8359"

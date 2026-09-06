@@ -1,0 +1,58 @@
+{
+  "accepted_blocks": [
+    3,
+    13,
+    15,
+    30,
+    34,
+    36,
+    37,
+    38,
+    45,
+    46,
+    62
+  ],
+  "proposed_blocks": [
+    3,
+    13,
+    15,
+    30,
+    34,
+    36,
+    37,
+    38,
+    45,
+    46,
+    62
+  ],
+  "ppl": 8.24123382535429,
+  "six_task_macro": 0.7370516303811497,
+  "actual_average_bits": 3.7590046539909143,
+  "anchor": {
+    "method": "TesseraQ",
+    "ppl": 8.314902527125733,
+    "six_task_macro": 0.7359472382903216,
+    "actual_average_bits": 3.7590046539909143
+  },
+  "competitor": {
+    "method": "AutoRound",
+    "ppl": 8.569966394921098,
+    "six_task_macro": 0.7371740125114953,
+    "actual_average_bits": 3.7590046539909143
+  },
+  "external_pareto_reference": {
+    "method": "OmniQuant",
+    "ppl": 8.222209885207288,
+    "six_task_macro": 0.7348632577088902,
+    "equivalent_average_bits": 3.7590046539909143,
+    "ppl_change_percent": 0.23137259219359052,
+    "macro_change_percentage_points": 0.21883726722595753
+  },
+  "ppl_relative_improvement_vs_anchor": 0.008859839490735433,
+  "macro_change_vs_anchor_percentage_points": 0.11043920908281324,
+  "ppl_relative_improvement_vs_competitor": 0.03835867661763859,
+  "macro_change_vs_competitor_percentage_points": -0.012238213034554413,
+  "strict_dual_metric_win_vs_anchor": true,
+  "strict_dual_metric_win_vs_competitor": false,
+  "elapsed_seconds": 31104
+}
