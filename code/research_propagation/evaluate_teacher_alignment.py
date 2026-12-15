@@ -40,6 +40,7 @@ def alignment_batch_statistics(
     temperature: float,
     margin_cap: float,
     fragile_threshold: float,
+    clip_margin_violation: bool = False,
 ) -> dict[str, float | int]:
     """Return additive decision-alignment statistics for one token batch."""
 
@@ -67,6 +68,10 @@ def alignment_batch_statistics(
     )
     student_margin = (student_teacher.float() - student_competitor.float()) / temperature
     violation = F.relu(teacher_margin - student_margin)
+    # Legacy experiments clipped only the teacher margin, leaving this loss
+    # unbounded. Opt in explicitly so old caches retain their original meaning.
+    if clip_margin_violation:
+        violation = violation.clamp(max=margin_cap)
     agreement = top_is_teacher
     fragile = teacher_margin <= fragile_threshold
     confident = ~fragile

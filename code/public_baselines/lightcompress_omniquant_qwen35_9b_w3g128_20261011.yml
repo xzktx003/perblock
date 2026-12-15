@@ -1,0 +1,48 @@
+base:
+    seed: 42
+model:
+    type: Qwen3_5
+    path: /data01/home/zukang.xu/.cache/huggingface/perblock_models/qwen35_9b_20261011
+    torch_dtype: auto
+calib:
+    name: pileval
+    download: true
+    path: null
+    n_samples: 128
+    bs: 1
+    seq_len: 2048
+    preproc: pileval_smooth
+    seed: 42
+eval:
+    eval_pos: [pretrain]
+    name: wikitext2
+    download: true
+    path: null
+    seq_len: 2048
+    bs: 1
+    inference_per_block: false
+quant:
+    method: OmniQuant
+    weight:
+        bit: 3
+        symmetric: false
+        granularity: per_group
+        group_size: 128
+        calib_algo: learnable
+        ste: true
+    special:
+        aug_loss: false
+        lwc: true
+        let: false
+        lwc_lr: 0.01
+        let_lr: 0.005
+        use_shift: false
+        alpha: 0.5
+        deactive_amp: true
+        epochs: 20
+        wd: 0.0
+    quant_out: true
+save:
+    save_trans: false
+    save_fake: true
+    save_path: __SET_BY_RUNNER__

@@ -1,0 +1,31 @@
+base:
+    seed: 42
+model:
+    type: Qwen3
+    path: /data01/datasets/Qwen3-8B
+    torch_dtype: auto
+eval:
+    # Transform-only stage. The matched WikiText-2 screen runs after export.
+    eval_pos: []
+    name: wikitext2
+    download: false
+    path: null
+    seq_len: 2048
+    bs: 1
+    inference_per_block: false
+quant:
+    method: Quarot
+    weight:
+        bit: 3
+        symmetric: true
+        granularity: per_group
+        group_size: 128
+        calib_algo: minmax
+    special:
+        rotate_mode: hadamard
+        fp32_had: true
+        online_rotate: false
+save:
+    save_trans: true
+    save_fake: false
+    save_path: __SET_BY_RUNNER__

@@ -1,0 +1,72 @@
+{
+  "created_at": "2026-10-23 05:01:00 Asia/Shanghai",
+  "experiment_id": "llama2_7b_spcr_e13_grid_wave1_20261023-0501",
+  "status": "data_roles_prepared_waiting_for_wave6_dispatch",
+  "model": "Llama-2-7B",
+  "source_model": "/data01/home/zukang.xu/.cache/huggingface/hub/models--NousResearch--Llama-2-7b-hf/snapshots/8efe6c9b93655b934e27bd9981e3ec13e55aee9d",
+  "anchor_model": "/data01/home/zukang.xu/workspace/ai_agent/paper_wrighting/papers/perblock/code/table_fill_runtime_20261021/code/research_propagation/results/feishu_gaps_20261021/llama2_7b_autoround_w3a16g128_20261021-1850",
+  "anchor_condition": "AutoRound W3A16/G128",
+  "method": "RAUBA-SPCR fused top-k-band objective with train-only RC2A candidate screening",
+  "candidate_selection": {
+    "universe": "all 32 decoder blocks",
+    "probe": "probe_lcg_reachable_descent_cone.py",
+    "probe_segments": 4,
+    "probe_seqlen": 2048,
+    "probe_selection_method": "lcg",
+    "candidate_budget": 4,
+    "selector": "select_rc2a_candidate_blocks.py",
+    "confidence_z": 1.0,
+    "residual_weight": 1.0,
+    "curvature_weight": 2.0,
+    "uses_validation_or_test": false,
+    "uses_quality_metrics": false
+  },
+  "data_roles": {
+    "manifest": "code/table_fill_runtime_20261021/code/research_propagation/configs/data_roles/llama2_7b_spcr_roles_split42_seed42_source4x2048_20261023.json",
+    "seed": 42,
+    "split_seed": 42,
+    "manifest_sha256": "48bea5fd815ae7a5f5b857da975f191bb07bc218a2324d2f0ce0470ae8cb659f",
+    "source_reconstruction_segments": 4,
+    "task_gradient_segments": 4,
+    "screen_segments": 8,
+    "final_segments": 24,
+    "seqlen": 2048
+  },
+  "quantization": {
+    "bits": 3,
+    "group_size": 128,
+    "qdq_displacement_ratio": 0.1,
+    "candidate_limit": 4,
+    "fixed_budget": true,
+    "validation_folds": [1, 2, 3, 4],
+    "min_folds": 2,
+    "source_fold_count": 4,
+    "suffix_linear_weight": 1.0,
+    "anchor_proximal_weight": 0.0,
+    "candidate_objective": "joint",
+    "suffix_objective": "fused_band",
+    "fused_nu": 1.0,
+    "fused_temperature": 0.65,
+    "fused_topk": 64,
+    "fused_bucket_floor": 1e-12
+  },
+  "parameter_grid": {
+    "fused_beta": [0.35, 0.4, 0.45],
+    "fused_gamma": [0.55, 0.6, 0.65],
+    "combinations": 9,
+    "seed_repeats": 0
+  },
+  "evaluation": {
+    "wikitext2": "test perplexity, seqlen=2048",
+    "c4": "validation perplexity, 128 samples x 2048 tokens",
+    "accuracy_main": ["ARC-C", "ARC-E", "HellaSwag", "LAMBADA", "PIQA", "BoolQ", "MMLU", "WinoGrande"],
+    "accuracy_auxiliary": ["ARC-C", "ARC-E", "HellaSwag", "LAMBADA", "PIQA", "WinoGrande"],
+    "quality_runner": ["run_budget_control_quality.py", "evaluate_llama8_tasks.py"],
+    "comparison_anchor_result": "llama2_7b_autoround_quality_20261022-153438"
+  },
+  "outputs": {
+    "result_root": "/data01/home/zukang.xu/workspace/ai_agent/paper_wrighting/papers/perblock/code/table_fill_runtime_20261021/code/research_propagation/results/feishu_gaps_20261021",
+    "report": "report/llama2_7b_spcr_e13_tuning_20261023-0501_实验计划与进度报告.md",
+    "queue": "code/research_propagation/configs/feishu_gaps_20261022/llama2_7b_spcr_e13_grid_wave1_20261023-0501.tsv"
+  }
+}

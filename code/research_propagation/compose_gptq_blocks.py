@@ -90,6 +90,13 @@ def _packing_spec(root: Path) -> PackingSpec | None:
         return None
     config = json.loads(path.read_text(encoding="utf-8"))
     packing_format = str(config.get("packing_format", ""))
+    if (not packing_format and config.get('quant_method') == 'gptq'
+            and config.get('provider') == 'auto-round'
+            and not config.get('desc_act', False)
+            and config.get('checkpoint_format', 'gptq') == 'gptq'):
+        # Local AutoRound GPTQ-v1 exporter: qzeros stores real zero minus one.
+        # Only this known provider/layout is admitted, not arbitrary GPTQ files.
+        packing_format = 'auto_round:auto_gptq'
     if packing_format not in _ZERO_POINT_OFFSETS:
         raise ValueError(
             f"unsupported packing format {packing_format!r} in {path}; "
@@ -190,6 +197,7 @@ def compose_checkpoint(
     selection_path: Path,
     output_root: Path,
     manifest_path: Path,
+    output_packing_format: str | None = None,
 ) -> dict[str, Any]:
     """Copy the anchor and replace every tensor belonging to accepted blocks."""
 
@@ -216,12 +224,21 @@ def compose_checkpoint(
     replaced_payload_bytes = 0
     total_payload_bytes = 0
     converted_qzeros = 0
+    omitted_redundant_g_idx = []
     try:
         with ExitStack() as stack:
             anchor = TensorStore(anchor_root, stack)
             candidate = TensorStore(candidate_root, stack)
             anchor_packing = _packing_spec(anchor_root)
             candidate_packing = _packing_spec(candidate_root)
+            target_packing = anchor_packing
+            if output_packing_format is not None:
+                if anchor_packing is None or output_packing_format not in _ZERO_POINT_OFFSETS:
+                    raise ValueError("output packing requires supported packing metadata")
+                target_packing = PackingSpec(
+                    anchor_packing.bits, anchor_packing.group_size,
+                    output_packing_format, _ZERO_POINT_OFFSETS[output_packing_format],
+                )
             if (anchor_packing is None) != (candidate_packing is None):
                 raise ValueError(
                     "anchor and candidate must either both declare packing metadata or neither"
@@ -244,6 +261,19 @@ def compose_checkpoint(
             selected_candidate_names = {
                 name for name in candidate.weight_map if name.startswith(selected_prefixes)
             }
+            for name in sorted(selected_candidate_names - selected_anchor_names):
+                if not name.endswith('.g_idx') or candidate_packing is None:
+                    continue
+                group_index = candidate.tensor(name)
+                qweight = candidate.tensor(name[:-len('.g_idx')] + '.qweight')
+                width = qweight.shape[0] * 32 // candidate_packing.bits
+                expected = torch.arange(width, dtype=torch.int32) // candidate_packing.group_size
+                if group_index.ndim != 1 or group_index.dtype not in (torch.int32, torch.int64):
+                    raise ValueError(f'invalid group index tensor: {name}')
+                if not torch.equal(group_index, expected):
+                    raise ValueError(f'cannot omit nonsequential group indices: {name}')
+                selected_candidate_names.remove(name)
+                omitted_redundant_g_idx.append(name)
             if selected_anchor_names != selected_candidate_names:
                 missing = sorted(selected_anchor_names - selected_candidate_names)[:8]
                 extra = sorted(selected_candidate_names - selected_anchor_names)[:8]
@@ -261,35 +291,39 @@ def compose_checkpoint(
                         anchor_slice = anchor.handle(anchor.weight_map[name]).get_slice(name)
                         if list(tensor.shape) != list(anchor_slice.get_shape()):
                             raise ValueError(f"shape mismatch for replacement tensor {name}")
-                        if (
-                            name.endswith(".qzeros")
-                            and anchor_packing
-                            and candidate_packing
-                            and anchor_packing.zero_point_offset
-                            != candidate_packing.zero_point_offset
-                        ):
-                            scales_name = f"{name[:-len('.qzeros')]}.scales"
-                            scales = candidate.tensor(scales_name)
-                            if scales.ndim != 2 or scales.shape[0] != tensor.shape[0]:
-                                raise ValueError(
-                                    f"incompatible scales tensor for qzeros conversion: {scales_name}"
-                                )
-                            tensor = _convert_qzeros(
-                                tensor,
-                                bits=candidate_packing.bits,
-                                out_features=scales.shape[1],
-                                source_offset=candidate_packing.zero_point_offset,
-                                target_offset=anchor_packing.zero_point_offset,
-                            )
-                            converted_qzeros += 1
                         replaced_tensors += 1
                         replaced_payload_bytes += tensor.numel() * tensor.element_size()
+                    source_packing = candidate_packing if source is candidate else anchor_packing
+                    if (name.endswith(".qzeros") and source_packing and target_packing
+                            and source_packing.zero_point_offset != target_packing.zero_point_offset):
+                        scales_name = f"{name[:-len('.qzeros')]}.scales"
+                        scales = source.tensor(scales_name)
+                        if scales.ndim != 2 or scales.shape[0] != tensor.shape[0]:
+                            raise ValueError(f"incompatible scales tensor: {scales_name}")
+                        tensor = _convert_qzeros(
+                            tensor, bits=source_packing.bits, out_features=scales.shape[1],
+                            source_offset=source_packing.zero_point_offset,
+                            target_offset=target_packing.zero_point_offset,
+                        )
+                        converted_qzeros += 1
                     tensors[name] = tensor
                     total_payload_bytes += tensor.numel() * tensor.element_size()
                 save_file(tensors, temp_root / shard, metadata={"format": "pt"})
 
             ignore = shutil.ignore_patterns("*.safetensors", "model.safetensors.index.json")
             shutil.copytree(anchor_root, temp_root, dirs_exist_ok=True, ignore=ignore)
+            if output_packing_format is not None:
+                for filename in ("quantization_config.json", "config.json"):
+                    config_path = temp_root / filename
+                    config = json.loads(config_path.read_text(encoding="utf-8"))
+                    quant_config = config if filename == "quantization_config.json" else config.get("quantization_config")
+                    if quant_config is not None:
+                        quant_config["packing_format"] = output_packing_format
+                        # Mixed parents may have asymmetric zero points.
+                        if candidate_packing and accepted:
+                            candidate_config = json.loads((candidate_root / "quantization_config.json").read_text())
+                            quant_config["sym"] = bool(quant_config.get("sym", False) and candidate_config.get("sym", False))
+                        config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
             if anchor.index is not None:
                 index_payload = dict(anchor.index)
                 index_payload["metadata"] = dict(index_payload.get("metadata") or {})
@@ -299,6 +333,7 @@ def compose_checkpoint(
                 )
 
         manifest = {
+            "omitted_redundant_g_idx": omitted_redundant_g_idx,
             "purpose": "materialize_conditionally_certified_gptq_blocks",
             "anchor": str(anchor_root),
             "candidate": str(candidate_root),
@@ -316,7 +351,7 @@ def compose_checkpoint(
                 "source_format": (
                     candidate_packing.packing_format if candidate_packing else None
                 ),
-                "target_format": anchor_packing.packing_format if anchor_packing else None,
+                "target_format": target_packing.packing_format if target_packing else None,
                 "converted_qzeros": converted_qzeros,
                 "dequantized_zero_points_preserved": True,
             },
@@ -340,6 +375,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--selection", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--output-packing-format", choices=sorted(_ZERO_POINT_OFFSETS), default=None)
     return parser.parse_args()
 
 
@@ -351,6 +387,7 @@ def main() -> None:
         selection_path=args.selection,
         output_root=args.output_dir,
         manifest_path=args.manifest,
+        output_packing_format=args.output_packing_format,
     )
     print(json.dumps(result, indent=2))
 

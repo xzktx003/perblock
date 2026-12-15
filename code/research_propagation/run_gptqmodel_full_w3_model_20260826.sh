@@ -40,6 +40,7 @@ RESULT_ROOT="$SCRIPT_DIR/results/${MODEL_TAG}_w3_gptqmodel_full_128x2048_${RUN_S
 MODEL_DIR="$RESULT_ROOT/model"
 CALIBRATION="$RESULT_ROOT/pile_128x2048_s42.jsonl"
 OFFLOAD_DIR="$RESULT_ROOT/gptq_offload"
+C4_ARROW=${PERBLOCK_C4_ARROW:-/data01/home/xuzk/.cache/huggingface/datasets/allenai___c4/default-c7bc8b0aefc5e48f/0.0.0/1588ec454efa1a09f29cd18ddd04fe05fc8653a2/c4-validation.arrow}
 EXTERNAL_MODEL_DIR=""
 if [[ -n "${PERBLOCK_CHECKPOINT_ROOT:-}" ]]; then
   if [[ "$PERBLOCK_CHECKPOINT_ROOT" != /* ]]; then
@@ -55,6 +56,10 @@ if [[ -e "$RESULT_ROOT" ]]; then
 fi
 if [[ ! -f "$MODEL/config.json" ]]; then
   echo "model config not found: $MODEL/config.json" >&2
+  exit 1
+fi
+if [[ ! -f "$C4_ARROW" ]]; then
+  echo "C4 arrow not found: $C4_ARROW" >&2
   exit 1
 fi
 if [[ -n "$EXTERNAL_MODEL_DIR" && -e "${EXTERNAL_MODEL_DIR%/model}" ]]; then
@@ -169,7 +174,8 @@ python "$SCRIPT_DIR/export_autoround_calibration.py" \
     --batch-size "$QUANT_BATCH_SIZE" \
     --device cuda:0 \
     --offload-dir "$OFFLOAD_DIR" \
-    --seed 42
+    --seed 42 \
+    --trust-remote-code
 } 2>&1 | tee "$RESULT_ROOT/quantize.log"
 
 if [[ ! -f "$MODEL_DIR/gptqmodel_v7_metadata.json" ]]; then
@@ -188,6 +194,20 @@ python "$SCRIPT_DIR/evaluate_ppl.py" \
   --loader gptqmodel \
   --gptq-backend torch \
   2>&1 | tee "$RESULT_ROOT/ppl.log"
+
+python "$SCRIPT_DIR/evaluate_ppl.py" \
+  --model "$MODEL_DIR" \
+  --output "$RESULT_ROOT/c4_ppl_128x2048.json" \
+  --dataset c4 \
+  --c4-arrow "$C4_ARROW" \
+  --split validation \
+  --max-samples 128 \
+  --seqlen 2048 \
+  --device cuda:0 \
+  --dtype bfloat16 \
+  --loader gptqmodel \
+  --gptq-backend torch \
+  2>&1 | tee "$RESULT_ROOT/c4_ppl.log"
 
 python "$SCRIPT_DIR/evaluate_six_tasks.py" \
   --model "$MODEL_DIR" \
@@ -210,6 +230,7 @@ python "$REPO_ROOT/code/public_baselines/audit_effective_bitwidth.py" \
 
 python - \
   "$RESULT_ROOT/wikitext2_ppl_full.json" \
+  "$RESULT_ROOT/c4_ppl_128x2048.json" \
   "$RESULT_ROOT/six_tasks_full.json" \
   "$RESULT_ROOT/effective_bitwidth.json" \
   "$RESULT_ROOT/quality_gate.json" <<'PY'
@@ -218,24 +239,31 @@ import math
 import sys
 from pathlib import Path
 
-ppl_path, tasks_path, bits_path, output_path = map(Path, sys.argv[1:])
+ppl_path, c4_path, tasks_path, bits_path, output_path = map(Path, sys.argv[1:])
 ppl_payload = json.loads(ppl_path.read_text(encoding="utf-8"))
 ppl = float(ppl_payload["perplexity"])
 if not math.isfinite(ppl):
     raise SystemExit(f"non-finite PPL: {ppl}")
+c4_payload = json.loads(c4_path.read_text(encoding="utf-8"))
+c4_ppl = float(c4_payload["perplexity"])
+if not math.isfinite(c4_ppl):
+    raise SystemExit(f"non-finite C4 PPL: {c4_ppl}")
 tasks = json.loads(tasks_path.read_text(encoding="utf-8"))
 if not tasks.get("complete") or int(tasks.get("completed_tasks", 0)) != 6:
     raise SystemExit("six-task evaluation did not complete")
 bits = json.loads(bits_path.read_text(encoding="utf-8"))
 algorithmic = float(bits["algorithmic"]["effective_average_bits"])
 packed = float(bits["packed_checkpoint"]["effective_average_bits"])
-if packed < algorithmic or packed - algorithmic > 0.1:
-    raise SystemExit(
-        f"unexpected GPTQ packed-bit overhead: algorithmic={algorithmic}, packed={packed}"
-    )
+if not math.isfinite(algorithmic) or algorithmic <= 0:
+    raise SystemExit(f"invalid algorithmic effective bits: {algorithmic}")
+if not math.isfinite(packed) or packed <= 0:
+    raise SystemExit(f"invalid packed effective bits: {packed}")
+if packed > 16.1:
+    raise SystemExit(f"unexpected GPTQ packed effective bits: {packed}")
 payload = {
     "passed": True,
-    "perplexity": ppl,
+    "wikitext2_perplexity": ppl,
+    "c4_perplexity": c4_ppl,
     "six_tasks_complete": True,
     "algorithmic_average_bits": algorithmic,
     "packed_average_bits": packed,

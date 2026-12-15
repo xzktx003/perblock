@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import sys
 import types
+import time
 
 # cuBLAS requires this setting before the first CUDA context is created when
 # deterministic algorithms are requested.
@@ -54,10 +55,29 @@ from research_propagation.method_provenance import (  # noqa: E402
 )
 
 
+def _decoder_topology(config) -> tuple[str, int]:
+    """Return the decoder block prefix/count for text and Qwen3.5 models."""
+    model_type = getattr(config, "model_type", "")
+    if model_type in {"qwen3_5", "qwen3_5_text"}:
+        text_config = config.get_text_config() if hasattr(config, "get_text_config") else config
+        count = getattr(text_config, "num_hidden_layers", None)
+        if count is None:
+            raise ValueError("Qwen3.5 config does not expose text num_hidden_layers")
+        return "model.language_model.layers", int(count)
+    count = getattr(config, "num_hidden_layers", None)
+    if count is None:
+        raise ValueError(f"model config {model_type!r} does not expose num_hidden_layers")
+    return "model.layers", int(count)
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True)
     parser.add_argument("--output-dir", required=True)
+    parser.add_argument(
+        "--candidate-blocks", type=str, default=None,
+        help="Comma-separated blocks to optimize only. Intermediate output is NOT deployable; compose selected blocks into a W3 anchor.",
+    )
     parser.add_argument(
         "--mode",
         choices=("mse", "loq", "projected_output", "projected"),
@@ -631,6 +651,11 @@ def install_patch(compressor, args: argparse.Namespace, stats: dict[str, object]
         self, block, input_ids, input_others, q_input=None, device="cpu", auto_offload=True
     ):
         block_name = getattr(block, "tmp_name", None)
+        if args.candidate_blocks is not None:
+            allowed = {f"{args.decoder_block_prefix}.{i}" for i in args.candidate_blocks}
+            if block_name not in allowed:
+                raise RuntimeError(f"attempted optimization outside sparse scope: {block_name}")
+        block_started = time.perf_counter()
         is_last = is_terminal_block(block_name, args.last_block)
         saved_lr = self.lr
         previous_role = runtime_role["is_last"]
@@ -689,6 +714,10 @@ def install_patch(compressor, args: argparse.Namespace, stats: dict[str, object]
                 self, block, input_ids, input_others, q_input, device, auto_offload
             )
         finally:
+            stats.setdefault("optimization_blocks", []).append({
+                "block": block_name, "iterations": int(self.iters),
+                "elapsed_seconds": time.perf_counter() - block_started,
+            })
             for handle in response_hook_handles:
                 handle.remove()
             for candidate in response_hook_modules:
@@ -855,6 +884,8 @@ def install_patch(compressor, args: argparse.Namespace, stats: dict[str, object]
         original_step(self, scaler, optimizer, lr_schedule)
         groups = optimizer.param_groups
         block_name = runtime_role["block_name"]
+        counts = stats.setdefault('executed_optimizer_steps', {})
+        counts[block_name] = counts.get(block_name, 0) + 1
         if block_name not in stats["optimizer_audited_blocks"]:
             optimizer_parameters = [
                 parameter for group in groups for parameter in group["params"]
@@ -906,7 +937,27 @@ def install_patch(compressor, args: argparse.Namespace, stats: dict[str, object]
 
 
 def main() -> None:
+    generation_started = time.perf_counter()
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
     args = parse_args()
+    sparse_kwargs = {}
+    decoder_block_prefix = "model.layers"
+    decoder_layer_count = None
+    from transformers import AutoConfig
+    topology_config = AutoConfig.from_pretrained(args.model, trust_remote_code=args.trust_remote_code)
+    decoder_block_prefix, decoder_layer_count = _decoder_topology(topology_config)
+    args.decoder_block_prefix = decoder_block_prefix
+    if args.candidate_blocks is not None:
+        from research_propagation.sparse_candidate_config import sparse_configuration
+
+        if args.mode not in ("mse", "loq"):
+            raise ValueError("sparse candidates currently support mse/loq, not consumer projection modes")
+        args.candidate_blocks = [int(i.strip()) for i in args.candidate_blocks.split(",")]
+        if decoder_block_prefix != "model.layers":
+            raise ValueError("sparse candidate configuration does not yet support nested Qwen3.5 blocks")
+        sparse_kwargs = sparse_configuration(args.candidate_blocks, decoder_layer_count,
+                                             topology_config.model_type, args.bits)
     if args.lambda_margin < 0.0:
         raise ValueError("--lambda-margin must be non-negative")
     if args.margin_cap <= 0.0:
@@ -932,12 +983,7 @@ def main() -> None:
 
     # Resolve the last decoder block from the model metadata when not supplied.
     if args.last_block is None:
-        from transformers import AutoConfig
-
-        config = AutoConfig.from_pretrained(
-            args.model, trust_remote_code=args.trust_remote_code
-        )
-        args.last_block = f"model.layers.{config.num_hidden_layers - 1}"
+        args.last_block = f"{decoder_block_prefix}.{decoder_layer_count - 1}"
 
     configure_lr_scheduler(args.lr_scheduler, args.eta_min_ratio)
     stats: dict[str, object] = {
@@ -1014,13 +1060,15 @@ def main() -> None:
         output_distribution_num_positions=args.num_positions,
         output_distribution_head_focus_regularization=0.0,
         output_distribution_abnormal_peak_regularization=0.0,
+        **sparse_kwargs,
     )
     install_patch(autoround, args, stats)
     autoround.quantize_and_save(output_dir=str(output_dir), format=args.export_format)
 
-    if int(stats["last_blocks_entered"]) != 1:
+    expected_last = int(args.candidate_blocks is None or int(args.last_block.rsplit('.', 1)[1]) in args.candidate_blocks)
+    if int(stats["last_blocks_entered"]) != expected_last:
         raise RuntimeError(
-            "consumer routing failed: expected exactly one terminal block, got "
+            f"consumer routing failed: expected {expected_last} terminal block, got "
             f"{stats['last_blocks_entered']}"
         )
     if args.mode in ("projected_output", "projected") and int(stats["calls"]) <= 0:
@@ -1083,6 +1131,33 @@ def main() -> None:
     else:
         method_name = "loq_huber_terminal_band_rkl"
     metadata = vars(args).copy()
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+    metadata['candidate_generation_cost'] = {
+        'wall_seconds_including_load_cache_optimization_export': time.perf_counter()-generation_started,
+        'configured_block_steps': sum(r['iterations'] for r in stats.get('optimization_blocks', [])),
+        'executed_optimizer_steps': stats.get('executed_optimizer_steps', {}),
+        'executed_block_steps': sum(stats.get('executed_optimizer_steps', {}).values()),
+        'block_wall_seconds': stats.get('optimization_blocks', []),
+        'physical_gpu': os.environ.get('CUDA_VISIBLE_DEVICES'),
+        'peak_cuda_allocated_bytes': (
+            torch.cuda.max_memory_allocated() if torch.cuda.is_available() else 0
+        ),
+        'peak_cuda_reserved_bytes': (
+            torch.cuda.max_memory_reserved() if torch.cuda.is_available() else 0
+        ),
+    }
+    if args.candidate_blocks is not None:
+        entered = [row['block'] for row in stats.get('optimization_blocks', [])]
+        if sorted(entered) != sorted(f'{decoder_block_prefix}.{i}' for i in args.candidate_blocks):
+            raise RuntimeError('sparse optimization scope did not match requested blocks')
+        metadata['sparse_candidate'] = {
+            'intermediate_not_deployable': True,
+            'finalization': 'compose selected complete packed blocks into unchanged quantized anchor',
+            'input_context': 'float source prefixes per contiguous selected run; quantized propagation within run',
+            'optimization_blocks': stats['optimization_blocks'],
+            'optimization_block_steps': sum(row['iterations'] for row in stats['optimization_blocks']),
+        }
     metadata.update(
         {
             "method": method_name,

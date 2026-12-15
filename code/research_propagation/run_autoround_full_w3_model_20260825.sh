@@ -163,8 +163,16 @@ PY
 nvidia-smi --query-gpu=index,name,memory.total,memory.used,utilization.gpu \
   --format=csv,noheader >"$RESULT_ROOT/gpu_before.csv"
 
+# Some server images do not install GNU time at /usr/bin/time. Keep verbose
+# resource accounting where available, and fall back to Bash's portable timer.
+if [[ -x /usr/bin/time ]]; then
+  TIME_PREFIX=(/usr/bin/time -v)
+else
+  TIME_PREFIX=("$BASH" -c 'time -p "$@"' bash-time)
+fi
+
 {
-  /usr/bin/time -v python "$SCRIPT_DIR/quantize_consumer_projected.py" \
+  "${TIME_PREFIX[@]}" python "$SCRIPT_DIR/quantize_consumer_projected.py" \
     --model "$MODEL" \
     --output-dir "$MODEL_DIR" \
     --mode mse \

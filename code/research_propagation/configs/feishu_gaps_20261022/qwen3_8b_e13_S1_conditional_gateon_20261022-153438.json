@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-10-22 15:34:38 Asia/Shanghai",
+  "status": "running",
+  "model": "Qwen3-8B",
+  "gpu": 5,
+  "experiment_table": "Feishu Table F S1_conditional_gateon: sequential composition",
+  "anchor_method": "AutoRound W3A16/G128",
+  "seed": 42,
+  "source_candidate_library": "E13 fixed B=4 candidate library",
+  "candidate_library_label": "qwen3_8b_e13_fixed_library_B4_20261021-1910",
+  "composition_mode": "sequential",
+  "final_gate": true,
+  "runner": "run_feishu_qwen3_8b_e13_composition_gate_20261021.sh",
+  "run_label": "qwen3_8b_e13_S1_conditional_gateon_20261022-153438",
+  "metrics": [
+    "WikiText-2 test PPL",
+    "C4 validation 128x2048 PPL",
+    "six-task macro accuracy"
+  ],
+  "started_at": "2026-10-22T15:38:28+08:00",
+  "launcher_pid": 277277,
+  "verified_alive_at": "2026-10-22T15:40:01+08:00",
+  "gpu_memory_used_mib_at_verification": 9983,
+  "remote_result_root": "/data01/home/zukang.xu/workspace/ai_agent/paper_wrighting/papers/perblock/code/table_fill_runtime_20261021/code/research_propagation/results/feishu_gaps_20261021",
+  "launch_manifest": "gpu8_launch_pids_20261022-153438.tsv"
+}

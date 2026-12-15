@@ -1,0 +1,29 @@
+{
+  "model": "Qwen3-8B",
+  "source": "/data01/datasets/Qwen3-8B",
+  "anchor": "code/research_propagation/results/qwen3_8b_w3_autoround_full_128x2048_i200_20260825/model",
+  "selection_split": "train",
+  "selection_note": "All sets are frozen before exact probing and final quality evaluation. DCEP sets use the clean train-only sketch probe; V37 uses the train-only PSR-TA probe with the same source and anchor.",
+  "sets": {
+    "bmc_pool20": [0, 2, 4, 6, 7, 11, 14, 15, 16, 19, 22, 23, 24, 26, 27, 28, 29, 33, 34, 35],
+    "dcep_lcb_top8": [8, 7, 20, 35, 17, 3, 5, 32],
+    "dcep_ucb_top8": [7, 8, 3, 4, 12, 5, 22, 9],
+    "signed_linear_top8": [34, 35, 33, 2, 23, 32, 1, 31],
+    "local_error_top8": [35, 34, 16, 33, 32, 31, 30, 29],
+    "riub_proxy_top8": [6, 16, 5, 0, 4, 7, 8, 3],
+    "v37_top8": [35, 9, 10, 19, 33, 0, 23, 12]
+  },
+  "provenance": {
+    "dcep_probe": "code/research_propagation/results/dcep_sketch_qwen3_8b_gate0_20260922-1738/probe.json",
+    "bmc_selector": "code/research_propagation/results/rauba_budgeted_coverage_tcap_qwen3_8b_20260923-1905/frozen/selector.json",
+    "v37_probe": "code/research_propagation/results/rauba_psrta_qwen3_8b_gate_20260921-1527/probe/probe.json",
+    "dcep_rank_rules": {
+      "dcep_lcb_top8": "lower_confidence_bound ascending",
+      "dcep_ucb_top8": "upper_confidence_bound descending",
+      "signed_linear_top8": "block_linear_displacement_gain descending",
+      "local_error_top8": "residual_norm descending",
+      "riub_proxy_top8": "residual_norm * cotangent_norm descending"
+    },
+    "v37_rank_rule": "v37_acquisition_score descending"
+  }
+}

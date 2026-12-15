@@ -1,0 +1,4030 @@
+{
+  "method": "RAUBA-RC2A-ACE-pre-generation-screen-v1",
+  "selection_split": "train",
+  "heldout_or_test_read": false,
+  "quality_metrics_read": false,
+  "candidate_checkpoint_written": false,
+  "depth": 64,
+  "fold_count": 4,
+  "soft_max_generate": 3,
+  "hard_max_generate": 4,
+  "ordered_acquisition_queue": [
+    55,
+    31,
+    39,
+    3
+  ],
+  "initial_exploitation_blocks": [
+    55,
+    31,
+    39
+  ],
+  "reserved_exploration_blocks": [
+    3
+  ],
+  "intervals": {
+    "0": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "1": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "2": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "3": {
+      "proxy_mean": -490185.08733952313,
+      "proxy_lcb": -626992.5297711586,
+      "proxy_ucb": -353377.6449078877,
+      "reserve_score": 68454.34567508571
+    },
+    "4": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "5": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "6": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "7": {
+      "proxy_mean": -20057.22814947644,
+      "proxy_lcb": -24231.459790684734,
+      "proxy_ucb": -15882.996508268146,
+      "reserve_score": 2112.323336198235
+    },
+    "8": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "9": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "10": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "11": {
+      "proxy_mean": -3711.7787858895936,
+      "proxy_lcb": -4335.78087333848,
+      "proxy_ucb": -3087.776698440707,
+      "reserve_score": 325.9481600200047
+    },
+    "12": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "13": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "14": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "15": {
+      "proxy_mean": -74.09849183638603,
+      "proxy_lcb": -85.28160589289747,
+      "proxy_ucb": -62.91537777987459,
+      "reserve_score": 7.92606522883627
+    },
+    "16": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "17": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "18": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "19": {
+      "proxy_mean": -39.608925776357324,
+      "proxy_lcb": -42.957328034060424,
+      "proxy_ucb": -36.260523518654225,
+      "reserve_score": 8.646063382519067
+    },
+    "20": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "21": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "22": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "23": {
+      "proxy_mean": 0.15726377658154134,
+      "proxy_lcb": -2.338575946305922,
+      "proxy_ucb": 2.6531034994690046,
+      "reserve_score": 1.9899215938234578
+    },
+    "24": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "25": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "26": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "27": {
+      "proxy_mean": 0.34503560317937076,
+      "proxy_lcb": 0.005599843775010549,
+      "proxy_ucb": 0.684471362583731,
+      "reserve_score": 0.3089172203892011
+    },
+    "28": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "29": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "30": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "31": {
+      "proxy_mean": 0.6117111993320404,
+      "proxy_lcb": 0.30075175218332656,
+      "proxy_ucb": 0.9226706464807544,
+      "reserve_score": 0.3860493063418238
+    },
+    "32": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "33": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "34": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "35": {
+      "proxy_mean": 0.1860635426962485,
+      "proxy_lcb": -0.06994756050158515,
+      "proxy_ucb": 0.4420746458940822,
+      "reserve_score": 0.21823824914871393
+    },
+    "36": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "37": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "38": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "39": {
+      "proxy_mean": 0.5753301343459358,
+      "proxy_lcb": 0.09461556363967294,
+      "proxy_ucb": 1.0560447050521988,
+      "reserve_score": 0.6441795007328459
+    },
+    "40": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "41": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "42": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "43": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "44": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "45": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "46": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "47": {
+      "proxy_mean": -0.18340754583668148,
+      "proxy_lcb": -0.2046406167733797,
+      "proxy_ucb": -0.16217447489998327,
+      "reserve_score": 0.010616535468349099
+    },
+    "48": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "49": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "50": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "51": {
+      "proxy_mean": -1.3690842080929624,
+      "proxy_lcb": -2.4501214011144707,
+      "proxy_ucb": -0.288047015071454,
+      "reserve_score": 0.7756264599172358
+    },
+    "52": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "53": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "54": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "55": {
+      "proxy_mean": 1.3104610745906617,
+      "proxy_lcb": 0.3485009673336622,
+      "proxy_ucb": 2.2724211818476614,
+      "reserve_score": 1.430869547751227
+    },
+    "56": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "57": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "58": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "59": {
+      "proxy_mean": -50.54026992483823,
+      "proxy_lcb": -63.401584310535334,
+      "proxy_ucb": -37.67895553914112,
+      "reserve_score": 6.430657192848553
+    },
+    "60": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "61": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "62": {
+      "proxy_mean": 0.0,
+      "proxy_lcb": 0.0,
+      "proxy_ucb": 0.0,
+      "reserve_score": 0.0
+    },
+    "63": {
+      "proxy_mean": -0.6363476078817794,
+      "proxy_lcb": -0.877646793688044,
+      "proxy_ucb": -0.3950484220755147,
+      "reserve_score": 0.40673816391502254
+    }
+  },
+  "adaptive_stop": {
+    "rule": "after soft prefix, stop when any observed exact train-fold mean-minus-one-SE gain is strictly positive",
+    "confidence_z": 1.0,
+    "quality_metrics_used": false,
+    "heldout_or_test_used": false
+  },
+  "feature_definition": {
+    "exploitation": "RC2A score = first_order_gain + residual_weight*residual_alignment - curvature_weight*curvature_price",
+    "exploration": "residual_alignment_mean + 0.5 * score_standard_error",
+    "normalization": "positive median over train folds and blocks"
+  },
+  "feature_scales": {
+    "first_order_gain": 0.0015113166562101153,
+    "residual_alignment": 0.00028659701831859705,
+    "curvature_price": 2.927005283675677e-10
+  },
+  "rc2a_config": {
+    "residual_weight": 1.0,
+    "curvature_weight": 2.0,
+    "confidence_z": 1.0
+  },
+  "reserve_uncertainty_weight": 0.5,
+  "all_blocks": [
+    {
+      "block": 0,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 1,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 2,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 3,
+      "fold_count": 4,
+      "score_mean": -490185.08733952313,
+      "score_standard_error": 136807.44243163546,
+      "score_lcb": -626992.5297711586,
+      "score_ucb": -353377.6449078877,
+      "residual_alignment_mean": 50.62445926797979,
+      "first_order_gain_mean": 55.982400163699424,
+      "curvature_price_mean": 245145.84709947743,
+      "curvature_penalty_mean": 490291.69419895485,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 207.9751453965741,
+          "residual_alignment": 119.94393178381628,
+          "residual_bonus": 119.94393178381628,
+          "curvature_price": 106909.94490763532,
+          "curvature_penalty": 213819.88981527064,
+          "uncertainty": 0.0,
+          "score": -213491.97073809025,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 161257.18279100175,
+          "curvature_penalty": 322514.3655820035,
+          "uncertainty": 0.0,
+          "score": -322514.3655820035,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 15.954455258223598,
+          "residual_alignment": 82.55390528810285,
+          "residual_bonus": 82.55390528810285,
+          "curvature_price": 304762.9197598626,
+          "curvature_penalty": 609525.8395197252,
+          "uncertainty": 0.0,
+          "score": -609427.3311591789,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 407653.3409394101,
+          "curvature_penalty": 815306.6818788202,
+          "uncertainty": 0.0,
+          "score": -815306.6818788202,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 4,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 5,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 6,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 7,
+      "fold_count": 4,
+      "score_mean": -20057.22814947644,
+      "score_standard_error": 4174.231641208293,
+      "score_lcb": -24231.459790684734,
+      "score_ucb": -15882.996508268146,
+      "residual_alignment_mean": 25.207515594089013,
+      "first_order_gain_mean": 32.53102865141704,
+      "curvature_price_mean": 10057.483346860972,
+      "curvature_penalty_mean": 20114.966693721944,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 5375.6630216306785,
+          "curvature_penalty": 10751.326043261357,
+          "uncertainty": 0.0,
+          "score": -10751.326043261357,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 17.210082377447808,
+          "residual_alignment": 48.872527673208786,
+          "residual_bonus": 48.872527673208786,
+          "curvature_price": 7957.34122011096,
+          "curvature_penalty": 15914.68244022192,
+          "uncertainty": 0.0,
+          "score": -15848.599830171264,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 112.91403222822035,
+          "residual_alignment": 51.95753470314727,
+          "residual_bonus": 51.95753470314727,
+          "curvature_price": 12192.720394885051,
+          "curvature_penalty": 24385.440789770102,
+          "uncertainty": 0.0,
+          "score": -24220.569222838734,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 14704.2087508172,
+          "curvature_penalty": 29408.4175016344,
+          "uncertainty": 0.0,
+          "score": -29408.4175016344,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 8,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 9,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 10,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 11,
+      "fold_count": 4,
+      "score_mean": -3711.7787858895936,
+      "score_standard_error": 624.0020874488863,
+      "score_lcb": -4335.78087333848,
+      "score_ucb": -3087.776698440707,
+      "residual_alignment_mean": 13.947116295561566,
+      "first_order_gain_mean": 6.005977816137673,
+      "curvature_price_mean": 1865.8659400006463,
+      "curvature_penalty_mean": 3731.7318800012927,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 21.620504850208896,
+          "residual_alignment": 33.483887442352845,
+          "residual_bonus": 33.483887442352845,
+          "curvature_price": 1201.812537783605,
+          "curvature_penalty": 2403.62507556721,
+          "uncertainty": 0.0,
+          "score": -2348.520683274648,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 1.7655515072025885,
+          "residual_alignment": 12.309204937138475,
+          "residual_bonus": 12.309204937138475,
+          "curvature_price": 1577.5802802774745,
+          "curvature_penalty": 3155.160560554949,
+          "uncertainty": 0.0,
+          "score": -3141.085804110608,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 2061.371604414634,
+          "curvature_penalty": 4122.743208829268,
+          "uncertainty": 0.0,
+          "score": -4122.743208829268,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.6378549071392082,
+          "residual_alignment": 9.995372802754945,
+          "residual_bonus": 9.995372802754945,
+          "curvature_price": 2622.699337526872,
+          "curvature_penalty": 5245.398675053744,
+          "uncertainty": 0.0,
+          "score": -5234.76544734385,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 12,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 13,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 14,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 15,
+      "fold_count": 4,
+      "score_mean": -74.09849183638603,
+      "score_standard_error": 11.183114056511444,
+      "score_lcb": -85.28160589289747,
+      "score_ucb": -62.91537777987459,
+      "residual_alignment_mean": 2.3345082005805486,
+      "first_order_gain_mean": 0.19164791747277227,
+      "curvature_price_mean": 38.31232397721968,
+      "curvature_penalty_mean": 76.62464795443935,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.14678872301413534,
+          "residual_alignment": 3.815402723145484,
+          "residual_bonus": 3.815402723145484,
+          "curvature_price": 28.863069634441654,
+          "curvature_penalty": 57.72613926888331,
+          "uncertainty": 0.0,
+          "score": -53.763947822723686,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.6198029468769537,
+          "residual_alignment": 5.522630079176711,
+          "residual_bonus": 5.522630079176711,
+          "curvature_price": 32.90238811190924,
+          "curvature_penalty": 65.80477622381848,
+          "uncertainty": 0.0,
+          "score": -59.66234319776481,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 39.88585514620902,
+          "curvature_penalty": 79.77171029241804,
+          "uncertainty": 0.0,
+          "score": -79.77171029241804,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 51.597983016318814,
+          "curvature_penalty": 103.19596603263763,
+          "uncertainty": 0.0,
+          "score": -103.19596603263763,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 16,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 17,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 18,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 19,
+      "fold_count": 4,
+      "score_mean": -39.608925776357324,
+      "score_standard_error": 3.348402257703098,
+      "score_lcb": -42.957328034060424,
+      "score_ucb": -36.260523518654225,
+      "residual_alignment_mean": 6.971862253667519,
+      "first_order_gain_mean": 6.88488909408264,
+      "curvature_price_mean": 26.732838562053743,
+      "curvature_penalty_mean": 53.465677124107486,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 3.4140454372221494,
+          "residual_alignment": 6.920188118799627,
+          "residual_bonus": 6.920188118799627,
+          "curvature_price": 27.411279339044757,
+          "curvature_penalty": 54.822558678089514,
+          "uncertainty": 0.0,
+          "score": -44.488325122067735,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 1.3467267066086723,
+          "residual_alignment": 7.194530382880091,
+          "residual_bonus": 7.194530382880091,
+          "curvature_price": 26.904899689249948,
+          "curvature_penalty": 53.809799378499896,
+          "uncertainty": 0.0,
+          "score": -45.26854228901114,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 8.601886134145664,
+          "residual_alignment": 6.554988301139572,
+          "residual_bonus": 6.554988301139572,
+          "curvature_price": 23.046443043006075,
+          "curvature_penalty": 46.09288608601215,
+          "uncertainty": 0.0,
+          "score": -30.936011650726915,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 14.176898098354075,
+          "residual_alignment": 7.217742211850783,
+          "residual_bonus": 7.217742211850783,
+          "curvature_price": 29.56873217691419,
+          "curvature_penalty": 59.13746435382838,
+          "uncertainty": 0.0,
+          "score": -37.74282404362352,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 20,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 21,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 22,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 23,
+      "fold_count": 4,
+      "score_mean": 0.15726377658154134,
+      "score_standard_error": 2.4958397228874634,
+      "score_lcb": -2.338575946305922,
+      "score_ucb": 2.6531034994690046,
+      "residual_alignment_mean": 0.7420017323797261,
+      "first_order_gain_mean": 2.3412362834111105,
+      "curvature_price_mean": 1.4629871196046476,
+      "curvature_penalty_mean": 2.925974239209295,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 4.571026990441051,
+          "residual_alignment": 0.9872768377643041,
+          "residual_bonus": 0.9872768377643041,
+          "curvature_price": 0.40696240881124707,
+          "curvature_penalty": 0.8139248176224941,
+          "uncertainty": 0.0,
+          "score": 4.74437901058286,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 2.803802352858321,
+          "curvature_penalty": 5.607604705716642,
+          "uncertainty": 0.0,
+          "score": -5.607604705716642,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 1.1994160842722124,
+          "curvature_penalty": 2.3988321685444247,
+          "uncertainty": 0.0,
+          "score": -2.3988321685444247,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 4.793918143203391,
+          "residual_alignment": 1.9807300917546005,
+          "residual_bonus": 1.9807300917546005,
+          "curvature_price": 1.44176763247681,
+          "curvature_penalty": 2.88353526495362,
+          "uncertainty": 0.0,
+          "score": 3.8911129700043716,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 24,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 25,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 26,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 27,
+      "fold_count": 4,
+      "score_mean": 0.34503560317937076,
+      "score_standard_error": 0.3394357594043602,
+      "score_lcb": 0.005599843775010549,
+      "score_ucb": 0.684471362583731,
+      "residual_alignment_mean": 0.13919934068702103,
+      "first_order_gain_mean": 0.2588295049816581,
+      "curvature_price_mean": 0.026496621244654156,
+      "curvature_penalty_mean": 0.05299324248930831,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.020678215815231514,
+          "curvature_penalty": 0.04135643163046303,
+          "uncertainty": 0.0,
+          "score": -0.04135643163046303,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.01990924611578734,
+          "residual_alignment": 0.004241210762541443,
+          "residual_bonus": 0.004241210762541443,
+          "curvature_price": 0.0003014440434980419,
+          "curvature_penalty": 0.0006028880869960838,
+          "uncertainty": 0.0,
+          "score": 0.0235475687913327,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.039024613961622705,
+          "residual_alignment": 0.001848204472371577,
+          "residual_bonus": 0.001848204472371577,
+          "curvature_price": 0.0024978250098923816,
+          "curvature_penalty": 0.004995650019784763,
+          "uncertainty": 0.0,
+          "score": 0.03587716841420952,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.9763841598492222,
+          "residual_alignment": 0.5507079475131711,
+          "residual_bonus": 0.5507079475131711,
+          "curvature_price": 0.08250900010999469,
+          "curvature_penalty": 0.16501800021998939,
+          "uncertainty": 0.0,
+          "score": 1.3620741071424038,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 28,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 29,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 30,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 31,
+      "fold_count": 4,
+      "score_mean": 0.6117111993320404,
+      "score_standard_error": 0.3109594471487139,
+      "score_lcb": 0.30075175218332656,
+      "score_ucb": 0.9226706464807544,
+      "residual_alignment_mean": 0.23056958276746684,
+      "first_order_gain_mean": 0.4549545859566339,
+      "curvature_price_mean": 0.036906484696030126,
+      "curvature_penalty_mean": 0.07381296939206025,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.19223029212414577,
+          "residual_alignment": 0.10268034910177024,
+          "residual_bonus": 0.10268034910177024,
+          "curvature_price": 0.005539073616011326,
+          "curvature_penalty": 0.011078147232022653,
+          "uncertainty": 0.0,
+          "score": 0.2838324939938934,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.7513097486144575,
+          "residual_alignment": 0.09798848169808763,
+          "residual_bonus": 0.09798848169808763,
+          "curvature_price": 0.002126456703194069,
+          "curvature_penalty": 0.004252913406388138,
+          "uncertainty": 0.0,
+          "score": 0.845045316906157,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.022987106992085032,
+          "curvature_penalty": 0.045974213984170065,
+          "uncertainty": 0.0,
+          "score": -0.045974213984170065,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.8762783030879323,
+          "residual_alignment": 0.7216095002700095,
+          "residual_bonus": 0.7216095002700095,
+          "curvature_price": 0.11697330147283008,
+          "curvature_penalty": 0.23394660294566016,
+          "uncertainty": 0.0,
+          "score": 1.3639412004122815,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 32,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 33,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 34,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 35,
+      "fold_count": 4,
+      "score_mean": 0.1860635426962485,
+      "score_standard_error": 0.25601110319783366,
+      "score_lcb": -0.06994756050158515,
+      "score_ucb": 0.4420746458940822,
+      "residual_alignment_mean": 0.09023269754979708,
+      "first_order_gain_mean": 0.17265342099152875,
+      "curvature_price_mean": 0.03841128792253866,
+      "curvature_penalty_mean": 0.07682257584507732,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.032290530482958435,
+          "residual_alignment": 0.039585525623410854,
+          "residual_bonus": 0.039585525623410854,
+          "curvature_price": 0.022915010278601367,
+          "curvature_penalty": 0.045830020557202734,
+          "uncertainty": 0.0,
+          "score": 0.02604603554916656,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.6583231534831565,
+          "residual_alignment": 0.3213452645757775,
+          "residual_bonus": 0.3213452645757775,
+          "curvature_price": 0.017620009080258695,
+          "curvature_penalty": 0.03524001816051739,
+          "uncertainty": 0.0,
+          "score": 0.9444283998984166,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.08564025276264796,
+          "curvature_penalty": 0.17128050552529592,
+          "uncertainty": 0.0,
+          "score": -0.17128050552529592,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.027469879568646605,
+          "curvature_penalty": 0.05493975913729321,
+          "uncertainty": 0.0,
+          "score": -0.05493975913729321,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 36,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 37,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 38,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 39,
+      "fold_count": 4,
+      "score_mean": 0.5753301343459358,
+      "score_standard_error": 0.4807145707062629,
+      "score_lcb": 0.09461556363967294,
+      "score_ucb": 1.0560447050521988,
+      "residual_alignment_mean": 0.40382221537971447,
+      "first_order_gain_mean": 0.4291280716069299,
+      "curvature_price_mean": 0.1288100763203542,
+      "curvature_penalty_mean": 0.2576201526407084,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.037598359411583494,
+          "curvature_penalty": 0.07519671882316699,
+          "uncertainty": 0.0,
+          "score": -0.07519671882316699,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.6906293903436435,
+          "residual_alignment": 0.6025656992831618,
+          "residual_bonus": 0.6025656992831618,
+          "curvature_price": 0.06336464132294115,
+          "curvature_penalty": 0.1267292826458823,
+          "uncertainty": 0.0,
+          "score": 1.166465806980923,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.19731807855667982,
+          "curvature_penalty": 0.39463615711335964,
+          "uncertainty": 0.0,
+          "score": -0.39463615711335964,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 1.025882896084076,
+          "residual_alignment": 1.012723162235696,
+          "residual_bonus": 1.012723162235696,
+          "curvature_price": 0.2169592259902124,
+          "curvature_penalty": 0.4339184519804248,
+          "uncertainty": 0.0,
+          "score": 1.604687606339347,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 40,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 41,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 42,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 43,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 44,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 45,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 46,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 47,
+      "fold_count": 4,
+      "score_mean": -0.18340754583668148,
+      "score_standard_error": 0.021233070936698198,
+      "score_lcb": -0.2046406167733797,
+      "score_ucb": -0.16217447489998327,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.09170377291834074,
+      "curvature_penalty_mean": 0.18340754583668148,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.10807392095287884,
+          "curvature_penalty": 0.21614784190575767,
+          "uncertainty": 0.0,
+          "score": -0.21614784190575767,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.08581361334459334,
+          "curvature_penalty": 0.17162722668918667,
+          "uncertainty": 0.0,
+          "score": -0.17162722668918667,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.06415975328150228,
+          "curvature_penalty": 0.12831950656300456,
+          "uncertainty": 0.0,
+          "score": -0.12831950656300456,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.10876780409438852,
+          "curvature_penalty": 0.21753560818877704,
+          "uncertainty": 0.0,
+          "score": -0.21753560818877704,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 48,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 49,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 50,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 51,
+      "fold_count": 4,
+      "score_mean": -1.3690842080929624,
+      "score_standard_error": 1.0810371930215084,
+      "score_lcb": -2.4501214011144707,
+      "score_ucb": -0.288047015071454,
+      "residual_alignment_mean": 0.23510786340648157,
+      "first_order_gain_mean": 0.34070536309204913,
+      "curvature_price_mean": 0.9724487172957466,
+      "curvature_penalty_mean": 1.9448974345914931,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 1.6272030995875844,
+          "curvature_penalty": 3.2544061991751687,
+          "uncertainty": 0.0,
+          "score": -3.2544061991751687,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.815839388183621,
+          "curvature_penalty": 1.631678776367242,
+          "uncertainty": 0.0,
+          "score": -1.631678776367242,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 1.353695400558722,
+          "residual_alignment": 0.8880193954785127,
+          "residual_bonus": 0.8880193954785127,
+          "curvature_price": 0.26259176959540176,
+          "curvature_penalty": 0.5251835391908035,
+          "uncertainty": 0.0,
+          "score": 1.7165312568464313,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.009126051809474556,
+          "residual_alignment": 0.052412058147413516,
+          "residual_bonus": 0.052412058147413516,
+          "curvature_price": 1.184160611816379,
+          "curvature_penalty": 2.368321223632758,
+          "uncertainty": 0.0,
+          "score": -2.30678311367587,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 52,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 53,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 54,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 55,
+      "fold_count": 4,
+      "score_mean": 1.3104610745906617,
+      "score_standard_error": 0.9619601072569995,
+      "score_lcb": 0.3485009673336622,
+      "score_ucb": 2.2724211818476614,
+      "residual_alignment_mean": 0.9498894941227273,
+      "first_order_gain_mean": 1.5681337542817102,
+      "curvature_price_mean": 0.6037810869068878,
+      "curvature_penalty_mean": 1.2075621738137756,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 2.6864294524753216,
+          "residual_alignment": 1.6667662511956647,
+          "residual_bonus": 1.6667662511956647,
+          "curvature_price": 1.282235936861538,
+          "curvature_penalty": 2.564471873723076,
+          "uncertainty": 0.0,
+          "score": 1.78872382994791,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 1.023615840150778,
+          "residual_alignment": 0.8862549931068381,
+          "residual_bonus": 0.8862549931068381,
+          "curvature_price": 0.11274018912261013,
+          "curvature_penalty": 0.22548037824522027,
+          "uncertainty": 0.0,
+          "score": 1.6843904550123958,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.6964972591704953,
+          "curvature_penalty": 1.3929945183409906,
+          "uncertainty": 0.0,
+          "score": -1.3929945183409906,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 2.5624897245007414,
+          "residual_alignment": 1.2465367321884062,
+          "residual_bonus": 1.2465367321884062,
+          "curvature_price": 0.32365096247290775,
+          "curvature_penalty": 0.6473019249458155,
+          "uncertainty": 0.0,
+          "score": 3.161724531743332,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 56,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 57,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 58,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 59,
+      "fold_count": 4,
+      "score_mean": -50.54026992483823,
+      "score_standard_error": 12.861314385697106,
+      "score_lcb": -63.401584310535334,
+      "score_ucb": -37.67895553914112,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 25.270134962419114,
+      "curvature_penalty_mean": 50.54026992483823,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 43.286242994475,
+          "curvature_penalty": 86.57248598895,
+          "uncertainty": 0.0,
+          "score": -86.57248598895,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 12.954942022295576,
+          "curvature_penalty": 25.909884044591152,
+          "uncertainty": 0.0,
+          "score": -25.909884044591152,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 21.051123258713897,
+          "curvature_penalty": 42.102246517427794,
+          "uncertainty": 0.0,
+          "score": -42.102246517427794,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 23.788231574191975,
+          "curvature_penalty": 47.57646314838395,
+          "uncertainty": 0.0,
+          "score": -47.57646314838395,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 60,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 61,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 62,
+      "fold_count": 4,
+      "score_mean": 0.0,
+      "score_standard_error": 0.0,
+      "score_lcb": 0.0,
+      "score_ucb": 0.0,
+      "residual_alignment_mean": 0.0,
+      "first_order_gain_mean": 0.0,
+      "curvature_price_mean": 0.0,
+      "curvature_penalty_mean": 0.0,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.0,
+          "residual_alignment": 0.0,
+          "residual_bonus": 0.0,
+          "curvature_price": 0.0,
+          "curvature_penalty": 0.0,
+          "uncertainty": 0.0,
+          "score": 0.0,
+          "fold": 3
+        }
+      ]
+    },
+    {
+      "block": 63,
+      "fold_count": 4,
+      "score_mean": -0.6363476078817794,
+      "score_standard_error": 0.24129918580626467,
+      "score_lcb": -0.877646793688044,
+      "score_ucb": -0.3950484220755147,
+      "residual_alignment_mean": 0.2860885710118902,
+      "first_order_gain_mean": 0.18182126509275331,
+      "curvature_price_mean": 0.5521287219932115,
+      "curvature_penalty_mean": 1.104257443986423,
+      "uncertainty_mean": 0.0,
+      "acquire": true,
+      "folds": [
+        {
+          "first_order_gain": 0.2637760631579237,
+          "residual_alignment": 0.3302114429378702,
+          "residual_bonus": 0.3302114429378702,
+          "curvature_price": 0.3918796935280165,
+          "curvature_penalty": 0.783759387056033,
+          "uncertainty": 0.0,
+          "score": -0.18977188096023911,
+          "fold": 0
+        },
+        {
+          "first_order_gain": 0.11218450960860556,
+          "residual_alignment": 0.22233480326366944,
+          "residual_bonus": 0.22233480326366944,
+          "curvature_price": 0.5912920726983462,
+          "curvature_penalty": 1.1825841453966923,
+          "uncertainty": 0.0,
+          "score": -0.8480648325244173,
+          "fold": 1
+        },
+        {
+          "first_order_gain": 0.08141151037810003,
+          "residual_alignment": 0.2327990465752767,
+          "residual_bonus": 0.2327990465752767,
+          "curvature_price": 0.764988903748213,
+          "curvature_penalty": 1.529977807496426,
+          "uncertainty": 0.0,
+          "score": -1.2157672505430495,
+          "fold": 2
+        },
+        {
+          "first_order_gain": 0.269912977226384,
+          "residual_alignment": 0.35900899127074454,
+          "residual_bonus": 0.35900899127074454,
+          "curvature_price": 0.4603542179982701,
+          "curvature_penalty": 0.9207084359965402,
+          "uncertainty": 0.0,
+          "score": -0.2917864674994116,
+          "fold": 3
+        }
+      ]
+    }
+  ],
+  "interpretation": "Train-only adaptive acquisition policy. The exploitation prefix is frozen before exact work; the deterministic reserve is consumed only when the train-fold positive gate is not reached. This is not a held-out quality certificate.",
+  "source_probe_sha256": {
+    "lcg_acquisition.py": "d6e9b8bdf762ad197f0e8a8a9b72f4d547b7df49d4faa33a1fc31e096b6c3019",
+    "pafc_acquisition.py": "6533b666589b023955c8089c7aa9c1d9ccd4b7df35b358dbbc24041bf1ebb471",
+    "safe_reachable_cone.py": "5a01d22fd175144489c01d7cf679fff04bd653f5806d351d416132325cf8abe6",
+    "probe_lcg_reachable_descent_cone.py": "ac6be9dbf6bccc7c96206142af994756d4980e0b3796cf64bf80e1f95414d5f2",
+    "probe_exact_reachable_candidates.py": "2032f6a7a8ad4613675e4fae02ecd2cb06c8fb318b643cf4db2f4047a041fff7",
+    "reachable_candidate_acquisition.py": "ff54a63067327b626eea75fa5b267447898753d1e3cd750fac52ae3d171747e4"
+  },
+  "input_probe": "/data01/home/zukang.xu/workspace/ai_agent/paper_wrighting/papers/perblock/code/table_fill_runtime_20261021/code/research_propagation/results/feishu_gaps_20261021/qwen3_8_27b_spcr_selector_20261029-195342/train_probe/probe.json",
+  "input_probe_sha256": "d9f1d72168f6c18ebb4dc1644e0c9d03b54bb274722f2783112230416e024ebf"
+}

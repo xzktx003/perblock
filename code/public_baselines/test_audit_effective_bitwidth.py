@@ -1,4 +1,14 @@
-from audit_effective_bitwidth import TensorInfo, algorithmic_bit_cost
+import json
+
+from safetensors.torch import save_file
+import torch
+
+from audit_effective_bitwidth import (
+    TensorInfo,
+    algorithmic_bit_cost,
+    iter_safetensor_info,
+    packed_payload_bit_cost,
+)
 
 
 def test_algorithmic_bit_cost_counts_group_and_residual_overhead():
@@ -44,3 +54,47 @@ def test_symmetric_format_has_no_zero_point_cost_and_counts_transform():
     assert result["zero_point_bits"] == 0
     assert result["transform_bits"] == 24
     assert result["total_bits"] == 30 + 64 + 32 + 24
+
+
+def test_indexed_overlay_audits_active_keys_and_reports_physical_storage(tmp_path):
+    save_file(
+        {
+            "model.layers.0.self_attn.q_proj.qweight": torch.zeros((2, 4), dtype=torch.int32),
+            "stale.tensor": torch.zeros((3,), dtype=torch.float16),
+        },
+        tmp_path / "base.safetensors",
+    )
+    save_file(
+        {
+            "model.layers.0.self_attn.q_proj.qweight": torch.ones((2, 4), dtype=torch.int32),
+            "model.norm.weight": torch.ones((2,), dtype=torch.float16),
+        },
+        tmp_path / "patch.safetensors",
+    )
+    nested_shard = tmp_path / "nested" / "extra.safetensors"
+    nested_shard.parent.mkdir()
+    save_file({"extra.tensor": torch.ones((1,), dtype=torch.float16)}, nested_shard)
+    (tmp_path / "model.safetensors.index.json").write_text(
+        json.dumps(
+            {
+                "weight_map": {
+                    "model.layers.0.self_attn.q_proj.qweight": "patch.safetensors",
+                    "model.norm.weight": "patch.safetensors",
+                    "extra.tensor": "nested/extra.safetensors",
+                }
+            }
+        )
+    )
+
+    infos = list(iter_safetensor_info(tmp_path))
+    assert {tensor.name for tensor in infos} == {
+        "model.layers.0.self_attn.q_proj.qweight",
+        "model.norm.weight",
+        "extra.tensor",
+    }
+    cost = packed_payload_bit_cost(tmp_path, logical_parameters=10)
+    assert cost["tensor_count"] == 3
+    assert cost["payload_bits"] == 2 * 4 * 32 + 3 * 16
+    assert cost["physical_safetensors_file_bytes"] == sum(
+        path.stat().st_size for path in tmp_path.rglob("*.safetensors")
+    )

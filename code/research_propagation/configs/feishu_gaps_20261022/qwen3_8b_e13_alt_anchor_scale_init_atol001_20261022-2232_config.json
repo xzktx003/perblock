@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-10-22 22:32 CST",
+  "status": "running",
+  "model": "Qwen3-8B",
+  "anchor": "AutoRound W3A16/G128",
+  "seed": 42,
+  "run_label": "qwen3_8b_e13_alt_anchor_scale_init_atol001_20261022-2232",
+  "runner": "run_feishu_qwen3_8b_e13_alt_rtn_20261022.sh",
+  "experiment_table": "Table E anchor-coordinate RTN initialization alternative",
+  "parameters": {
+    "candidate_budget": 4,
+    "coordinate_mode": "anchor_scale_init",
+    "warm_start_atol": 0.001,
+    "beta": 0.1,
+    "gamma": 1.0,
+    "qdq_displacement_ratio": 0.1,
+    "candidate_queue": [
+      35,
+      33,
+      34,
+      10
+    ]
+  },
+  "validation_folds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "minimum_validation_folds": 2,
+  "seqlen": 2048,
+  "data_role_manifest": "qwen3_8b_spcr_roles_split42_seed42_source4x2048.json",
+  "metrics": [
+    "WikiText-2 test PPL",
+    "C4 validation 128x2048 PPL",
+    "six lm_eval tasks"
+  ],
+  "remote_result_root": "/data01/home/zukang.xu/workspace/ai_agent/paper_wrighting/papers/perblock/code/table_fill_runtime_20261021/code/research_propagation/results/feishu_gaps_20261021"
+}

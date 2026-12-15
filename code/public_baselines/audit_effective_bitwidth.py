@@ -14,9 +14,22 @@ from typing import Iterable
 from safetensors import safe_open
 
 
+# Standard decoder-only Qwen/Llama blocks and the nested hybrid blocks in
+# Qwen3.5.  Qwen3.5 alternates 24 linear-attention blocks with 8 full-attention
+# blocks, so the quantizable matrix set is intentionally explicit: state
+# tensors such as A_log, dt_bias, q/k norms, and Conv1d kernels remain in the
+# residual (unquantized) accounting.
 QUANTIZED_WEIGHT = re.compile(
-    r"^model\.layers\.\d+\."
-    r"(?:self_attn\.(?:q|k|v|o)_proj|mlp\.(?:gate|up|down)_proj)\.weight$"
+    r"^(?:"
+    r"model\.layers\.\d+\.(?:"
+    r"self_attn\.(?:q|k|v|o)_proj|mlp\.(?:gate|up|down)_proj"
+    r")|"
+    r"model\.language_model\.layers\.\d+\.(?:"
+    r"self_attn\.(?:q|k|v|o)_proj|"
+    r"linear_attn\.(?:in_proj_qkv|in_proj_z|in_proj_a|in_proj_b|out_proj)|"
+    r"mlp\.(?:gate|up|down)_proj"
+    r")"
+    r")\.weight$"
 )
 
 DTYPE_BITS = {
@@ -50,6 +63,35 @@ class TensorInfo:
 
 
 def iter_safetensor_info(model_dir: Path) -> Iterable[TensorInfo]:
+    index_path = model_dir / "model.safetensors.index.json"
+    if index_path.is_file():
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+        weight_map = index.get("weight_map")
+        if not isinstance(weight_map, dict) or not weight_map:
+            raise RuntimeError(f"invalid safetensors weight map: {index_path}")
+        keys_by_file: dict[str, list[str]] = {}
+        for name, filename in weight_map.items():
+            shard = Path(str(filename))
+            if shard.is_absolute() or ".." in shard.parts:
+                raise RuntimeError(f"invalid safetensors shard path in {index_path}: {filename}")
+            keys_by_file.setdefault(str(shard), []).append(str(name))
+        for filename, names in sorted(keys_by_file.items()):
+            path = model_dir / filename
+            if not path.is_file():
+                raise FileNotFoundError(f"indexed safetensors shard is missing: {path}")
+            with safe_open(path, framework="pt", device="cpu") as handle:
+                available = set(handle.keys())
+                for name in sorted(names):
+                    if name not in available:
+                        raise RuntimeError(f"indexed tensor {name} is missing from shard {path}")
+                    tensor_slice = handle.get_slice(name)
+                    yield TensorInfo(
+                        name=name,
+                        shape=tuple(int(dim) for dim in tensor_slice.get_shape()),
+                        dtype=str(tensor_slice.get_dtype()),
+                    )
+        return
+
     files = sorted(model_dir.glob("*.safetensors"))
     if not files:
         raise FileNotFoundError(f"no safetensors found under {model_dir}")
@@ -126,7 +168,7 @@ def algorithmic_bit_cost(
     }
 
 
-def packed_payload_bit_cost(model_dir: Path, logical_parameters: int) -> dict[str, int | float]:
+def packed_payload_bit_cost(model_dir: Path, logical_parameters: int) -> dict[str, object]:
     payload_bits = 0
     tensor_count = 0
     dtype_breakdown: dict[str, int] = {}
@@ -141,6 +183,10 @@ def packed_payload_bit_cost(model_dir: Path, logical_parameters: int) -> dict[st
         "tensor_count": tensor_count,
         "payload_bits": payload_bits,
         "payload_size_gib": payload_bits / 8 / 2**30,
+        "payload_scope": "tensor keys selected by model.safetensors.index.json when present",
+        "physical_safetensors_file_bytes": sum(
+            path.stat().st_size for path in model_dir.rglob("*.safetensors")
+        ),
         "effective_average_bits": payload_bits / logical_parameters,
         "dtype_bit_breakdown": dtype_breakdown,
     }
