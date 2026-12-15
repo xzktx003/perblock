@@ -1,0 +1,4 @@
+{
+  "historical_positive_blocks": [8, 29, 33, 34],
+  "provenance": "Retrospective development-only set from the previously frozen Qwen3-8B TCAP matched-control screen; never used as Code-Pressure selection input."
+}

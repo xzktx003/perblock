@@ -38,6 +38,38 @@ def _confident_tokens(risk: Mapping[str, float | int]) -> int:
     return round(flips / rate)
 
 
+def finite_sample_screen_tolerances(
+    risk: Mapping[str, float | int],
+    *,
+    confidence_delta: float,
+    margin_cap: float,
+) -> dict[str, float | int]:
+    """Return screen-stage non-inferiority tolerances from its sample size.
+
+    ``confidence_delta`` is the failure budget allocated to this stage. The
+    remaining budget is split evenly between bounded margin and flip-rate
+    differences, matching :func:`resolution_gate`'s union-bound convention.
+    Callers that run multiple stages/lanes should allocate a family-wise delta
+    across those comparisons before calling this helper.
+    """
+
+    tokens = int(risk["tokens"])
+    confident_tokens = _confident_tokens(risk)
+    component_delta = confidence_delta / 2.0
+    margin_radius = paired_hoeffding_radius(margin_cap, tokens, component_delta)
+    flip_rate_radius = paired_hoeffding_radius(1.0, confident_tokens, component_delta)
+    return {
+        "max_margin_violation_regression": margin_radius,
+        "max_confident_flip_increase": math.floor(flip_rate_radius * confident_tokens),
+        "margin_radius": margin_radius,
+        "flip_rate_radius": flip_rate_radius,
+        "tokens": tokens,
+        "confident_tokens": confident_tokens,
+        "stage_confidence": 1.0 - confidence_delta,
+        "component_delta": component_delta,
+    }
+
+
 def resolution_gate(
     anchor: Mapping[str, float | int],
     proposal: Mapping[str, float | int],

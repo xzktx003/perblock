@@ -1,0 +1,40 @@
+base:
+    seed: 42
+model:
+    type: Qwen3
+    path: /data01/datasets/Qwen3-8B
+    torch_dtype: auto
+calib:
+    name: pileval
+    download: true
+    path: null
+    n_samples: 128
+    bs: -1
+    seq_len: 512
+    preproc: pileval_awq
+    seed: 42
+eval:
+    eval_pos: [pretrain]
+    name: wikitext2
+    download: true
+    path: null
+    seq_len: 2048
+    bs: 1
+    inference_per_block: false
+quant:
+    method: Awq
+    weight:
+        bit: 3
+        symmetric: true
+        granularity: per_group
+        group_size: 128
+    special:
+        trans: true
+        trans_version: v2
+        weight_clip: true
+        clip_sym: true
+    quant_out: true
+save:
+    save_trans: false
+    save_fake: true
+    save_path: __SET_BY_RUNNER__

@@ -1,0 +1,35 @@
+base:
+    seed: 42
+model:
+    type: Qwen3
+    path: /data01/datasets/Qwen3-4B-Instruct-2507
+    torch_dtype: auto
+eval:
+    # Transform-only stage; no dataset is used for optimization.
+    eval_pos: [pretrain]
+    name: wikitext2
+    download: false
+    path: null
+    seq_len: 2048
+    bs: 1
+    inference_per_block: false
+quant:
+    method: Quarot
+    weight:
+        # Stage 1 leaves weights floating point; W3 is applied only after the
+        # exported transform passes the function-equivalence gate.
+        bit: 3
+        symmetric: true
+        granularity: per_group
+        group_size: 128
+        calib_algo: minmax
+    special:
+        rotate_mode: hadamard
+        fp32_had: true
+        # Bake rotations into ordinary HF linear weights. Runtime wrappers
+        # would invalidate the no-extra-inference-overhead gate.
+        online_rotate: false
+save:
+    save_trans: true
+    save_fake: false
+    save_path: __SET_BY_RUNNER__

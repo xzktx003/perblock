@@ -235,6 +235,7 @@ def mean_nll_teacher_risk(
     temperature: float,
     margin_cap: float,
     fragile_threshold: float,
+    clip_margin_violation: bool = False,
 ) -> dict[str, float | int]:
     """Evaluate language-model NLL and FP decision preservation in one pass."""
 
@@ -265,6 +266,7 @@ def mean_nll_teacher_risk(
             temperature=temperature,
             margin_cap=margin_cap,
             fragile_threshold=fragile_threshold,
+            clip_margin_violation=clip_margin_violation,
         )
         for key, value in update.items():
             totals[key] = totals.get(key, 0) + value
@@ -379,6 +381,7 @@ def select_blocks_pareto(
     margin_cap: float,
     fragile_threshold: float,
     candidate_block_indices: Sequence[int] | None = None,
+    clip_margin_violation: bool = False,
 ) -> dict[str, object]:
     """Select blocks in the intersection of NLL and FP-decision descent cones."""
 
@@ -398,6 +401,7 @@ def select_blocks_pareto(
             temperature=temperature,
             margin_cap=margin_cap,
             fragile_threshold=fragile_threshold,
+            clip_margin_violation=clip_margin_violation,
         )
 
     initial_risk = evaluate(anchor)

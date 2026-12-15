@@ -1,4 +1,5 @@
 from research_propagation.certify_finite_resolution_risk import (
+    finite_sample_screen_tolerances,
     paired_hoeffding_radius,
     resolution_gate,
 )
@@ -19,6 +20,38 @@ def test_resolution_shrinks_with_sample_size() -> None:
     assert paired_hoeffding_radius(1.0, 40_000, 0.025) < paired_hoeffding_radius(
         1.0, 10_000, 0.025
     )
+
+
+def test_screen_tolerances_use_confidence_budget_and_sample_denominators() -> None:
+    risk = _risk(2.5, 0.62, 1_000, 0.05)
+    tolerance = finite_sample_screen_tolerances(
+        risk, confidence_delta=0.025, margin_cap=4.0
+    )
+    assert tolerance['component_delta'] == 0.0125
+    assert tolerance['tokens'] == 50_000
+    assert tolerance['confident_tokens'] == 20_000
+    assert tolerance['max_margin_violation_regression'] == paired_hoeffding_radius(
+        4.0, 50_000, 0.0125
+    )
+    expected_flip_radius = paired_hoeffding_radius(1.0, 20_000, 0.0125)
+    assert tolerance['flip_rate_radius'] == expected_flip_radius
+    assert tolerance['max_confident_flip_increase'] == int(expected_flip_radius * 20_000)
+
+
+def test_screen_margin_tolerance_shrinks_with_more_tokens() -> None:
+    small_risk = _risk(2.5, 0.62, 1_000, 0.05)
+    small_risk['tokens'] = 10_000
+    small_risk['confident_tokens'] = 4_000
+    larger_risk = _risk(2.5, 0.62, 2_000, 0.05)
+    larger_risk['tokens'] = 40_000
+    larger_risk['confident_tokens'] = 16_000
+    small = finite_sample_screen_tolerances(
+        small_risk, confidence_delta=0.025, margin_cap=4.0
+    )
+    larger = finite_sample_screen_tolerances(
+        larger_risk, confidence_delta=0.025, margin_cap=4.0
+    )
+    assert larger['max_margin_violation_regression'] < small['max_margin_violation_regression']
 
 
 def test_small_decision_regression_can_pass_but_large_regression_cannot() -> None:

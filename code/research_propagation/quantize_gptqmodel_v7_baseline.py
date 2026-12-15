@@ -7,8 +7,42 @@ import argparse
 import json
 from pathlib import Path
 import shutil
+from types import MethodType
 
 import torch
+import torch.nn as nn
+
+
+QWEN35_LAYER_GROUPS = [
+    ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj"],
+    ["self_attn.o_proj"],
+    [
+        "linear_attn.in_proj_qkv",
+        "linear_attn.in_proj_z",
+        "linear_attn.in_proj_a",
+        "linear_attn.in_proj_b",
+    ],
+    ["linear_attn.out_proj"],
+    ["mlp.gate_proj", "mlp.up_proj"],
+    ["mlp.down_proj"],
+]
+
+QWEN35_MODULE_TREE = [
+    "model",
+    "layers",
+    "#",
+    {
+        "self_attn": ("q_proj:0", "k_proj:0", "v_proj:0", "o_proj:1"),
+        "linear_attn": (
+            "in_proj_qkv:0",
+            "in_proj_z:0",
+            "in_proj_a:0",
+            "in_proj_b:0",
+            "out_proj:1",
+        ),
+        "mlp": ("gate_proj:0", "up_proj:0", "down_proj:1"),
+    },
+]
 
 
 def parse_args() -> argparse.Namespace:
@@ -28,7 +62,54 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--trust-remote-code", action="store_true")
+    parser.add_argument(
+        "--qwen35-mixed-attention",
+        action="store_true",
+        help="Use a Qwen3.5-specific, meta-verified layer map for mixed attention blocks.",
+    )
     return parser.parse_args()
+
+
+def install_qwen35_mixed_attention_layout(model) -> int:
+    """Bind GPTQModel's layer traversal to the actual Qwen3.5 dense projections."""
+    hf_model = model.model
+    text_model = getattr(hf_model, "model", None)
+    layers = getattr(text_model, "layers", None)
+    if layers is None:
+        raise RuntimeError("GPTQModel did not expose Qwen3.5 text decoder layers")
+
+    covered_total = 0
+    for layer_index, layer in enumerate(layers):
+        expected = {
+            name for name, module in layer.named_modules() if isinstance(module, nn.Linear)
+        }
+        covered = []
+        for group in QWEN35_LAYER_GROUPS:
+            for name in group:
+                try:
+                    module = layer.get_submodule(name)
+                except AttributeError:
+                    continue
+                if isinstance(module, nn.Linear):
+                    covered.append(name)
+        if len(covered) != len(set(covered)) or set(covered) != expected:
+            raise RuntimeError(
+                f"Qwen3.5 GPTQ layer map mismatch at layer {layer_index}: "
+                f"missing={sorted(expected - set(covered))}, "
+                f"extra={sorted(set(covered) - expected)}"
+            )
+        covered_total += len(covered)
+
+    def simple_layer_modules(self, model_config, quantize_config, **kwargs):
+        return [list(group) for group in QWEN35_LAYER_GROUPS]
+
+    # The architecture alternates attention layouts by layer.  The strict
+    # module-presence check must therefore allow the other branch's group to be
+    # absent in a given block; the preflight above proves their union covers all
+    # Linear modules and contains no unsupported convolution/state tensors.
+    model.simple_layer_modules = MethodType(simple_layer_modules, model)
+    model.layer_modules_strict = False
+    return covered_total
 
 
 def load_calibration(path: Path) -> list[dict[str, list[int]]]:
@@ -93,6 +174,9 @@ def main() -> None:
         device=args.device,
         trust_remote_code=args.trust_remote_code,
     )
+    qwen35_covered_linears = None
+    if args.qwen35_mixed_attention:
+        qwen35_covered_linears = install_qwen35_mixed_attention_layout(model)
     quant_log = model.quantize(
         calibration=calibration,
         calibration_concat_size=None,
@@ -139,6 +223,8 @@ def main() -> None:
         "offload_dir": str(offload_dir) if offload_dir is not None else None,
         "offload_cleanup": offload_cleanup,
         "gptqmodel_version": __version__,
+        "qwen35_mixed_attention_layout": args.qwen35_mixed_attention,
+        "qwen35_covered_linear_modules": qwen35_covered_linears,
         "quant_log": quant_log,
     }
     (output_dir / "gptqmodel_v7_metadata.json").write_text(

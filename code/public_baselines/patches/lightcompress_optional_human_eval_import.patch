@@ -1,0 +1,21 @@
+diff --git a/llmc/eval/eval_base.py b/llmc/eval/eval_base.py
+--- a/llmc/eval/eval_base.py
++++ b/llmc/eval/eval_base.py
+@@ -6,5 +6,8 @@
+ import torch
+ import torch.nn as nn
+ from datasets import load_dataset, load_from_disk
+-from human_eval.data import read_problems
++try:
++    from human_eval.data import read_problems
++except ImportError:  # Optional when this run does not evaluate generated code.
++    read_problems = None
+ from loguru import logger
+@@ -49,5 +52,7 @@
+     def build_data(self):
+         # load data
+         if self.eval_dataset_name == 'human_eval':
++            if read_problems is None:
++                raise RuntimeError('HumanEval requires the optional human-eval package.')
+             testenc = read_problems()
+         else:

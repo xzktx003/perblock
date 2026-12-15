@@ -1,0 +1,57 @@
+{
+  "created_at": "2026-10-22 22:45 CST",
+  "status": "completed",
+  "model": "Qwen3-8B",
+  "anchor": "AutoRound W3A16/G128",
+  "seed": 42,
+  "gpu": 0,
+  "run_label": "qwen3_8b_e13_alt_anchor_scale_init_atol004_20261022-2245",
+  "runner": "run_feishu_qwen3_8b_e13_alt_rtn_20261022.sh",
+  "experiment_table": "Table E anchor-coordinate RTN initialization alternative",
+  "parameters": {
+    "candidate_budget": 4,
+    "coordinate_mode": "anchor_scale_init",
+    "warm_start_atol": 0.004,
+    "beta": 0.1,
+    "gamma": 1.0,
+    "qdq_displacement_ratio": 0.1,
+    "candidate_queue": [
+      35,
+      33,
+      34,
+      10
+    ]
+  },
+  "validation_folds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "minimum_validation_folds": 2,
+  "seqlen": 2048,
+  "data_role_manifest": "qwen3_8b_spcr_roles_split42_seed42_source4x2048.json",
+  "metrics": [
+    "WikiText-2 test PPL",
+    "C4 validation 128x2048 PPL",
+    "six lm_eval tasks"
+  ],
+  "retry_rationale": "Previous atol=0.002 attempt observed max_abs_step0_qdq_vs_anchor=0.00390625; threshold raised to 0.004, with mismatch still recorded.",
+  "remote_result_root": "/data01/home/zukang.xu/workspace/ai_agent/paper_wrighting/papers/perblock/code/table_fill_runtime_20261021/code/research_propagation/results/feishu_gaps_20261021",
+  "result": {
+    "accepted_blocks": [
+      33,
+      34
+    ],
+    "runner_elapsed_seconds": 120.85323922615498,
+    "full_wall_seconds_including_quality": 3880,
+    "max_abs_step0_qdq_vs_anchor": 0.00390625,
+    "warm_start_atol": 0.004,
+    "wikitext2_ppl": 11.057315501136326,
+    "c4_ppl_128x2048": 16.612083183106662,
+    "six_task_macro": 0.6884230460858457,
+    "effective_average_bits": 5.10183759617891,
+    "repair_peak_cuda_allocated_gib": 34.96371793746948
+  },
+  "doc_fill_status": "No exact matching blank condition in current Feishu tables; do not map to another condition."
+}

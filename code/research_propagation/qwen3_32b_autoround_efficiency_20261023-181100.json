@@ -1,0 +1,8 @@
+[
+  {
+    "label": "Qwen3-32B AutoRound W3G128 anchor",
+    "path": "/data01/home/zukang.xu/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/qwen3_32b_w3_autoround_full_128x2048_i200_20261023-063801/model",
+    "accepted_blocks": [],
+    "representation": "packed"
+  }
+]

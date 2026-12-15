@@ -25,6 +25,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--low-gpu-mem-usage", action="store_true")
     parser.add_argument("--disable-opt-rtn", action="store_true")
+    parser.add_argument("--trust-remote-code", action="store_true")
+    parser.add_argument(
+        "--force-llm-mode",
+        action="store_true",
+        help="Treat multimodal checkpoints such as Qwen3.5 as text-only during calibration.",
+    )
     parser.add_argument(
         "--format", choices=("auto_round", "auto_gptq"), default="auto_round"
     )
@@ -35,6 +41,10 @@ def main() -> None:
     args = parse_args()
     if args.iters == 0 and not args.disable_opt_rtn:
         raise ValueError("pure RTN diagnosis requires --disable-opt-rtn")
+    if args.force_llm_mode:
+        import auto_round.autoround as autoround_module
+
+        autoround_module.is_mllm_model = lambda *_, **__: False
     args.output_dir.mkdir(parents=True, exist_ok=False)
     autoround = AutoRound(
         args.model,
@@ -51,6 +61,7 @@ def main() -> None:
         seed=args.seed,
         low_gpu_mem_usage=args.low_gpu_mem_usage,
         disable_opt_rtn=args.disable_opt_rtn,
+        trust_remote_code=args.trust_remote_code,
     )
     _, folders = autoround.quantize_and_save(
         output_dir=str(args.output_dir), format=args.format
@@ -70,6 +81,8 @@ def main() -> None:
         "seed": args.seed,
         "disable_opt_rtn": args.disable_opt_rtn,
         "low_gpu_mem_usage": args.low_gpu_mem_usage,
+        "trust_remote_code": args.trust_remote_code,
+        "force_llm_mode": args.force_llm_mode,
         "format": args.format,
         "output_folders": resolved_folders,
     }

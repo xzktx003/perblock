@@ -1,0 +1,48 @@
+{
+  "created_at": "2026-10-22 15:34:38 Asia/Shanghai",
+  "status": "running",
+  "seed": 42,
+  "source_model": "Qwen3-8B",
+  "anchor": "AutoRound W3A16/G128",
+  "data_role_manifest": "qwen3_8b_spcr_roles_split42_seed42_source4x2048.json",
+  "validation_folds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "minimum_validation_folds": 2,
+  "seqlen": 2048,
+  "qdq_displacement_ratio": 0.1,
+  "fused_nu": 1.0,
+  "temperature": 0.65,
+  "topk": 64,
+  "metrics": [
+    "WikiText-2 test PPL",
+    "C4 validation 128x2048 PPL",
+    "ARC-C",
+    "ARC-E",
+    "HellaSwag",
+    "LAMBADA",
+    "PIQA",
+    "WinoGrande"
+  ],
+  "runner": "run_feishu_qwen3_8b_e13_fused_parameter_20261021.sh",
+  "model": "Qwen3-8B",
+  "gpu": 1,
+  "experiment_table": "Effect-priority beta sensitivity around best observed E13 setting",
+  "run_label": "qwen3_8b_e13_beta0040_gamma05_budget16_20261022-153438",
+  "parameters": {
+    "beta": 0.04,
+    "gamma": 0.5,
+    "candidate_budget": 16,
+    "suffix_linear_weight": 1.0,
+    "anchor_proximal_weight": 0.0
+  },
+  "started_at": "2026-10-22T15:38:28+08:00",
+  "launcher_pid": 277271,
+  "verified_alive_at": "2026-10-22T15:40:01+08:00",
+  "gpu_memory_used_mib_at_verification": 11493,
+  "remote_result_root": "/data01/home/zukang.xu/workspace/ai_agent/paper_wrighting/papers/perblock/code/table_fill_runtime_20261021/code/research_propagation/results/feishu_gaps_20261021",
+  "launch_manifest": "gpu8_launch_pids_20261022-153438.tsv"
+}

@@ -1,0 +1,85 @@
+{
+  "method": "AC-CPC train-only cross-model value calibration",
+  "status": "calibrated",
+  "utility_unit": "train_nll_gain",
+  "feature_order": [
+    "score_rank",
+    "standard_error_rank",
+    "response_rank",
+    "residual_rank",
+    "cotangent_rank",
+    "riub_rank"
+  ],
+  "coefficients": [
+    0.026615567708280205,
+    -0.001012615947729603,
+    0.0029854037150706452,
+    0.0036931527135962566,
+    -0.030535337400656875,
+    -0.037121946115004814,
+    0.00478432614758969
+  ],
+  "ridge": 0.01,
+  "confidence_z": 1.96,
+  "conformal_alpha": 0.1,
+  "conformal_radius": 0.00569712395729443,
+  "development_blocks": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+  ],
+  "development_sample_count": 36,
+  "development_target_summary": {
+    "min": -0.018657684326171875,
+    "max": 0.005171358585357666,
+    "median": -0.0010078847408294678
+  },
+  "audit": {
+    "selection_split": "train",
+    "heldout_or_test_read": false,
+    "quality_metrics_read": false,
+    "candidate_checkpoints_written_at_calibration": 0,
+    "calibration_uses_exact_train_probe": true
+  },
+  "clean_probe": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/rauba_cpc_lazytcap_qwen3_8b_20260924-1900/frozen/clean_probe.json",
+  "clean_probe_sha256": "5a15a31b11efbc155fe1148c29cbc523d2a81c754a3b3429baee4dfe2c06857d",
+  "exact_probes": [
+    {
+      "path": "/data01/home/xuzk/workspace/ai_agent/paper_wrighting/papers/perblock/code/research_propagation/results/tcap_synth_qwen3_8b_20260921-1012/pilot/tcap_synth/probe.json",
+      "sha256": "49fe00580a522fe2978213d299dbf54f7b13f42f3df92288f5184cc5191d627f"
+    }
+  ]
+}

@@ -36,6 +36,11 @@ def parse_args() -> argparse.Namespace:
             "Logs, manifest, and resolved config remain in --output-dir."
         ),
     )
+    parser.add_argument(
+        "--entrypoint-script",
+        type=Path,
+        help="Optional local bootstrap script run by torch.distributed.run.",
+    )
     parser.add_argument("--expected-commit", required=True)
     return parser.parse_args()
 
@@ -44,10 +49,7 @@ def check_single_gpu() -> str:
     visible = os.environ.get("CUDA_VISIBLE_DEVICES", "")
     devices = [item.strip() for item in visible.split(",") if item.strip()]
     if len(devices) != 1:
-        raise RuntimeError(
-            "Set CUDA_VISIBLE_DEVICES to exactly one physical GPU before launch; "
-            f"got {visible!r}."
-        )
+        raise RuntimeError(f"Set CUDA_VISIBLE_DEVICES to exactly one physical GPU before launch; got {visible!r}.")
     return devices[0]
 
 
@@ -89,20 +91,21 @@ def main() -> None:
     physical_gpu = check_single_gpu()
     external_root = args.external_root.resolve()
     config_path = args.config.resolve()
-    output_dir = args.output_dir.resolve()
-    checkpoint_dir = (
-        args.checkpoint_dir.resolve() if args.checkpoint_dir is not None else output_dir
+    entrypoint = (
+        args.entrypoint_script.resolve()
+        if args.entrypoint_script is not None
+        else external_root / "llmc" / "__main__.py"
     )
+    output_dir = args.output_dir.resolve()
+    checkpoint_dir = args.checkpoint_dir.resolve() if args.checkpoint_dir is not None else output_dir
 
     if not (external_root / "llmc" / "__main__.py").is_file():
         raise FileNotFoundError(f"Invalid LightCompress checkout: {external_root}")
-    commit = subprocess.check_output(
-        ["git", "-C", str(external_root), "rev-parse", "HEAD"], text=True
-    ).strip()
+    if not entrypoint.is_file():
+        raise FileNotFoundError(f"Invalid LightCompress entrypoint: {entrypoint}")
+    commit = subprocess.check_output(["git", "-C", str(external_root), "rev-parse", "HEAD"], text=True).strip()
     if commit != args.expected_commit:
-        raise RuntimeError(
-            f"LightCompress commit mismatch: expected {args.expected_commit}, got {commit}"
-        )
+        raise RuntimeError(f"LightCompress commit mismatch: expected {args.expected_commit}, got {commit}")
     checkout_dirty, checkout_diff_sha256 = checkout_diff(external_root)
 
     with config_path.open("r", encoding="utf-8") as handle:
@@ -122,16 +125,15 @@ def main() -> None:
         "--nnodes=1",
         "--nproc_per_node=1",
         f"--master_port={port}",
-        str(external_root / "llmc" / "__main__.py"),
+        str(entrypoint),
         "--config",
         str(resolved_config),
         "--task_id",
         str(port),
     ]
     env = os.environ.copy()
-    env["PYTHONPATH"] = os.pathsep.join(
-        [str(external_root), env.get("PYTHONPATH", "")]
-    ).rstrip(os.pathsep)
+    env["PYTHONPATH"] = os.pathsep.join([str(external_root), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
+    env["LIGHTCOMPRESS_ROOT"] = str(external_root)
     env["TOKENIZERS_PARALLELISM"] = "false"
 
     manifest = {
@@ -141,6 +143,7 @@ def main() -> None:
         "checkout_diff_sha256": checkout_diff_sha256,
         "source_config": str(config_path),
         "resolved_config": str(resolved_config),
+        "entrypoint_script": str(entrypoint),
         "output_dir": str(output_dir),
         "checkpoint_dir": str(checkpoint_dir),
         "physical_gpu": physical_gpu,

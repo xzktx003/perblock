@@ -1,0 +1,41 @@
+{
+  "created_at": "2026-10-22 22:32 CST",
+  "status": "running",
+  "model": "Qwen3-8B",
+  "anchor": "AutoRound W3A16/G128",
+  "seed": 42,
+  "run_label": "qwen3_8b_e13_tableH_lambda0_2step_cap100_20261022-2232",
+  "runner": "run_feishu_qwen3_8b_e13_tableH_multistep_20261022.sh",
+  "experiment_table": "Table H lambda=0 two-step source-reconstruction arm",
+  "parameters": {
+    "candidate_budget": 4,
+    "candidate_queue": [
+      35,
+      33,
+      34,
+      10
+    ],
+    "lambda": 0.0,
+    "optimizer": "SignSGD",
+    "optimizer_steps_per_candidate": 2,
+    "learning_rate_policy": "fixed first-step rate for both updates",
+    "time_cap_seconds": 100,
+    "time_cap_scope": "candidate construction and validation runner, excluding final quality evaluation",
+    "qdq_displacement_ratio": 0.1
+  },
+  "validation_folds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "minimum_validation_folds": 2,
+  "seqlen": 2048,
+  "data_role_manifest": "qwen3_8b_spcr_roles_split42_seed42_source4x2048.json",
+  "metrics": [
+    "WikiText-2 test PPL",
+    "C4 validation 128x2048 PPL",
+    "six lm_eval tasks"
+  ],
+  "remote_result_root": "/data01/home/zukang.xu/workspace/ai_agent/paper_wrighting/papers/perblock/code/table_fill_runtime_20261021/code/research_propagation/results/feishu_gaps_20261021"
+}

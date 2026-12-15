@@ -1,0 +1,19 @@
+{
+  "model": "Qwen3-14B",
+  "source": "/data01/datasets/Qwen3-14B",
+  "anchor": "code/research_propagation/results/qwen3_14b_w3_autoround_full_128x2048_i200_20260825/model",
+  "selection_split": "train",
+  "selection_note": "The three orderings are frozen from train-only diagnostics before exact TCAP. Prefixes are sliced at the registered candidate budget; no held-out quality metric enters selection.",
+  "sets": {
+    "local_error_top8": [39, 38, 37, 36, 35, 19, 34, 33],
+    "riub_proxy_top8": [19, 6, 39, 38, 7, 8, 36, 37],
+    "v37_top8": [39, 37, 24, 25, 21, 4, 38, 5]
+  },
+  "provenance": {
+    "local_error_and_riub_ordering": "code/research_propagation/results/rauba_budget_matched_controls_qwen3_14b_20260924-0130/frozen/freeze_manifest.json",
+    "v37_ordering": "code/research_propagation/results/tcap_finite_resolution_qwen3_14b_20260921-0508/local_error_diagnostic_probe/probe.json",
+    "v37_rank_rule": "v37_acquisition_score descending, then block index",
+    "local_error_rank_rule": "residual/local-error diagnostic ordering registered in the frozen manifest",
+    "riub_rank_rule": "RIUB proxy ordering registered in the frozen manifest"
+  }
+}
