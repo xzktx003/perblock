@@ -81,3 +81,26 @@ code/public_baselines/sliderquant_cache/
 *.zip
 *.7z
 *.rar
+
+# Experimental data, outputs, and generated artifacts
+code/calib_dataset*/
+code/research_propagation/results/
+code/research_propagation/configs/data_roles/
+code/figures/data/
+code/ivse_surrogate_diagnostics_20260404/figures/
+code/research/**/figures/
+code/research/**/analysis/
+code/research/**/_*smoke*/
+code/research/**/_build_stage/
+code/research_rkd/**/figures/
+code/research_rkd/**/results*/
+code/research_rkd/**/locks/
+code/research_rkd/**/pids/
+*.jsonl
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.parquet
+*.lock
+*.pid
